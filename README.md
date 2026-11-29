@@ -14,15 +14,15 @@ telemetry, or FrSky sensors). It shows battery %, head speed, current, ESC tempe
 values with two thresholds each (orange display, red with tone, vibration and voice), announces head speed and
 «Autorotation», and keeps a flight list. Display, menu and voice alerts are in English or German.
 
-**Version 1.17.3** · pre-release (public beta) · License GPL-3.0. Tested on a real radio only on the **X18RS**
+**Version 1.17.4** · pre-release (public beta) · License GPL-3.0. Tested on a real radio only on the **X18RS**
 (Ethos 26.2.0); all other radios only in the Ethos simulator. Not yet flown. The alarms are an aid and do not replace
 your own checks.
 
 ## Quick start
 
-1. Download `Heli-1.17.3-share.zip` from **Releases** and unzip it (but not the inner `Heli-1.17.3.zip`).
+1. Download `Heli-1.17.4-share.zip` from **Releases** and unzip it (but not the inner `Heli-1.17.4.zip`).
 2. Connect the radio via USB (mode «Ethos Suite»), open the FrSky Suite.
-3. Suite › **Lua library** › **Install from local ZIP** › `Heli-1.17.3.zip` › **Install scripts**. Restart the radio.
+3. Suite › **Lua library** › **Install from local ZIP** › `Heli-1.17.4.zip` › **Install scripts**. Restart the radio.
 4. Add a screen with layout **Full screen** (or one field with bars for the compact view) and the widget **Heli**.
 5. In the widget menu tap **Search** («Find sensors automatically»), check the sensors, set cells, capacity and battery type.
 
@@ -31,6 +31,7 @@ Manual: `docs/Heli - Manual.pdf` (German: `docs/Heli - Anleitung.pdf`). Test gui
 
 ## What's new
 
+- **1.17.4:** Light theme: small labels and secondary text (flight details, list header, «n total», dialog line) use the new role «secondary» R(84,94,108) instead of grey (better contrast); grey now only means «no value». Accent stripe light R(84,94,108). Dark theme byte-identical. Manual: own section «Theme».
 - **1.17.3:** Light theme: text on coloured areas follows the shared rule – dark on green/orange/yellow/grey (ARMED/SAFE pill, YES button, «!»), white on red/blue (flashing alarm header). Better contrast; dark theme unchanged.
 - **1.17.2:** Light theme, boxes with their own background colour from the Studio file: their text colours stay as in the file; on a dark own background (luminance < 0.5) title and secondary text use the dark colours. Shared rule of all widgets.
 - **1.17.1:** Light theme: colours from Studio files are adapted (shared rule of all widgets): almost white or grey becomes the text colour, other light colours (luminance ≥ 0.6) are darkened in the same hue; darker colours stay. Fixes invisible white values (e.g. BEC, used capacity, flights in the Lua-Studio template «Original») on a white box. Dark theme unchanged.

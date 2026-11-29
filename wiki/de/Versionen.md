@@ -6,6 +6,7 @@ Alle Einzelheiten: [CHANGELOG.md](../../CHANGELOG.md).
 
 | Version | Wichtigste Änderungen |
 |---|---|
+| 1.17.4 | Helles Design: kleine Beschriftungen und Nebentext (Flugdetails, Listenkopf, «n gesamt», Zeile in Rückfragen) nutzen die neue Rolle «neben» R(84,94,108) statt Grau (besserer Kontrast); Grau heisst nur noch «kein Wert». Akzentstreifen hell R(84,94,108). Dunkles Design unverändert. Anleitung: eigener Abschnitt «Design». |
 | 1.17.3 | Helles Design: Schrift auf farbigen Flächen nach gemeinsamer Regel – dunkel auf Grün/Orange/Gelb/Grau (Pille SCHARF/SICHER, JA-Knopf, «!»), weiss auf Rot/Blau (blinkende Alarm-Kopfzeile). Besserer Kontrast; dunkles Design unverändert. |
 | 1.17.2 | Helles Design, Plätze mit eigener Hintergrundfarbe aus der Studio-Datei: ihre Schriftfarben bleiben wie in der Datei; auf dunklem eigenem Hintergrund (Helligkeit < 0,5) nutzen Titel und Nebentext die dunklen Farben. Gemeinsame Regel aller Widgets. |
 | 1.17.1 | Helles Design: Farben aus Studio-Dateien werden angepasst (gemeinsame Regel aller Widgets): fast Weiss oder Grau wird Textfarbe, andere helle Farben (Helligkeit ≥ 0,6) im gleichen Farbton abgedunkelt, dunklere bleiben. Behebt unsichtbare weisse Werte (z. B. BEC, Verbraucht, Flüge in der Lua-Studio-Vorlage «Original») auf weisser Kachel. Dunkles Design unverändert. |

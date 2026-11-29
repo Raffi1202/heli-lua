@@ -1299,6 +1299,7 @@ function farben()                                 -- local, oben vorab deklarier
     orange = R(242, 140, 30), rot = R(239, 60, 60), gruen = R(64, 220, 110), akzent = R(190, 204, 226),
     abdunkeln = R(0, 0, 0, 0.6),
     aufHellFl = R(8, 16, 34), aufRotFl = R(255, 255, 255),   -- Schrift auf Grün/Orange/Gelb/Grau bzw. Rot/Blau
+    neben = R(150, 164, 190),                             -- 1.17.4: Nebentext/kleine Beschriftung (dunkel = bisheriges grau)
   }
   CD = dunkel
   if HELL then
@@ -1306,9 +1307,10 @@ function farben()                                 -- local, oben vorab deklarier
       bg = R(236, 240, 244), kachel = R(255, 255, 255), rand = R(203, 210, 218), linie = R(218, 224, 231),
       weiss = R(24, 29, 36), titel = R(84, 94, 108), grau = R(150, 160, 172),
       spur = R(228, 233, 239), gelb = R(190, 140, 0), hblau = R(29, 98, 216), blau = R(29, 98, 216),
-      orange = R(214, 118, 0), rot = R(212, 36, 36), gruen = R(22, 150, 70), akzent = R(150, 160, 172),
+      orange = R(214, 118, 0), rot = R(212, 36, 36), gruen = R(22, 150, 70), akzent = R(84, 94, 108),
       abdunkeln = R(24, 29, 36, 0.35),
       aufHellFl = R(24, 29, 36), aufRotFl = R(255, 255, 255),   -- 1.17.3: dunkel auf Grün/Orange/Gelb, weiss auf Rot/Blau
+      neben = R(84, 94, 108),                               -- 1.17.4: Nebentext; grau nur noch für «kein Wert»
     }
     return
   end
@@ -1561,7 +1563,7 @@ local function dialog(w, W, H, s)
     local sek = max(0, floor((a.dauer or 0) + 0.5))
     local zeile = (o == 0 and "Dieser Flug: " or "This flight: ") .. string.format("%d:%02d", floor(sek / 60), sek % 60)
     if a.mah then zeile = zeile .. ", " .. ganz(a.mah) .. " mAh" end
-    text(W / 2, y + 86 * s, zeile, 3, C.grau, CENTERED, false, b - 30 * s)
+    text(W / 2, y + 86 * s, zeile, 3, C.neben, CENTERED, false, b - 30 * s)
   end
   local kb, kh = (b - 66 * s) / 2, max(46 * s, 32)
   local ky = y + h - kh - 22 * s

@@ -86,7 +86,7 @@ function F.zeichne(w, W, H, s, h)
       local sp, ze = (i - 1) % 2, floor((i - 1) / 2)
       local x, y = rd + 16 * s + sp * sb, top + 40 * s + zh * ze
       local titel = (W < 560 and T.k[i]) or T.w[i]          -- kleine Displays: kurze Bezeichnung
-      text(x, y + zh * 0.24, titel, 2, C.grau, LEFT, false, sb - 10 * s)
+      text(x, y + zh * 0.24, titel, 2, C.neben, LEFT, false, sb - 10 * s)
       text(x, y + zh * 0.64, werte[i] or "--", 5, C.weiss, LEFT, true, sb - 10 * s)
     end
   end
@@ -95,13 +95,13 @@ function F.zeichne(w, W, H, s, h)
   -- rechts: Liste
   kachel(xR, top, bR, ph, s)
   text(xR + 16 * s, top + 20 * s, T.titel, 3, C.gelb, LEFT, true, bR * 0.5)
-  text(xR + bR - 14 * s, top + 20 * s, h.ganz(w.fluege) .. " " .. T.gesamt, 2, C.grau, RIGHT, false, bR * 0.4)
+  text(xR + bR - 14 * s, top + 20 * s, h.ganz(w.fluege) .. " " .. T.gesamt, 2, C.neben, RIGHT, false, bR * 0.4)
   local sx = { xR + 16 * s, xR + bR * 0.46, xR + bR * 0.72, xR + bR - 14 * s }
   local ky = top + 46 * s
-  text(sx[1], ky, T.nr, 2, C.grau, LEFT)
-  text(sx[2], ky, T.dauer, 2, C.grau, RIGHT)
-  text(sx[3], ky, T.mah, 2, C.grau, RIGHT)
-  text(sx[4], ky, T.temp, 2, C.grau, RIGHT)
+  text(sx[1], ky, T.nr, 2, C.neben, LEFT)
+  text(sx[2], ky, T.dauer, 2, C.neben, RIGHT)
+  text(sx[3], ky, T.mah, 2, C.neben, RIGHT)
+  text(sx[4], ky, T.temp, 2, C.neben, RIGHT)
   lcd.color(C.rand)
   lcd.drawFilledRectangle(floor(xR + 12 * s), floor(ky + 12 * s), floor(bR - 24 * s), max(1, floor(s)))
   local zh = max(34 * s, 32)                            -- zum Antippen nie niedriger als 32 Punkte
@@ -150,7 +150,7 @@ function F.zeichne(w, W, H, s, h)
     text(mx + mb / 2, ky2 + kh / 2, string.format(T.loeschen, h.ganz(w.wahl)), 3, C.orange, CENTERED, true, mb - 12 * s)
     h.ziel(mx, ky2, mb, kh, "loeschen")
   elseif n > 0 then
-    text(W / 2, ky2 + kh / 2, T.tipp, 2, C.grau, CENTERED, false, W - 2 * kb - 4 * rd)
+    text(W / 2, ky2 + kh / 2, T.tipp, 2, C.neben, CENTERED, false, W - 2 * kb - 4 * rd)
   end
   h.rund(W - rd - kb, ky2, kb, kh, 6 * s, C.rand)
   h.rund(W - rd - kb + 2, ky2 + 2, kb - 4, kh - 4, 5 * s, C.kachel)

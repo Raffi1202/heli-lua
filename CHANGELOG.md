@@ -1,10 +1,14 @@
 # Versionen von Heli RF
 
-Die Versionsnummer steht in `src/helirf/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im Paket für
+Die Versionsnummer steht in `src/heli/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im Paket für
 die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suite als Versionshinweis. Die Stände vor 1.5.0
 sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stammen vom 17.11.2026.
 
 *Older entries (1.12.0 and before) in German.*
+
+## 1.17.4 (29.11.2026)
+
+- Light theme: small labels and secondary text (flight details, list header, «n total», dialog line) use the new role «secondary» R(84,94,108) instead of grey (better contrast); grey now only means «no value». Accent stripe light R(84,94,108). Dark theme byte-identical. Manual: own section «Theme».
 
 ## 1.17.3 (29.11.2026)
 

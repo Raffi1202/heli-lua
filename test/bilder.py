@@ -68,6 +68,12 @@ BILDER = [
 ]
 
 wahl = sys.argv[1:]
+# 1.17.4: helle Bilder (Einstellung Design = Hell) in einen eigenen Ordner, Seite 1 und Kompaktansicht auf allen Grössen
+HELL = os.environ.get("HELI_HELL")
+if HELL:
+    ZIEL = HELL
+    BILDER = [(nr, z + " hell", lua + "\n  w.cfg.design = 1", {"04": [0, 1, 2, 3], "30": [4, 5, 6]}.get(nr, g), art, ex)
+              for nr, z, lua, g, art, ex in BILDER]
 os.makedirs(ZIEL, exist_ok=True)
 for nr, zustand, lua, groessen, art, extra in BILDER:
     if wahl and nr not in wahl:

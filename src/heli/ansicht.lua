@@ -160,11 +160,20 @@ local function geometrie(Z, q, s)
     if zh > 0 then r.zusatz = eintrag(r, x0 + b - pad, y0 + h - pad - th / 2, th, RIGHT, b - 2 * pad) end
   end
   -- Farben einmal je Platz
-  r.cF, r.cW, r.cA = rgb(q.farbe, Z.C.hblau, Z), rgb(q.farbeWarn, Z.C.orange, Z), rgb(q.farbeAlarm, Z.C.rot, Z)
+  -- 1.17.2 (Regel 10, Nachtrag): eigener Hintergrund -> Schriftfarben unverändert; eigener dunkler Hintergrund (L < 0,5)
+  -- im hellen Design -> Titel, Nebentext und Standardfarben aus der dunklen Tabelle. Entschieden hier (wakeup), nie im paint.
+  local Zf, CP = Z, Z.C
+  local hg = q.hintergrund
+  if hg then
+    Zf = nil
+    if Z.hell and Z.CD and (0.299 * hg[1] + 0.587 * hg[2] + 0.114 * hg[3]) / 255 < 0.5 then CP = Z.CD end
+  end
+  r.C = CP ~= Z.C and CP or nil
+  r.cF, r.cW, r.cA = rgb(q.farbe, CP.hblau, Zf), rgb(q.farbeWarn, CP.orange, Zf), rgb(q.farbeAlarm, CP.rot, Zf)
   r.cBg = rgb(q.hintergrund, Z.C.kachel)
   if q.stufen then
     r.stufen = {}
-    for i, st in ipairs(q.stufen) do r.stufen[i] = { st.ab, rgb(st.farbe, nil, Z) } end
+    for i, st in ipairs(q.stufen) do r.stufen[i] = { st.ab, rgb(st.farbe, nil, Zf) } end
   end
   local d2 = q.art == "lua" and Z.WERTE[q.s] or nil
   r.lo = q.min or (d2 and d2[4]) or 0
@@ -222,7 +231,7 @@ local function vorbereitePlatz(w, Z, q, ST, s)
     r = geometrie(Z, q, s)
     q.r = r
   end
-  local C, T = Z.C, Z.T
+  local C, T = r.C or Z.C, Z.T                         -- r.C: dunkle Tabelle auf eigenem dunklem Hintergrund
   if q.art == "leer" then r.leer = true return end
   local roh = q.roh                                     -- nur bei Format 2 gesetzt
   if roh and (r.ein or 0) ~= (r.einT or 0) then titelEinruecken(q, r, r.ein or 0) end
@@ -321,6 +330,7 @@ local function rund(g, farbe)
 end
 
 local function zeichnePlatz(w, q, C, i)
+  if q.r and q.r.C then C = q.r.C end
   local r = q.r
   if r.alarm then
     rund(r.aussen, r.cA)

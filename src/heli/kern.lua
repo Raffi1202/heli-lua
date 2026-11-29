@@ -4,7 +4,7 @@ local K = {}
 local floor, max, min = math.floor, math.max, math.min
 
 local FORMAT = 8                 -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen)
-local HELL, farben = false, nil   -- Design (1.17.0): hell an? / Farbtabelle bauen (unten definiert)
+local HELL, farben, CD = false, nil, nil   -- Design (1.17.0): hell an? / Farbtabelle bauen (unten definiert)
 local DT_BILD = 0.2              -- Bild höchstens alle 0,2 s neu zeichnen
 local MAX_FLUEGE = 20            -- so viele Flüge bleiben in der Liste
 
@@ -1246,7 +1246,7 @@ function K.wecke(w)
     if hell ~= HELL or C == nil then
       HELL = hell
       farben()
-      if ZS then ZS.C, ZS.hell = C, HELL end           -- 1.17.1: Studio-Farben im hellen Design umrechnen
+      if ZS then ZS.C, ZS.hell, ZS.CD = C, HELL, CD end           -- 1.17.1: Studio-Farben im hellen Design umrechnen
       local S = w.studio                                 -- zwischengespeicherte Farben der Studio-Plätze verwerfen
       if S then
         for _, l in ipairs({ S.ansichten or {}, S.skaliert or {} }) do
@@ -1292,6 +1292,14 @@ end
 -- weiss = Haupttext/Markierung (hell: dunkel), bg als Schrift auf farbiger Fläche (Pille, Knopf, «!») bleibt in beiden lesbar.
 function farben()                                 -- local, oben vorab deklariert (wakeup ruft sie früher auf)
   local R = lcd.RGB
+  local dunkel = {                                      -- dunkle Tabelle (wie bis 1.16.0); immer auch als CD (1.17.2)
+    bg = R(8, 16, 34), kachel = R(21, 34, 62), rand = R(44, 62, 100), linie = R(36, 52, 88),
+    weiss = R(255, 255, 255), titel = R(214, 222, 236), grau = R(150, 164, 190),
+    spur = R(38, 82, 150), gelb = R(245, 197, 24), hblau = R(168, 212, 242), blau = R(64, 150, 240),
+    orange = R(242, 140, 30), rot = R(239, 60, 60), gruen = R(64, 220, 110), akzent = R(190, 204, 226),
+    abdunkeln = R(0, 0, 0, 0.6),
+  }
+  CD = dunkel
   if HELL then
     C = {
       bg = R(236, 240, 244), kachel = R(255, 255, 255), rand = R(203, 210, 218), linie = R(218, 224, 231),
@@ -1302,13 +1310,7 @@ function farben()                                 -- local, oben vorab deklarier
     }
     return
   end
-  C = {
-    bg = R(8, 16, 34), kachel = R(21, 34, 62), rand = R(44, 62, 100), linie = R(36, 52, 88),
-    weiss = R(255, 255, 255), titel = R(214, 222, 236), grau = R(150, 164, 190),
-    spur = R(38, 82, 150), gelb = R(245, 197, 24), hblau = R(168, 212, 242), blau = R(64, 150, 240),
-    orange = R(242, 140, 30), rot = R(239, 60, 60), gruen = R(64, 220, 110), akzent = R(190, 204, 226),
-    abdunkeln = R(0, 0, 0, 0.6),
-  }
+  C = dunkel
 end
 
 local function schriften()
@@ -1704,7 +1706,7 @@ local function studioAnsicht(w, A, T, f, s)
     ANSICHT = dat()
   end
   ZS = ZS or { govText = govText }
-  ZS.C, ZS.T, ZS.sp, ZS.SCHRIFT, ZS.WERTE, ZS.hell = C, T, sprache(w.cfg), SCHRIFT, w.studio.WERTE, HELL
+  ZS.C, ZS.T, ZS.sp, ZS.SCHRIFT, ZS.WERTE, ZS.hell, ZS.CD = C, T, sprache(w.cfg), SCHRIFT, w.studio.WERTE, HELL, CD
   ANSICHT.zeichne(w, ZS, A, s, ziel)
 end
 

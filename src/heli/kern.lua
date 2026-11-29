@@ -1246,6 +1246,7 @@ function K.wecke(w)
     if hell ~= HELL or C == nil then
       HELL = hell
       farben()
+      if ZS then ZS.C, ZS.hell = C, HELL end           -- 1.17.1: Studio-Farben im hellen Design umrechnen
       local S = w.studio                                 -- zwischengespeicherte Farben der Studio-Plätze verwerfen
       if S then
         for _, l in ipairs({ S.ansichten or {}, S.skaliert or {} }) do
@@ -1703,7 +1704,7 @@ local function studioAnsicht(w, A, T, f, s)
     ANSICHT = dat()
   end
   ZS = ZS or { govText = govText }
-  ZS.C, ZS.T, ZS.sp, ZS.SCHRIFT, ZS.WERTE = C, T, sprache(w.cfg), SCHRIFT, w.studio.WERTE
+  ZS.C, ZS.T, ZS.sp, ZS.SCHRIFT, ZS.WERTE, ZS.hell = C, T, sprache(w.cfg), SCHRIFT, w.studio.WERTE, HELL
   ANSICHT.zeichne(w, ZS, A, s, ziel)
 end
 

@@ -28,3 +28,5 @@ Nach links wischen, den Flugzähler antippen oder das Drehrad nach rechts drehen
 ## Design (ab 1.17.0)
 
 Design hell/dunkel: neue Einstellung «Design» (Menü «Anzeige und Flugzähler»): «Wie Funke» (ab Werk) / «Hell» / «Dunkel». «Wie Funke» folgt System › Allgemein › Design der Funke innert etwa 1 s. Dunkel sieht aus wie bisher, hell nutzt die gemeinsame helle Farbtabelle aller Widgets. Gespeichert im Platz der Sprache (Speicherformat 8), Einstellungen älterer Versionen bleiben, Design steht danach auf «Wie Funke».
+
+Ab 1.17.1: Helles Design: Farben aus Studio-Dateien werden angepasst (gemeinsame Regel aller Widgets): fast Weiss oder Grau wird Textfarbe, andere helle Farben (Helligkeit ≥ 0,6) im gleichen Farbton abgedunkelt, dunklere bleiben. Behebt unsichtbare weisse Werte (z. B. BEC, Verbraucht, Flüge in der Lua-Studio-Vorlage «Original») auf weisser Kachel. Dunkles Design unverändert.

@@ -10,9 +10,21 @@
 local A = {}
 local floor, max, min = math.floor, math.max, math.min
 
-local function rgb(t, sonst)
-  if t then return lcd.RGB(t[1], t[2], t[3]) end
-  return sonst
+-- Farbe aus der Studio-Datei. 1.17.1 (Regel für alle Luas, nur im hellen Design): fast weiss/grau (L >= 0,85 und
+-- max - min <= 24) wird Textfarbe; sonst ab L >= 0,6 gleicher Farbton abgedunkelt auf L = 0,45; dunklere bleiben.
+-- Gerechnet beim Vorbereiten des Platzes (wakeup), zwischengespeichert in q.r, nie im paint.
+local function rgb(t, sonst, Z)
+  if not t then return sonst end
+  local r, g, b = t[1], t[2], t[3]
+  if Z and Z.hell then
+    local L = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+    if L >= 0.85 and max(r, g, b) - min(r, g, b) <= 24 then return Z.C.weiss end
+    if L >= 0.6 then
+      local k = 0.45 / L
+      r, g, b = floor(r * k + 0.5), floor(g * k + 0.5), floor(b * k + 0.5)
+    end
+  end
+  return lcd.RGB(r, g, b)
 end
 
 -- Dauer in Sekunden: m:ss, ab einer Stunde h:mm:ss (Format 10, «zeit»)
@@ -148,11 +160,11 @@ local function geometrie(Z, q, s)
     if zh > 0 then r.zusatz = eintrag(r, x0 + b - pad, y0 + h - pad - th / 2, th, RIGHT, b - 2 * pad) end
   end
   -- Farben einmal je Platz
-  r.cF, r.cW, r.cA = rgb(q.farbe, Z.C.hblau), rgb(q.farbeWarn, Z.C.orange), rgb(q.farbeAlarm, Z.C.rot)
+  r.cF, r.cW, r.cA = rgb(q.farbe, Z.C.hblau, Z), rgb(q.farbeWarn, Z.C.orange, Z), rgb(q.farbeAlarm, Z.C.rot, Z)
   r.cBg = rgb(q.hintergrund, Z.C.kachel)
   if q.stufen then
     r.stufen = {}
-    for i, st in ipairs(q.stufen) do r.stufen[i] = { st.ab, rgb(st.farbe) } end
+    for i, st in ipairs(q.stufen) do r.stufen[i] = { st.ab, rgb(st.farbe, nil, Z) } end
   end
   local d2 = q.art == "lua" and Z.WERTE[q.s] or nil
   r.lo = q.min or (d2 and d2[4]) or 0

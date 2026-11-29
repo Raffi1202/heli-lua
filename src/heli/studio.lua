@@ -160,7 +160,7 @@ M.EINST = {
   { "rpmMax", "z" }, { "aMax", "z" }, { "tMax", "z" },
   { "warnTakt", "z" }, { "aProzTakt", "z" }, { "aZelleTakt", "z" }, { "aBecTakt", "z" }, { "aMahTakt", "z" },
   { "rpmEin", "b" }, { "gasGrenze", "z" }, { "rpmTakt", "z" }, { "rpmMin", "z" },
-  { "sprache", "w", { 0, 1, 2 } }, { "flugRpm", "z" }, { "flugSek", "z" }, { "swAus", "w", { 1, 2, 3 } },
+  { "sprache", "w", { 0, 1, 2 } }, { "design", "w", { 0, 1, 2 } }, { "flugRpm", "z" }, { "flugSek", "z" }, { "swAus", "w", { 1, 2, 3 } },
   { "autoSek", "z" },
 }
 

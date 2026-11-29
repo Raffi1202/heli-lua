@@ -3,7 +3,8 @@
 local K = {}
 local floor, max, min = math.floor, math.max, math.min
 
-local FORMAT = 7                 -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen)
+local FORMAT = 8                 -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen)
+local HELL, farben = false, nil   -- Design (1.17.0): hell an? / Farbtabelle bauen (unten definiert)
 local DT_BILD = 0.2              -- Bild höchstens alle 0,2 s neu zeichnen
 local MAX_FLUEGE = 20            -- so viele Flüge bleiben in der Liste
 
@@ -18,7 +19,7 @@ local QUELLEN = {
 }
 
 -- Zahlen: Name, ab Werk, kleinster, grösster Wert (Reihenfolge = Reihenfolge im Speicher, Neues nur ans Ende)
-local OHNE_PLATZ = { mAus = true, akkutyp = true }   -- ab Format 7 ohne eigenen Platz im storage
+local OHNE_PLATZ = { mAus = true, akkutyp = true, design = true }   -- ab Format 7/8 ohne eigenen Platz im storage
 local ZAHLEN = {
   { "zellen", 0, 0, 14 }, { "kapaz", 0, 0, 30000 },
   { "rpmMax", 2400, 500, 6000 }, { "aMax", 250, 10, 500 }, { "tMax", 100, 50, 150 },
@@ -46,6 +47,8 @@ local ZAHLEN = {
   -- ab Format 7: gewählte Studio-Datei als Kennzahl des Pfads (0 = automatisch nach Modellname). Dafür steckt akkutyp
   -- im Platz von autoSek (autoSek + 32 × (akkutyp − 1)); akkutyp und mAus haben keinen eigenen Platz.
   { "studio", 0, 0, 16777215 },
+  -- ab Format 8: Design 0 wie Funke, 1 hell, 2 dunkel; steckt im Platz von sprache (sprache + 3 × design), kein eigener Platz
+  { "design", 0, 0, 2 },
 }
 -- Ältere Speicherformate werden weiter gelesen: Zahl der Quellen und Zahlen je Format
 -- Zellen-Alarm ab Werk je Akkutyp in 1/100 V: { orange, rot }. LiPo und LiHV 3,60 / 3,50 V, Li-Ion 3,10 / 3,00 V.
@@ -378,8 +381,8 @@ function K.lies(w)
   end
   local fmt = hol("fmt")
   local nq, nz
-  if fmt == FORMAT then
-    nq, nz = #quellenSpeicher(fmt), #ZAHLEN - 2          -- mAus und akkutyp ohne eigenen Platz
+  if fmt == 7 or fmt == FORMAT then
+    nq, nz = #quellenSpeicher(fmt), #ZAHLEN - 3          -- mAus, akkutyp und design ohne eigenen Platz
   elseif fmt ~= nil and ALT[fmt] then
     nq, nz = ALT[fmt][1], ALT[fmt][2]
   else
@@ -401,6 +404,10 @@ function K.lies(w)
     if c.autoSek then                                   -- autoSek + 32 × (akkutyp − 1) zerlegen
       local roh = floor(c.autoSek + 0.5)
       c.autoSek, c.akkutyp = roh % 32, 1 + roh // 32
+    end
+    if fmt >= 8 and c.sprache then                      -- sprache + 3 × design zerlegen
+      local roh = floor(c.sprache + 0.5)
+      c.sprache, c.design = roh % 3, roh // 3
     end
   else
     for i, f in ipairs(ZAHLEN) do
@@ -443,6 +450,7 @@ function K.schreibe(w)
     local x = e[f[1]] or f[2]
     if f[1] == "swAus" then x = x + 4 * (31 - (e.mAus or 31)) end   -- mAus im selben Platz
     if f[1] == "autoSek" then x = x + 32 * ((e.akkutyp or 1) - 1) end   -- akkutyp im selben Platz
+    if f[1] == "sprache" then x = x + 3 * (e.design or 0) end           -- design im selben Platz (ab Format 8)
     if f[1] == "studio" then x = c.studio or 0 end      -- Wahl der Studio-Datei gilt immer aus dem Widget
     if not OHNE_PLATZ[f[1]] then pcall(storage.write, "z" .. i, x) end
   end
@@ -1227,6 +1235,26 @@ function K.wecke(w)
     local a = ansichtFuer(w, w.fensterJetzt)
     if a then ANSICHT.vorbereiten(w, ZS, a, lauf(), 4) end
   end
+  if w.tDesign == nil or now - w.tDesign >= 1 then      -- 1.17.0: Design wie Funke / hell / dunkel, höchstens 1× je Sekunde
+    w.tDesign = now
+    local d, hell = w.cfg.design or 0, false
+    if d == 1 then hell = true
+    elseif d == 0 then
+      local ok, dunkel = pcall(lcd.darkMode)
+      hell = ok and dunkel == false
+    end
+    if hell ~= HELL or C == nil then
+      HELL = hell
+      farben()
+      local S = w.studio                                 -- zwischengespeicherte Farben der Studio-Plätze verwerfen
+      if S then
+        for _, l in ipairs({ S.ansichten or {}, S.skaliert or {} }) do
+          for _, a in pairs(l) do for _, q in ipairs(a.plaetze or {}) do q.r = nil end end
+        end
+      end
+      pcall(lcd.invalidate)
+    end
+  end
   if w.sHinweis and now >= w.sHinweisBis then
     w.sHinweis = nil
     if w.sNurKurz then w.sAusruf, w.sNurKurz = w.sFest ~= nil, nil end   -- «angepasst»: danach nichts mehr
@@ -1259,13 +1287,26 @@ end
 
 -- ---------------------------------------------------------------- Zeichnen
 
-local function farben()
+-- Design (1.17.0): dunkel = Tabelle wie bis 1.16.0, hell = gemeinsame helle Tabelle aller Luas (nach Rolle). Gleiche Schlüssel.
+-- weiss = Haupttext/Markierung (hell: dunkel), bg als Schrift auf farbiger Fläche (Pille, Knopf, «!») bleibt in beiden lesbar.
+function farben()                                 -- local, oben vorab deklariert (wakeup ruft sie früher auf)
   local R = lcd.RGB
+  if HELL then
+    C = {
+      bg = R(236, 240, 244), kachel = R(255, 255, 255), rand = R(203, 210, 218), linie = R(218, 224, 231),
+      weiss = R(24, 29, 36), titel = R(84, 94, 108), grau = R(150, 160, 172),
+      spur = R(228, 233, 239), gelb = R(190, 140, 0), hblau = R(29, 98, 216), blau = R(29, 98, 216),
+      orange = R(214, 118, 0), rot = R(212, 36, 36), gruen = R(22, 150, 70), akzent = R(150, 160, 172),
+      abdunkeln = R(24, 29, 36, 0.35),
+    }
+    return
+  end
   C = {
     bg = R(8, 16, 34), kachel = R(21, 34, 62), rand = R(44, 62, 100), linie = R(36, 52, 88),
     weiss = R(255, 255, 255), titel = R(214, 222, 236), grau = R(150, 164, 190),
     spur = R(38, 82, 150), gelb = R(245, 197, 24), hblau = R(168, 212, 242), blau = R(64, 150, 240),
     orange = R(242, 140, 30), rot = R(239, 60, 60), gruen = R(64, 220, 110), akzent = R(190, 204, 226),
+    abdunkeln = R(0, 0, 0, 0.6),
   }
 end
 
@@ -1498,7 +1539,7 @@ local function dialog(w, W, H, s)
     return
   end
   local o = sprache(w.cfg) == 2 and 0 or 1
-  lcd.color(lcd.RGB(0, 0, 0, 0.6))
+  lcd.color(C.abdunkeln)
   lcd.drawFilledRectangle(0, 0, W, H)
   -- auf kleinen Displays nicht schmaler als 400 und Knöpfe nicht niedriger als 32 Punkte (soweit Platz ist)
   local b, h = max(min(W - 20 * s, 470 * s), min(W - 16, 400)), max(200 * s, min(H - 16, 150))
@@ -2282,6 +2323,14 @@ function K.menue(w)
   end })
 
   p = gruppe(tr("Anzeige und Flugzähler", "Display and flight count"))
+  form.addChoiceField(form.addLine(tr("Design", "Theme"), p), nil,                  -- 1.17.0
+    { { tr("Wie Funke", "Like radio"), 0 }, { tr("Hell", "Light"), 1 }, { tr("Dunkel", "Dark"), 2 } },
+    function() return c.design or 0 end, function(x)
+      c.design = x
+      if w.cfgWidget then w.cfgWidget.design = x end
+      w.tDesign = nil                                    -- sofort neu bestimmen
+      fertig()
+    end)
   form.addChoiceField(form.addLine("Sprache / Language", p), nil,
     { { tr("wie der Sender", "same as radio"), 0 }, { "Deutsch", 2 }, { "English", 1 } },
     function() return c.sprache end, function(x)

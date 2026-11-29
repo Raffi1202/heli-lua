@@ -22,3 +22,7 @@ Swipe left, tap the flight count or turn the rotary encoder right. The last 20 f
 
 ---
 [← Home](../Home.md) | [Previous](Setup.md) | [Next →](Alarms.md)
+
+## Theme (1.17.0)
+
+Theme light/dark: new setting «Theme» (menu «Display and flight count»): «Like radio» (default) / «Light» / «Dark». «Like radio» follows System › General › Theme of the radio within about 1 s. Dark looks exactly as before; light uses the shared light colour table of all widgets. Stored in the slot of the language (storage format 8), settings from older versions are kept, theme starts at «Like radio».

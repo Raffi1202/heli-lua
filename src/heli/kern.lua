@@ -1298,6 +1298,7 @@ function farben()                                 -- local, oben vorab deklarier
     spur = R(38, 82, 150), gelb = R(245, 197, 24), hblau = R(168, 212, 242), blau = R(64, 150, 240),
     orange = R(242, 140, 30), rot = R(239, 60, 60), gruen = R(64, 220, 110), akzent = R(190, 204, 226),
     abdunkeln = R(0, 0, 0, 0.6),
+    aufHellFl = R(8, 16, 34), aufRotFl = R(255, 255, 255),   -- Schrift auf Grün/Orange/Gelb/Grau bzw. Rot/Blau
   }
   CD = dunkel
   if HELL then
@@ -1307,6 +1308,7 @@ function farben()                                 -- local, oben vorab deklarier
       spur = R(228, 233, 239), gelb = R(190, 140, 0), hblau = R(29, 98, 216), blau = R(29, 98, 216),
       orange = R(214, 118, 0), rot = R(212, 36, 36), gruen = R(22, 150, 70), akzent = R(150, 160, 172),
       abdunkeln = R(24, 29, 36, 0.35),
+      aufHellFl = R(24, 29, 36), aufRotFl = R(255, 255, 255),   -- 1.17.3: dunkel auf Grün/Orange/Gelb, weiss auf Rot/Blau
     }
     return
   end
@@ -1441,7 +1443,7 @@ local function pille(x, ym, s, scharf, T)
   local tb = lcd.getTextSize(t)
   local b, h = tb + 22 * s, 24 * s
   rund(x - b, ym - h / 2, b, h, h / 2, scharf and C.gruen or C.grau)
-  text(x - b / 2, ym, t, 2, C.bg, CENTERED, true, b - 8 * s)
+  text(x - b / 2, ym, t, 2, C.aufHellFl, CENTERED, true, b - 8 * s)
   return b
 end
 
@@ -1457,19 +1459,21 @@ end
 local function kopf(w, W, s, T)
   local v = w.v
   local hk = 56 * s
+  local tf = C.weiss                                   -- 1.17.3: auf der roten Blinkfläche weiss (auch im hellen Design)
   if v.warn and floor(os.clock() * 2) % 2 == 0 then
     lcd.color(C.rot)
     lcd.drawFilledRectangle(0, 0, W, floor(hk))
+    tf = C.aufRotFl
   end
   local sz = w.sHinweis or w.sFest                     -- Studio-Hinweis steht anstelle des Modellnamens (verdeckt keine Werte)
   if sz then
     text(14 * s, hk / 2, sz, 3, C.orange, LEFT, true, W / 2 - 90 * s)
   else
     local ok, name = pcall(model.name)
-    text(14 * s, hk / 2, (ok and type(name) == "string") and name or "", 6, C.weiss, LEFT, true, 300 * s)
+    text(14 * s, hk / 2, (ok and type(name) == "string") and name or "", 6, tf, LEFT, true, 300 * s)
   end
   local okd, zeit = pcall(os.date, "%H:%M")
-  if okd and type(zeit) == "string" then text(W / 2, hk / 2, zeit, 6, C.weiss, CENTERED, false, 150 * s) end
+  if okd and type(zeit) == "string" then text(W / 2, hk / 2, zeit, 6, tf, CENTERED, false, 150 * s) end
 
   -- rechts: Senderakku, Empfangsbalken, Profil / Rate
   local x = W - 14 * s
@@ -1506,7 +1510,7 @@ local function kopf(w, W, s, T)
 
   if v.pid or v.rate then
     local t = T.profil .. " " .. fz(v.pid, 0) .. " / " .. T.rate .. " " .. fz(v.rate, 0)
-    text(x, hk / 2, t, 3, C.weiss, RIGHT, true, 200 * s)
+    text(x, hk / 2, t, 3, tf, RIGHT, true, 200 * s)
   end
   lcd.color(C.linie)
   lcd.drawFilledRectangle(0, floor(hk), W, max(1, floor(2 * s)))
@@ -1567,7 +1571,7 @@ local function dialog(w, W, H, s)
   text(x + 22 * s + kb / 2, ky + kh / 2, d[5 + o], 3, C.titel, CENTERED, true, kb - 12 * s)
   ziel(x + 22 * s, ky, kb, kh, "dlgNein")
   rund(x + 44 * s + kb, ky, kb, kh, 8 * s, C.gruen)
-  text(x + 44 * s + kb + kb / 2, ky + kh / 2, d[3 + o], 3, C.bg, CENTERED, true, kb - 12 * s)
+  text(x + 44 * s + kb + kb / 2, ky + kh / 2, d[3 + o], 3, C.aufHellFl, CENTERED, true, kb - 12 * s)
   ziel(x + 44 * s + kb, ky, kb, kh, "dlgJa")
 end
 
@@ -1694,7 +1698,7 @@ local function studioBand(w, W, H, oben)
     local r = 9
     lcd.color(C.orange)
     lcd.drawFilledCircle(W - r - 3, floor(oben), r)
-    textPx(W - r - 3, oben, "!", 17, C.bg, CENTERED, true)
+    textPx(W - r - 3, oben, "!", 17, C.aufHellFl, CENTERED, true)
   end
 end
 

@@ -6,6 +6,10 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 *Older entries (1.12.0 and before) in German.*
 
+## 1.17.3 (29.11.2026)
+
+- Light theme: text on coloured areas follows the shared rule – dark on green/orange/yellow/grey (ARMED/SAFE pill, YES button, «!»), white on red/blue (flashing alarm header). Better contrast; dark theme unchanged.
+
 ## 1.17.2 (29.11.2026)
 
 - Light theme, boxes with their own background colour from the Studio file: their text colours stay as in the file; on a dark own background (luminance < 0.5) title and secondary text use the dark colours. Shared rule of all widgets.

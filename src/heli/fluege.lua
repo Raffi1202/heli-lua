@@ -72,12 +72,12 @@ function F.zeichne(w, W, H, s, h)
   elseif wahl and w.wahl and wahl[1] == w.wahl then
     kopf = T.flug .. " " .. h.ganz(wahl[1])
   end
-  text(rd + 16 * s, top + 20 * s, kopf, 3, C.gelb, LEFT, true, bL - 32 * s)
+  text(rd + 16 * s, top + 20 * s, kopf, 3, C.neben, LEFT, true, bL - 32 * s)
   if wahl == nil then
     text(rd + bL / 2, top + ph / 2, T.keine, 4, C.grau, CENTERED, false, bL - 24 * s)
   else
     local werte = {
-      dauer(wahl[2]), z(wahl[3], 0, " mAh"), z(wahl[4], 0, deutsch and " U/min" or " RPM"), z(wahl[5], 0, " A"),
+      dauer(wahl[2]), z(wahl[3], 0, " mAh"), z(wahl[4], 0, deutsch and " U/min" or " rpm"), z(wahl[5], 0, " A"),
       z(wahl[6], 0, " °C"), z(wahl[7], 2, " V"), z(wahl[8], 1, " V"), z(wahl[9], 0, " %"),
     }
     local zh = (ph - 44 * s) / 4
@@ -94,7 +94,7 @@ function F.zeichne(w, W, H, s, h)
 
   -- rechts: Liste
   kachel(xR, top, bR, ph, s)
-  text(xR + 16 * s, top + 20 * s, T.titel, 3, C.gelb, LEFT, true, bR * 0.5)
+  text(xR + 16 * s, top + 20 * s, T.titel, 3, C.neben, LEFT, true, bR * 0.5)
   text(xR + bR - 14 * s, top + 20 * s, h.ganz(w.fluege) .. " " .. T.gesamt, 2, C.neben, RIGHT, false, bR * 0.4)
   local sx = { xR + 16 * s, xR + bR * 0.46, xR + bR * 0.72, xR + bR - 14 * s }
   local ky = top + 46 * s
@@ -126,7 +126,7 @@ function F.zeichne(w, W, H, s, h)
       h.rund(xR + 6 * s, y + 1, bR - 12 * s, zh - 2, 5 * s, C.rand)
     end
     local f = r.laeuft and C.hblau or C.weiss
-    text(sx[1], y + zh / 2, r.laeuft and (h.ganz(r[1]) .. " " .. (r.pause and T.pause or T.laeuft)) or h.ganz(r[1]), 4, r.laeuft and C.hblau or C.titel, LEFT, gewaehlt, bR * 0.24)
+    text(sx[1], y + zh / 2, r.laeuft and (h.ganz(r[1]) .. " " .. (r.pause and T.pause or T.laeuft)) or h.ganz(r[1]), 4, C.neben, LEFT, gewaehlt, bR * 0.24)
     text(sx[2], y + zh / 2, dauer(r[2]) or "--", 4, f, RIGHT, gewaehlt)
     text(sx[3], y + zh / 2, z(r[3], 0) or "--", 4, f, RIGHT, gewaehlt)
     text(sx[4], y + zh / 2, z(r[6], 0) or "--", 4, f, RIGHT, gewaehlt)

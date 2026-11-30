@@ -2,12 +2,12 @@
 
 # Alarme
 
-> **Vorabversion:** Version 1.17.4 ist im Ethos-Simulator getestet; der Sendertest an der X18RS folgt. Nutzung auf eigene Verantwortung.
+> **Vorabversion:** Version 1.18.0 ist im Ethos-Simulator getestet; der Sendertest an der X18RS folgt. Nutzung auf eigene Verantwortung.
 
 ## Grün, orange, rot
 Fünf Werte werden überwacht, jeder mit zwei Schwellen:
 - **Orange:** nur die Anzeige wird orange. Kein Ton.
-- **Rot:** Anzeige und Rahmen rot, die Kopfzeile blinkt, dazu Ton, Vibration und Ansage (z. B. «Akku, 20 Prozent»), wiederholt im eingestellten Takt.
+- **Rot:** Anzeige und Rahmen rot, die Kopfzeile blinkt, dazu Ton, Vibration und Ansage (z. B. «Akku, 20 Prozent»), wiederholt im eingestellten Takt. Im roten Kopf steht dann der Grund statt des Modellnamens: «ALARM ZELLE», «ALARM REGLERTEMP.», «ALARM AKKU», «ALARM BEC-SPANNUNG» oder «ALARM VERBRAUCHT»; in der Kompaktansicht steht er anstelle von Profil/Rate. Die betroffene Kachel ist rot umrandet.
 
 | Gruppe | Orange | Rot + Ton | ab Werk | Takt |
 |---|---|---|---|---|

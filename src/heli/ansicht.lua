@@ -56,6 +56,7 @@ end
 -- Schrift wählen: grösste mit Höhe <= px, dann kleiner, bis der Text in die Breite passt (nur bei neuer Textlänge)
 local function setze(Z, e, t, farbe)
   t = tostring(t or "")
+  if Z.SF and not e.cd then farbe = Z.SF[farbe] or farbe end   -- 1.18.0: Schriftfarbe hell (im wakeup)
   e.farbe = farbe
   if e.text == t and e.f then return end
   if e.f and e.len == #t and not e.kurz then e.text = t return end
@@ -169,6 +170,7 @@ local function geometrie(Z, q, s)
     if Z.hell and Z.CD and (0.299 * hg[1] + 0.587 * hg[2] + 0.114 * hg[3]) / 255 < 0.5 then CP = Z.CD end
   end
   r.C = CP ~= Z.C and CP or nil
+  if r.C then for k = 1, #r.t do r.t[k].cd = true end end   -- dunkle Tabelle: Schrift unverändert
   r.cF, r.cW, r.cA = rgb(q.farbe, CP.hblau, Zf), rgb(q.farbeWarn, CP.orange, Zf), rgb(q.farbeAlarm, CP.rot, Zf)
   r.cBg = rgb(q.hintergrund, Z.C.kachel)
   if q.stufen then
@@ -292,7 +294,7 @@ local function vorbereitePlatz(w, Z, q, ST, s)
       else r.fuell = anteil > 0 and max(2, floor(B[4] * anteil)) or 0 end
     end
   end
-  if r.zusatz then setze(Z, r.zusatz, zusatzText(w, q, Z, dez, amWert and eh or "", zt) or "", C.gelb) end
+  if r.zusatz then setze(Z, r.zusatz, zusatzText(w, q, Z, dez, amWert and eh or "", zt) or "", C.neben) end
   r.fertig = true
 end
 

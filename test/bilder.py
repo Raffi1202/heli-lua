@@ -62,13 +62,14 @@ BILDER = [
     ("33", "Kompakt Flugliste", DE + LISTE, [4], "seite", []),
     ("20", "Flugliste", DE + LISTE, [0, 1, 2, 3], "seite", []),
     ("22", "Menue Alarm", DE, [0], "menue", [{"tipp": [300, 415]}, {"wisch": [400, 420, 400, 160]}]),
-    ("23", "Menue Flug und Motorschalter", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 311]}, {"wisch": [400, 420, 400, 160]}]),
-    ("24", "Menue Fluege ohne Beruehrung", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 375]}, {"wisch": [400, 420, 400, 120]}]),
-    ("25", "Menue Rueckfrage Flug loeschen", DE + MLISTE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 375]}, {"wisch": [400, 420, 400, 120]}, {"tipp": [585, 242]}]),
+    ("23", "Menue Flug und Motorschalter", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 247]}, {"wisch": [400, 420, 400, 160]}]),
+    ("24", "Menue Fluege ohne Beruehrung", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 311]}, {"wisch": [400, 420, 400, 120]}]),
+    ("25", "Menue Rueckfrage Flug loeschen", DE + MLISTE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 311]}, {"wisch": [400, 420, 400, 120]}, {"tipp": [585, 242]}]),
 ]
 
 wahl = sys.argv[1:]
 # 1.17.4: helle Bilder (Einstellung Design = Hell) in einen eigenen Ordner, Seite 1 und Kompaktansicht auf allen Grössen
+ZIEL = os.environ.get("HELI_ZIEL") or ZIEL                  # 1.18.0: Belegbilder ohne die Wiki-Bilder zu ersetzen
 HELL = os.environ.get("HELI_HELL")
 if HELL:
     ZIEL = HELL

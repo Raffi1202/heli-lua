@@ -20,7 +20,7 @@ All Lua scripts on the radio share one Lua memory, about **2048 KB on the X18RS*
 |---|---|
 | Alarm too often / too early | Adjust thresholds, lengthen «Repeat every», or switch the monitor off. |
 | Tone and number without words | `scripts/heli/audio` missing: install again. |
-| No RPM callout | Throttle channel, «On», above 300 RPM, throttle ≤ −25 %, volume. |
+| No RPM callout | Throttle channel, «On», above 300 rpm, throttle ≤ −25 %, volume. |
 | No «Autorotation» | Motor switch and «Motor off position» set, «Autorotation every» not 0, rotor turning. |
 | Alarm silent with motor off | Tick «Also with motor off» removed ([Alarms](Alarms.md)). |
 

@@ -1,6 +1,6 @@
 {
  "lua": "heli",
- "luaVersion": "1.17.4",
+ "luaVersion": "1.18.0",
  "formate": [
   1,
   2

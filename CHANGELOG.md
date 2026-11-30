@@ -6,6 +6,13 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 *Older entries (1.12.0 and before) in German.*
 
+## 1.18.0 (30.11.2026)
+
+- Unified look of all Ethos Luas: colours like Ethos 26.2 in light and dark (page, tiles, lines, text, accent). No blue or yellow any more: rings and stripes use the accent colour, max/min lines and headings use the secondary text colour. Coloured text in light theme uses darker green/orange/red (≥ 4.9:1); text on green/orange/accent surfaces is black.
+- Alarm: the reason is shown in plain text in the red header instead of the model name (e.g. «ALARM CELL VOLT»); in the compact view instead of profile/rate. The affected tile keeps its red frame.
+- Texts: «MIN» instead of «LOW»/«TIEF», «U/min» / «rpm», space between value and unit (two spaces for large values), German thousands separator from 10'000 («12'400»).
+- Widget menu: new group order (… alarms › flight and motor switch › flights without touch › RPM callout › display); in «Display» language first, then theme. Stored settings unchanged (same storage order).
+
 ## 1.17.4 (29.11.2026)
 
 - Light theme: small labels and secondary text (flight details, list header, «n total», dialog line) use the new role «secondary» R(84,94,108) instead of grey (better contrast); grey now only means «no value». Accent stripe light R(84,94,108). Dark theme byte-identical. Manual: own section «Theme».

@@ -6,6 +6,7 @@ Alle Einzelheiten: [CHANGELOG.md](../../CHANGELOG.md).
 
 | Version | Wichtigste Änderungen |
 |---|---|
+| 1.18.0 | Einheitliches Erscheinungsbild: Farben wie Ethos 26.2 in Hell und Dunkel (kein Blau und Gelb mehr, Akzentfarbe orange-gelb bzw. orange, Max/Min-Texte und Überschriften grau, Schrift auf Grün/Orange schwarz); «TIEF» heisst «MIN», «U/MIN» heisst «U/min»; Werte mit Leerzeichen vor der Einheit, Tausendertrennung mit Apostroph ab 10'000; bei Alarm steht im roten Kopf der Grund (z. B. «ALARM ZELLE»), betroffene Kachel rot umrandet; Menü neu geordnet (Drehzahlansage nach «Flüge ohne Berührung», Sprache vor Design). Gespeicherte Einstellungen bleiben. |
 | 1.17.4 | Helles Design: kleine Beschriftungen und Nebentext (Flugdetails, Listenkopf, «n gesamt», Zeile in Rückfragen) nutzen die neue Rolle «neben» R(84,94,108) statt Grau (besserer Kontrast); Grau heisst nur noch «kein Wert». Akzentstreifen hell R(84,94,108). Dunkles Design unverändert. Anleitung: eigener Abschnitt «Design». |
 | 1.17.3 | Helles Design: Schrift auf farbigen Flächen nach gemeinsamer Regel – dunkel auf Grün/Orange/Gelb/Grau (Pille SCHARF/SICHER, JA-Knopf, «!»), weiss auf Rot/Blau (blinkende Alarm-Kopfzeile). Besserer Kontrast; dunkles Design unverändert. |
 | 1.17.2 | Helles Design, Plätze mit eigener Hintergrundfarbe aus der Studio-Datei: ihre Schriftfarben bleiben wie in der Datei; auf dunklem eigenem Hintergrund (Helligkeit < 0,5) nutzen Titel und Nebentext die dunklen Farben. Gemeinsame Regel aller Widgets. |

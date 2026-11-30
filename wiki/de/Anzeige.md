@@ -4,7 +4,7 @@
 
 ![Vollbild](../../docs/bilder-simulator/Heli%20-%20Sim%20800x480%2004%20Normal.png)
 
-Vollbild: oben Modellname, Uhrzeit, Profil/Rate, Empfang, Senderakku; Tachos für Akku %, Drehzahl, Strom und Reglertemperatur (jeweils MAX = höchster Wert mit diesem Akku); Felder für Governor mit SCHARF/SICHER und Flugzähler (antippen = Flugliste), Flugmodus, BEC-Spannung und Zellenspannung (TIEF = tiefster Wert) und Verbrauch mit **AUF 0**. `--` heisst: keine Telemetrie oder kein Sensor zugewiesen.
+Vollbild: oben Modellname, Uhrzeit, Profil/Rate, Empfang, Senderakku; Tachos für Akku %, Drehzahl, Strom und Reglertemperatur (jeweils MAX = höchster Wert mit diesem Akku); Felder für Governor mit SCHARF/SICHER und Flugzähler (antippen = Flugliste), Flugmodus, BEC-Spannung und Zellenspannung (MIN = tiefster Wert) und Verbrauch mit **AUF 0**. `--` heisst: keine Telemetrie oder kein Sensor zugewiesen.
 
 **Governor (wenn das Flybarless-System ihn als Telemetrie sendet):** AUS, LEERLAUF, HOCHLAUF, WIEDERANLAUF, BAILOUT, BYPASS, AKTIV, HOLD, AUTOROTATION, DREHZAHL VERLOREN (rot, Ton, Vibration, Ansage). Ohne Governor-Telemetrie steht «--» und «--». SCHARF/SICHER kommt aus den Arming Flags, sonst vom Motorschalter.
 

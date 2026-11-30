@@ -6,6 +6,7 @@ Full details: [CHANGELOG.md](../../CHANGELOG.md) (German).
 
 | Version | Main changes |
 |---|---|
+| 1.18.0 | Consistent look: colours as in Ethos 26.2, light and dark (no more blue and yellow; accent colour orange-yellow / orange, Max/Min texts and titles grey, black text on green/orange); «LOW» is now «MIN», unit «RPM» is now «rpm»; a space before units; on an alarm the red header shows the reason (e.g. «ALARM CELL VOLT»), the affected tile has a red frame; menu reordered (RPM callout after «Flights without touch», Language before Theme). Saved settings are kept. |
 | 1.17.4 | Light theme: small labels and secondary text (flight details, list header, «n total», dialog line) use the new role «secondary» R(84,94,108) instead of grey (better contrast); grey now only means «no value». Accent stripe light R(84,94,108). Dark theme byte-identical. Manual: own section «Theme». |
 | 1.17.3 | Light theme: text on coloured areas follows the shared rule – dark on green/orange/yellow/grey (ARMED/SAFE pill, YES button, «!»), white on red/blue (flashing alarm header). Better contrast; dark theme unchanged. |
 | 1.17.2 | Light theme, boxes with their own background colour from the Studio file: their text colours stay as in the file; on a dark own background (luminance < 0.5) title and secondary text use the dark colours. Shared rule of all widgets. |

@@ -41,7 +41,7 @@
 <body>
 
 <h1>Heli</h1>
-<div class="unter">Display for helis on FrSky radios with Ethos · Manual · Version 1.17.4 · As of 29.11.2026<br><span class="klein">German version: «Heli - Anleitung.pdf». The screenshots show the German display; with the language set to English the labels are in English (chapter 7, «Language»).</span></div>
+<div class="unter">Display for helis on FrSky radios with Ethos · Manual · Version 1.18.0 · As of 30.11.2026<br><span class="klein">German version: «Heli - Anleitung.pdf». The screenshots show the German display; with the language set to English the labels are in English (chapter 7, «Language»).</span></div>
 
 <div class="bild" style="width:80%;margin-left:auto;margin-right:auto">
   <img src="../bilder-simulator/Heli - Sim 800x480 04 Normal.png" alt="Heli in flight">
@@ -62,15 +62,15 @@
 </ul>
 
 <h2>2. Installing</h2>
-<p>You have received the file <code>Heli-1.17.4-share.zip</code>. The widget is put on the radio with the FrSky Suite; this way every file ends up in the right place.</p>
+<p>You have received the file <code>Heli-1.18.0-share.zip</code>. The widget is put on the radio with the FrSky Suite; this way every file ends up in the right place.</p>
 <ol>
-  <li>Unpack the ZIP for sharing. It contains this manual, a file <code>LIES MICH.txt</code> and the package <code>Heli-1.17.4.zip</code>. <b>Do not unpack this package.</b></li>
+  <li>Unpack the ZIP for sharing. It contains this manual, a file <code>LIES MICH.txt</code> and the package <code>Heli-1.18.0.zip</code>. <b>Do not unpack this package.</b></li>
   <li>Switch on the radio and connect it to the computer via USB. On the radio, choose <b>Ethos Suite</b>.</li>
   <li>On the computer, open the FrSky Suite and wait until it shows the radio.</li>
-  <li>In the Suite, open <b>Lua library</b>, choose <b>Install from local ZIP</b>, select <code>Heli-1.17.4.zip</code> and click <b>Install scripts</b>. «Heli» then appears in the list of installed scripts.</li>
+  <li>In the Suite, open <b>Lua library</b>, choose <b>Install from local ZIP</b>, select <code>Heli-1.18.0.zip</code> and click <b>Install scripts</b>. «Heli» then appears in the list of installed scripts.</li>
   <li>Disconnect the radio from the computer and restart it.</li>
 </ol>
-<div class="kasten"><b>Important:</b> The radio must be connected via USB before you click «Install scripts»; otherwise the Suite stops at «Start installing the script …». Do not delete an old <code>heli</code> folder on the radio beforehand: the Suite overwrites it, and it contains the flight list. <b>Without the Suite</b> it also works by hand: unpack <code>Heli-1.17.4.zip</code>, connect the radio as a USB drive and copy the folder <code>heli</code> including its subfolder <code>audio</code> into the radio's <code>scripts</code> folder (overwrite an existing folder, do not delete it). You then have <code>scripts/heli/main.lua</code>. <b>Radios with an SD card:</b> Ethos loads the scripts either from the internal memory or from the SD card, depending on a setting on the radio. The Suite follows it. By hand: copy to where the other Lua scripts are; if in doubt, to the SD card (<code>SD:/scripts/heli</code>). On an X18RS with Ethos 26.2.0, only the SD card loaded. The radio does not need the file <code>ethos_lua_manifest.json</code>.</div>
+<div class="kasten"><b>Important:</b> The radio must be connected via USB before you click «Install scripts»; otherwise the Suite stops at «Start installing the script …». Do not delete an old <code>heli</code> folder on the radio beforehand: the Suite overwrites it, and it contains the flight list. <b>Without the Suite</b> it also works by hand: unpack <code>Heli-1.18.0.zip</code>, connect the radio as a USB drive and copy the folder <code>heli</code> including its subfolder <code>audio</code> into the radio's <code>scripts</code> folder (overwrite an existing folder, do not delete it). You then have <code>scripts/heli/main.lua</code>. <b>Radios with an SD card:</b> Ethos loads the scripts either from the internal memory or from the SD card, depending on a setting on the radio. The Suite follows it. By hand: copy to where the other Lua scripts are; if in doubt, to the SD card (<code>SD:/scripts/heli</code>). On an X18RS with Ethos 26.2.0, only the SD card loaded. The radio does not need the file <code>ethos_lua_manifest.json</code>.</div>
 
 <h2>3. Setting up the screen</h2>
 <ol>
@@ -138,13 +138,13 @@
   <li><span class="n">7</span>ESC temperature, below it MAX = highest temperature with this battery</li>
   <li><span class="n">8</span>Governor state of the flybarless system, top right the pill <b>ARMED</b> (green) or <b>SAFE</b> (grey), at the bottom the headspeed; below it the flight count. Tap = flight list</li>
   <li><span class="n">9</span>Flight mode (active flight mode from Ethos)</li>
-  <li><span class="n">10</span>BEC voltage, LOW = lowest value with this battery</li>
-  <li><span class="n">11</span>Cell voltage, LOW = lowest value with this battery</li>
+  <li><span class="n">10</span>BEC voltage, MIN = lowest value with this battery</li>
+  <li><span class="n">11</span>Cell voltage, MIN = lowest value with this battery</li>
   <li><span class="n">12</span>Used mAh with the «RESET» button to reset</li>
 </ul>
-<p>The gauges run from bottom left over the top to bottom right; a quarter stays open at the bottom. A full gauge means: full-scale value reached (adjustable in the menu). MAX and LOW are measured values and start again with every battery. If a value is missing (no telemetry or no sensor assigned), <b>--</b> is shown.</p>
+<p>The gauges run from bottom left over the top to bottom right; a quarter stays open at the bottom. A full gauge means: full-scale value reached (adjustable in the menu). MAX and MIN are measured values and start again with every battery. If a value is missing (no telemetry or no sensor assigned), <b>--</b> is shown.</p>
 <h3>Governor and ARMED / SAFE</h3>
-<p>The <b>Governor</b> field shows the state of the flybarless governor: <b>OFF</b>, <b>IDLE</b> (grey), <b>SPOOLUP</b>, <b>RECOVERY</b>, <b>BAILOUT</b>, <b>BYPASS</b> (orange), <b>ACTIVE</b> (green), <b>HOLD</b>, <b>AUTOROTATION</b> (light blue) and <b>LOST HEADSPEED</b> (red with a frame, plus one tone, vibration and the announcement «Warning! Headspeed lost», at most every 10 s). «Lost headspeed» is the governor state «Fallback»: the governor has no headspeed signal (e.g. sensor or wire) and runs on the fallback throttle without speed control. The rotor does not necessarily slow down; still, land and check the headspeed sensor. Without governor telemetry it shows «--» and «--». The ARMED / SAFE pill comes from the arming flags of the flybarless system; without them it follows the motor switch (chapter 7).</p>
+<p>The <b>Governor</b> field shows the state of the flybarless governor: <b>OFF</b>, <b>IDLE</b> (grey), <b>SPOOLUP</b>, <b>RECOVERY</b>, <b>BAILOUT</b>, <b>BYPASS</b> (orange), <b>ACTIVE</b> (green), <b>HOLD</b>, <b>AUTOROTATION</b> (grey secondary text) and <b>LOST HEADSPEED</b> (red with a frame, plus one tone, vibration and the announcement «Warning! Headspeed lost», at most every 10 s). «Lost headspeed» is the governor state «Fallback»: the governor has no headspeed signal (e.g. sensor or wire) and runs on the fallback throttle without speed control. The rotor does not necessarily slow down; still, land and check the headspeed sensor. Without governor telemetry it shows «--» and «--». The ARMED / SAFE pill comes from the arming flags of the flybarless system; without them it follows the motor switch (chapter 7).</p>
 <h3>Compact view (layout with top and bottom bars)</h3>
 <div class="bild"><img src="../bilder-simulator/Heli - Sim 784x316 34 Kompakt Englisch.png" alt="Compact view"></div>
 <p>In the layout with bars, Ethos stays visible at the top (model name, radio battery) and at the bottom (clock, menu buttons). The widget then shows a narrow bar at the top with the <b>flight time</b> of the current flight, the ARMED / SAFE pill, profile / rate and the signal bars, below it the four gauges and eight fields: Governor, Cell, Used (tap = reset), BEC, Flight mode, Signal, Power (voltage × current) and Flights (tap = flight list). The widget detects the size by itself, no menu item is needed. The flight list looks the same in both views.</p>
@@ -155,7 +155,7 @@
 <p>Five values are monitored, each with <b>two thresholds</b>:</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Heli - Sim 800x480 05 Warnung.png" alt="Orange"><div class="t"><b>Orange</b> (first threshold): only the display turns orange, i.e. the gauge or the number. No sound, no frame.</div></div>
-  <div><img src="../bilder-simulator/Heli - Sim 800x480 06 Alarm.png" alt="Red"><div class="t"><b>Red</b> (second threshold): display and frame red, the header flashes red, plus warning tone, vibration and announcement.</div></div>
+  <div><img src="../bilder-simulator/Heli - Sim 800x480 06 Alarm.png" alt="Red"><div class="t"><b>Red</b> (second threshold): display and frame red, the header flashes red, plus warning tone, vibration and announcement. The red header then shows the reason instead of the model name: «ALARM CELL VOLT», «ALARM ESC TEMP», «ALARM BATTERY», «ALARM BEC OUTPUT» or «ALARM USED CAPACITY»; in the compact view it replaces profile/rate. The affected tile has a red frame.</div></div>
 </div>
 <p>As long as everything is fine, the monitored displays are <b>green</b>: the gauges for battery and ESC temperature and the numbers for cell, BEC and used capacity. A white number means: this value is not monitored («On» is off). The announcement first says what it is about, then the value, e.g. «ESC temperature, 85 degrees Celsius» or «Battery, 20 percent». It repeats at the set interval as long as the value is in the red range.</p>
 <table>
@@ -176,8 +176,8 @@
 <div class="kasten"><b>Adapting the thresholds to your own heli:</b> Under load the cell voltage drops briefly. If the alarm comes in normal flight, set the threshold lower. BEC and used capacity are off from the factory, because the suitable thresholds depend on the receiver voltage (5 V, 6 V, 7.4 V, 8.4 V) and on the battery.</div>
 
 <h3 class="gross">RPM callout and «Autorotation»</h3>
-<p><b>RPM callout:</b> If the throttle channel is at <b>−25 % or lower</b> and the rotor is still turning (above 300 RPM), the radio calls out <b>the head speed every second</b>. On the ground with the rotor stopped it stays silent. While the callout is running, a light blue dot lights up to the left of the flight count.</p>
-<p><b>«Autorotation» announcement:</b> If you turn off the motor with the <b>motor switch</b> while the rotor is turning, the radio says «Autorotation» and repeats it every 3 s <b>until the rotor stops</b> (head speed below 30 RPM) or you turn the motor back on. In between, the head speed is called out. For this, the motor switch must be selected in the menu under «Flight and motor switch»; with «Autorotation every» = 0 the announcement is off.</p>
+<p><b>RPM callout:</b> If the throttle channel is at <b>−25 % or lower</b> and the rotor is still turning (above 300 rpm), the radio calls out <b>the head speed every second</b>. On the ground with the rotor stopped it stays silent. While the callout is running, a dot in the accent colour (orange-yellow in the dark, orange in the light theme) lights up to the left of the flight count.</p>
+<p><b>«Autorotation» announcement:</b> If you turn off the motor with the <b>motor switch</b> while the rotor is turning, the radio says «Autorotation» and repeats it every 3 s <b>until the rotor stops</b> (head speed below 30 rpm) or you turn the motor back on. In between, the head speed is called out. For this, the motor switch must be selected in the menu under «Flight and motor switch»; with «Autorotation every» = 0 the announcement is off.</p>
 <div class="kasten"><b>If the announcements lag behind:</b> Speaking a four-digit number takes longer than one second. Then set RPM callout › <b>Call out every</b> to 2 s.</div>
 
 <h2>7. Operation</h2>
@@ -196,7 +196,7 @@
   <li>in the menu under <b>Battery › Reset used capacity</b>, press the «Set to 0 mAh» button. Or</li>
   <li>choose <b>Reset flight</b> in Ethos; the widget then resets as well.</li>
 </ul>
-<p>MAX and LOW also start again, and Battery % is determined anew from the voltage at rest. If the sensor itself counts from 0 again after plugging in, the widget notices this and you do not have to do anything.</p>
+<p>MAX and MIN also start again, and Battery % is determined anew from the voltage at rest. If the sensor itself counts from 0 again after plugging in, the widget notices this and you do not have to do anything.</p>
 
 <h3 class="gross" style="break-before:page">Flights: motor switch, question and flight list</h3>
 <h3>When a flight starts and ends</h3>
@@ -214,7 +214,7 @@
   <li>A paused flight counts as finished when the battery has been unplugged for more than 30 s. It is also not lost when you switch off the radio. On page 2 you can tap the «paused» line, then the question comes again.</li>
   <li>If the switch is already at «motor on» when the radio is switched on, the flight starts as soon as the rotor turns.</li>
 </ul>
-<p><b>Without motor switch:</b> The flight starts as soon as the head speed is above 500 RPM and ends 5 s after it has dropped below. There is then no question.</p>
+<p><b>Without motor switch:</b> The flight starts as soon as the head speed is above 500 rpm and ends 5 s after it has dropped below. There is then no question.</p>
 <p>In both cases a flight only <b>counts</b> once it has lasted 30 s. Shorter runs (test on the ground) are discarded.</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Heli - Sim 800x480 07 Rueckfrage Flug beendet.png" alt="Question"><div class="t">Question after «motor off».</div></div>
@@ -251,16 +251,16 @@
   <tr><th style="width:27%">Group</th><th>Setting</th><th style="width:25%">Factory</th></tr>
   <tr><td>Sensors</td><td>eleven fields, see chapter 4</td><td>empty, via search</td></tr>
   <tr><td>Battery</td><td>Cells (0 = automatic, needs a cell sensor) · Capacity for % display · Battery type (LiPo, LiHV, Li-Ion) · Battery % from (display) · Reset used capacity (button)</td><td>0 · 0 mAh · LiPo · – · –</td></tr>
-  <tr><td>Gauges: full scale</td><td>Head speed · Current · ESC temperature</td><td>2400 RPM · 250 A · 100 °C</td></tr>
+  <tr><td>Gauges: full scale</td><td>Head speed · Current · ESC temperature</td><td>2400 rpm · 250 A · 100 °C</td></tr>
   <tr><td>Alarm ESC temperature</td><td>On · Orange from · Red + sound from · Repeat every · Also with motor off</td><td>on · 70 °C · 80 °C · 5 s · on</td></tr>
   <tr><td>Alarm battery %</td><td>On · Orange below · Red + sound below · Repeat every · Also with motor off</td><td>on · 35 % · 25 % · 10 s · on</td></tr>
   <tr><td>Alarm cell voltage</td><td>On · Orange below · Red + sound below · Repeat every · Also with motor off</td><td>on · 3.60 V · 3.50 V · 10 s · on (Li-Ion: 3.10 V · 3.00 V)</td></tr>
   <tr><td>Alarm BEC voltage</td><td>On · Orange below · Red + sound below · Repeat every · Also with motor off</td><td>off · 7.2 V · 7.0 V · 10 s · on</td></tr>
   <tr><td>Alarm used capacity</td><td>On · Orange from · Red + sound from · Repeat every · Also with motor off</td><td>off · 3500 mAh · 4000 mAh · 20 s · on</td></tr>
-  <tr><td>RPM callout</td><td>On · Throttle channel · Throttle at or below · Call out every · Only above</td><td>on · – · −25 % · 1 s · 300 RPM</td></tr>
-  <tr><td>Flight and motor switch</td><td>Motor switch · Motor off position (up, middle, down) · Autorotation every (0=off) · Flight counts after · Without switch: from</td><td>– · up · 3 s · 30 s · 500 RPM</td></tr>
+  <tr><td>Flight and motor switch</td><td>Motor switch · Motor off position (up, middle, down) · Autorotation every (0=off) · Flight counts after · Without switch: from</td><td>– · up · 3 s · 30 s · 500 rpm</td></tr>
   <tr><td>Flights without touch</td><td>Page · Select flight (0=latest) · Delete selected flight · Finish current flight · Question: just pause · Clear flight list</td><td>Display · 0 · buttons</td></tr>
-  <tr><td>Display and flight count</td><td>Sprache / Language · Flight count</td><td>same as radio · 0</td></tr>
+  <tr><td>RPM callout</td><td>On · Throttle channel · Throttle at or below · Call out every · Only above</td><td>on · – · −25 % · 1 s · 300 rpm</td></tr>
+  <tr><td>Display and flight count</td><td>Sprache / Language · Theme · Flight count</td><td>same as radio · Like radio · 0</td></tr>
 </table>
 <p>The settings are saved with the model and apply only to this model. At the very top of the menu there are also the lines «Find sensors automatically» (chapter 4) and «Studio file» (next section). With a Studio file, its settings and limits apply (see below).</p>
 
@@ -274,6 +274,7 @@
   <li><b>If you change</b> battery, limits or other settings in the menu on the radio, Heli writes this to its own file <code>ID.heli.funke.lua</code>. The Lua-Studio file stays unchanged, and so does the widget storage. Lua-Studio shows the differences and takes them over on request. The sensor assignment stays in the widget.</li>
   <li><b>Menu › Studio file › Reset:</b> the line shows the state (none, loaded, loaded with n errors, broken, too new). With a file, <b>Reset</b> asks «Back to Studio settings?» and after <b>YES, RESET</b> deletes your changes on the radio (the <code>.funke.lua</code>). Without a valid file it asks «Back to defaults?»: factory settings and limits, sensors and flights stay.</li>
   <li><b>Notes:</b> if the file is broken, made for a newer Heli version or contains invalid entries, a dark bar appears at the bottom for 8 seconds («Studio file broken - default», «Studio file too new - update the Lua» or «Studio file: n errors»), then an orange «!» at the top right until the next model change. A broken <code>.funke.lua</code> is discarded («Changes on the radio discarded»); the Studio file still applies. Heli always keeps running, if in doubt with the built-in display. What exactly is wrong is in the log (one line «Heli: Studio-Datei …» per error).</li>
+<p class="kasten"><b>New in 1.18.0:</b> Consistent look: colours as in Ethos 26.2, light and dark (no more blue and yellow; accent colour orange-yellow / orange, Max/Min texts and titles grey, black text on green/orange); «LOW» is now «MIN», unit «RPM» is now «rpm»; a space before units; on an alarm the red header shows the reason (e.g. «ALARM CELL VOLT»), the affected tile has a red frame; menu reordered (RPM callout after «Flights without touch», Language before Theme). Saved settings are kept.</p>
 <p class="kasten"><b>New in 1.17.0:</b> Theme light/dark: new setting «Theme» (menu «Display and flight count»): «Like radio» (default) / «Light» / «Dark». «Like radio» follows System › General › Theme of the radio within about 1 s. Dark looks exactly as before; light uses the shared light colour table of all widgets. Stored in the slot of the language (storage format 8), settings from older versions are kept, theme starts at «Like radio». From 1.17.1 light colours from Studio files are darkened in the light theme so they stay readable (white becomes the text colour). Boxes with their own background colour keep their text colours; on a dark own background title and secondary text use the dark colours (from 1.17.2).</p>
 <img src="../bilder-simulator/Heli - Sim 800x480 40 Design Hell.png" style="width:60%">
 <p class="kasten"><b>New in 1.16.0:</b> One layout for all models: <code>Standard.heli.lua</code> (same locations as before) applies to every model without its own file. Order: choice in the widget menu, then <code><ID>.heli.lua</code> of the model, then <code>Standard.heli.lua</code>, then the built-in display. Menu entry «Default (all models)»; «automatic» shows in brackets what applies. Changes on the radio stay per model (<code><ID>.heli.funke.lua</code>). Info file: studioWahl "standard". A model named «Standard» uses the file as its own model file.</p>
@@ -296,7 +297,7 @@
   <tr><td>A single value shows <b>--</b> or nonsense</td><td>In «Sensors», set the field by hand to the right sensor.</td></tr>
   <tr><td>An alarm comes too often or too early</td><td>In the group «Alarm …» adjust the thresholds, lengthen «Repeat every» or switch off the monitor.</td></tr>
   <tr><td>Alarm only with tone and number, without words</td><td>The folder <code>scripts/heli/audio</code> is missing or incomplete. Install again.</td></tr>
-  <tr><td>No RPM callout</td><td>Throttle channel selected? «On» active? Head speed above 300 RPM? Throttle really at −25 % or lower? Radio volume?</td></tr>
+  <tr><td>No RPM callout</td><td>Throttle channel selected? «On» active? Head speed above 300 rpm? Throttle really at −25 % or lower? Radio volume?</td></tr>
   <tr><td>No «Autorotation» announcement</td><td>Motor switch and «Motor off position» selected? «Autorotation every» not at 0? The rotor must be turning when you switch off.</td></tr>
   <tr><td>Announcements lag behind</td><td>Set «Call out every» to 2 s, lengthen «Autorotation every».</td></tr>
   <tr><td>«12S» missing, cell voltage shows -- or «SET CELLS»</td><td>Set the number of cells under Battery.</td></tr>

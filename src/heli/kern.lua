@@ -4,7 +4,7 @@ local K = {}
 local floor, max, min = math.floor, math.max, math.min
 
 local FORMAT = 8                 -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen)
-local HELL, farben, CD = false, nil, nil   -- Design (1.17.0): hell an? / Farbtabelle bauen (unten definiert)
+local HELL, farben, CD, SF = false, nil, nil, {}   -- Design (1.17.0): hell an? / Farbtabelle bauen (unten definiert)
 local DT_BILD = 0.2              -- Bild höchstens alle 0,2 s neu zeichnen
 local MAX_FLUEGE = 20            -- so viele Flüge bleiben in der Liste
 
@@ -69,6 +69,7 @@ end
 
 -- Alarme: Wert in v, Vorsilbe der Einstellungen (…Ein, …Orange, …Grenze, …Takt), tief = Alarm bei zu kleinem Wert,
 -- Teiler der Schwelle, Abstand zum Entwarnen, Einheit und Kommastellen der Ansage, kleinster gültiger Wert, Sprachdatei
+local AK = { temp = "temp", proz = "akku", zelle = "zelle", bec = "bec", mah = "mah" }   -- 1.18.0: Alarmgrund -> Text
 local ALARME = {
   { "temp", "warn", false, 1, 2, UNIT_CELSIUS, 0, nil, "alarm_reglertemperatur" },
   { "proz", "aProz", true, 1, 2, UNIT_PERCENT, 0, nil, "alarm_akku" },
@@ -79,9 +80,9 @@ local ALARME = {
 
 -- Texte der Anzeige: 1 = englisch, 2 = deutsch (Einstellung «Sprache»: 0 = wie der Sender)
 local TEXT = {
-  { akku = "BATTERY", rpm = "HEAD RPM", strom = "CURRENT", temp = "ESC TEMP", uRpm = "RPM", uA = "AMPS",
-    max = "MAX", modus = "FLIGHT MODE", bec = "BEC OUTPUT", zelle = "CELL VOLT", mah = "USED CAPACITY",
-    tief = "LOW", nullen = "RESET", zEin = "SET CELLS", zEin2 = "in menu", fluege = "Flights", flug = "Flight", profil = "Profile", rate = "Rate",
+  { akku = "BATTERY", rpm = "HEAD RPM", strom = "CURRENT", temp = "ESC TEMP", uRpm = "rpm", uA = "AMPS",
+    max = "MAX", alarm = "ALARM", modus = "FLIGHT MODE", bec = "BEC OUTPUT", zelle = "CELL VOLT", mah = "USED CAPACITY",
+    tief = "MIN", nullen = "RESET", zEin = "SET CELLS", zEin2 = "in menu", fluege = "Flights", flug = "Flight", profil = "Profile", rate = "Rate",
     gov = "GOVERNOR", kopfRpm = "Head", scharf = "ARMED", sicher = "SAFE", empfang = "SIGNAL", zeit = "FLIGHT TIME",
     fluegeK = "FLIGHTS", laeuft = "running", pause = "paused", nurRf = "no governor", klein = "zone too small",
     studioKaputt = "Studio file broken - default", sKaputt = "Studio: file faulty (%s)", sSyntax = "syntax",
@@ -89,9 +90,9 @@ local TEXT = {
     sWeg = ", %d left out", studioZuNeu = "Studio file too new - update the Lua",
     studioFehler = "Studio file: %s errors", funkeVerworfen = "Changes on the radio discarded", funkeNicht = "Change not saved",
     leistung = "POWER", govN = { [0] = "OFF", "IDLE", "SPOOLUP", "RECOVERY", "ACTIVE", "HOLD", "LOST HEADSPEED", "AUTOROTATION", "BAILOUT", "BYPASS" } },
-  { akku = "AKKU", rpm = "DREHZAHL", strom = "STROM", temp = "REGLERTEMP.", uRpm = "U/MIN", uA = "AMPERE",
-    max = "MAX", modus = "FLUGMODUS", bec = "BEC-SPANNUNG", zelle = "ZELLE", mah = "VERBRAUCHT",
-    tief = "TIEF", nullen = "AUF 0", zEin = "ZELLEN?", zEin2 = "im Menü", fluege = "Flüge", flug = "Flug", profil = "Profil", rate = "Rate",
+  { akku = "AKKU", rpm = "DREHZAHL", strom = "STROM", temp = "REGLERTEMP.", uRpm = "U/min", uA = "AMPERE",
+    max = "MAX", alarm = "ALARM", modus = "FLUGMODUS", bec = "BEC-SPANNUNG", zelle = "ZELLE", mah = "VERBRAUCHT",
+    tief = "MIN", nullen = "AUF 0", zEin = "ZELLEN?", zEin2 = "im Menü", fluege = "Flüge", flug = "Flug", profil = "Profil", rate = "Rate",
     gov = "GOVERNOR", kopfRpm = "Kopf", scharf = "SCHARF", sicher = "SICHER", empfang = "EMPFANG", zeit = "FLUGZEIT",
     fluegeK = "FLÜGE", laeuft = "läuft", pause = "Pause", nurRf = "kein Governor", klein = "Feld zu klein",
     studioKaputt = "Studio-Datei kaputt - Standard", sKaputt = "Studio: Datei fehlerhaft (%s)", sSyntax = "Syntax",
@@ -724,7 +725,7 @@ local function lesen(w, now)
   -- Überwachung in zwei Stufen. Orange (erste Schwelle): nur die Anzeige wird orange. Rot (zweite Schwelle): Alarm mit
   -- Ton, wenn der Wert 1 s am Stück jenseits der Schwelle liegt. Zurück geht es erst mit etwas Abstand (kein Flattern).
   -- v.st: nil = nicht überwacht, 0 = gut (grün), 1 = orange, 2 = rot.
-  local irgend = false
+  local irgend, grund = false, nil
   for _, a in ipairs(ALARME) do
     local z, x = w.al[a[1]], v[a[1]]
     local G = w.gs and w.gs[a[1]]                     -- mit Studio-Datei: Grenzen aus studio.lua (eine Stufe kann aus sein)
@@ -761,8 +762,9 @@ local function lesen(w, now)
     end
     v.al[a[1]] = z.an
     irgend = irgend or z.an
+    if z.an and not grund then grund = a[1] end
   end
-  v.warn = irgend
+  v.warn, v.warnK = irgend, grund
 end
 
 -- Verbrauch auf 0 setzen (Nullpunkt = jetziger Sensorwert), Tiefstwerte von vorn
@@ -1246,7 +1248,7 @@ function K.wecke(w)
     if hell ~= HELL or C == nil then
       HELL = hell
       farben()
-      if ZS then ZS.C, ZS.hell, ZS.CD = C, HELL, CD end           -- 1.17.1: Studio-Farben im hellen Design umrechnen
+      if ZS then ZS.C, ZS.hell, ZS.CD, ZS.SF = C, HELL, CD, SF end           -- 1.17.1: Studio-Farben im hellen Design umrechnen
       local S = w.studio                                 -- zwischengespeicherte Farben der Studio-Plätze verwerfen
       if S then
         for _, l in ipairs({ S.ansichten or {}, S.skaliert or {} }) do
@@ -1291,30 +1293,35 @@ end
 -- Design (1.17.0): dunkel = Tabelle wie bis 1.16.0, hell = gemeinsame helle Tabelle aller Luas (nach Rolle). Gleiche Schlüssel.
 -- weiss = Haupttext/Markierung (hell: dunkel), bg als Schrift auf farbiger Fläche (Pille, Knopf, «!») bleibt in beiden lesbar.
 function farben()                                 -- local, oben vorab deklariert (wakeup ruft sie früher auf)
+  -- 1.18.0: Farben wie Ethos 26.2 (Auftrag Einheitliches Erscheinungsbild); kein Blau/Gelb mehr: blau, hblau, gelb = Akzent
   local R = lcd.RGB
-  local dunkel = {                                      -- dunkle Tabelle (wie bis 1.16.0); immer auch als CD (1.17.2)
-    bg = R(8, 16, 34), kachel = R(21, 34, 62), rand = R(44, 62, 100), linie = R(36, 52, 88),
-    weiss = R(255, 255, 255), titel = R(214, 222, 236), grau = R(150, 164, 190),
-    spur = R(38, 82, 150), gelb = R(245, 197, 24), hblau = R(168, 212, 242), blau = R(64, 150, 240),
-    orange = R(242, 140, 30), rot = R(239, 60, 60), gruen = R(64, 220, 110), akzent = R(190, 204, 226),
+  local gruen, orange, rot, akD, akH = R(139, 194, 24), R(238, 93, 0), R(230, 32, 24), R(255, 178, 57), R(238, 93, 0)
+  local dunkel = {                                      -- immer auch als CD (eigener dunkler Hintergrund im hellen Design)
+    bg = R(16, 16, 16), kachel = R(24, 32, 41), rand = R(65, 76, 82), linie = R(65, 76, 82),
+    weiss = R(255, 255, 255), titel = R(180, 178, 180), grau = R(148, 145, 148),
+    spur = R(41, 48, 57), gelb = akD, hblau = akD, blau = akD,
+    orange = orange, rot = rot, gruen = gruen, akzent = akD,
     abdunkeln = R(0, 0, 0, 0.6),
-    aufHellFl = R(8, 16, 34), aufRotFl = R(255, 255, 255),   -- Schrift auf Grün/Orange/Gelb/Grau bzw. Rot/Blau
-    neben = R(150, 164, 190),                             -- 1.17.4: Nebentext/kleine Beschriftung (dunkel = bisheriges grau)
+    aufHellFl = R(0, 0, 0), aufRotFl = R(0, 0, 0),         -- Schrift auf Grün/Orange/Akzent/Grau bzw. auf Rot
+    neben = R(180, 178, 180), sf = {},                    -- sf: Flächenfarbe -> Schriftfarbe (dunkel: gleich)
   }
   CD = dunkel
   if HELL then
     C = {
-      bg = R(236, 240, 244), kachel = R(255, 255, 255), rand = R(203, 210, 218), linie = R(218, 224, 231),
-      weiss = R(24, 29, 36), titel = R(84, 94, 108), grau = R(150, 160, 172),
-      spur = R(228, 233, 239), gelb = R(190, 140, 0), hblau = R(29, 98, 216), blau = R(29, 98, 216),
-      orange = R(214, 118, 0), rot = R(212, 36, 36), gruen = R(22, 150, 70), akzent = R(84, 94, 108),
-      abdunkeln = R(24, 29, 36, 0.35),
-      aufHellFl = R(24, 29, 36), aufRotFl = R(255, 255, 255),   -- 1.17.3: dunkel auf Grün/Orange/Gelb, weiss auf Rot/Blau
-      neben = R(84, 94, 108),                               -- 1.17.4: Nebentext; grau nur noch für «kein Wert»
+      bg = R(238, 238, 246), kachel = R(213, 214, 213), rand = R(164, 161, 164), linie = R(164, 161, 164),
+      weiss = R(90, 85, 90), titel = R(115, 117, 115), grau = R(148, 145, 148),
+      spur = R(205, 202, 205), gelb = akH, hblau = akH, blau = akH,
+      orange = orange, rot = rot, gruen = gruen, akzent = akH,
+      abdunkeln = R(90, 85, 90, 0.35),
+      aufHellFl = R(0, 0, 0), aufRotFl = R(255, 255, 255),
+      neben = R(115, 117, 115),
+      sf = { [gruen] = R(22, 101, 52), [orange] = R(154, 52, 18), [rot] = R(153, 27, 27) },   -- Schrift hell ≥ 4,9:1
     }
+    SF = C.sf
     return
   end
   C = dunkel
+  SF = dunkel.sf
 end
 
 local function schriften()
@@ -1350,7 +1357,7 @@ local function text(x, ym, t, gr, farbe, ausr, fett, breit)
       t = t .. "."                                      -- gekürzt: Punkt zeigt, dass etwas fehlt
     end
   end
-  lcd.color(farbe)
+  lcd.color(SF[farbe] or farbe)                       -- 1.18.0: Fläche -> Schriftfarbe (hell dunkler)
   local y = floor(ym - SCHRIFT[gr][2] / 2)
   x = floor(x)
   lcd.drawText(x, y, t, ausr or LEFT)
@@ -1412,7 +1419,7 @@ local function ringKachel(x, y, b, h, s, titel, akzent, wert, einheit, anteil, f
   kachel(x, y, b, h, s, alarm and C.rot or nil)
   lcd.color(alarm and C.rot or akzent)
   lcd.drawFilledRectangle(floor(x + 8 * s), floor(y), floor(b - 16 * s), max(2, floor(2 * s)))
-  text(x + b / 2, y + 17 * s, titel, 2, alarm and C.rot or C.titel, CENTERED, false, b - 12 * s)
+  text(x + b / 2, y + 17 * s, titel, 2, C.titel, CENTERED, false, b - 12 * s)
   local cx, cy, ra, ri = x + b / 2, y + 104 * s, 66 * s, 54 * s
   bogen(cx, cy, ri, ra, 225, 495, C.spur)
   if anteil and anteil > 0 then
@@ -1450,7 +1457,7 @@ local function pille(x, ym, s, scharf, T)
 end
 
 -- Governor-Zustand als Text und Farbe: aktiv grün, Übergänge orange, «Drehzahl verloren» rot, aus/Leerlauf grau
-local GOV_FARBE = { [0] = "grau", "grau", "orange", "orange", "gruen", "hblau", "rot", "hblau", "orange", "orange" }
+local GOV_FARBE = { [0] = "grau", "grau", "orange", "orange", "gruen", "neben", "rot", "neben", "orange", "orange" }
 local function govText(gov, T)
   if gov == nil then return "--", C.grau end
   local n = T.govN[gov]
@@ -1468,7 +1475,9 @@ local function kopf(w, W, s, T)
     tf = C.aufRotFl
   end
   local sz = w.sHinweis or w.sFest                     -- Studio-Hinweis steht anstelle des Modellnamens (verdeckt keine Werte)
-  if sz then
+  if v.warn and v.warnK then                           -- 1.18.0: Alarmgrund im Klartext statt des Modellnamens
+    text(14 * s, hk / 2, T.alarm .. "  " .. T[AK[v.warnK]], 6, tf == C.weiss and C.rot or tf, LEFT, true, W / 2 - 90 * s)
+  elseif sz then
     text(14 * s, hk / 2, sz, 3, C.orange, LEFT, true, W / 2 - 90 * s)
   else
     local ok, name = pcall(model.name)
@@ -1580,17 +1589,17 @@ end
 -- Die vier Ringe (Akku, Drehzahl, Strom, Reglertemperatur), gleich im Vollbild und in der Kompaktansicht
 local function ringe(w, T, f, rd, lu, b4, y1, h1, s)
   local c, v = w.cfg, w.v
-  local akku = (v.zellen and (ganz(v.zellen) .. "S ") or "") .. f(v.volt, 1, "V")
+  local akku = (v.zellen and (ganz(v.zellen) .. "S ") or "") .. f(v.volt, 1, " V")
   local fa = stufenFarbe(v.st.proz, C.gelb)
   ringKachel(rd, y1, b4, h1, s, T.akku, fa, f(v.proz, 0), "%", v.proz and v.proz / 100,
     fa, akku, v.al.proz and C.rot or C.weiss, v.al.proz)
   ringKachel(rd + (b4 + lu), y1, b4, h1, s, T.rpm, C.hblau, f(v.rpm, 0), T.uRpm, v.rpm and v.rpm / c.rpmMax, C.hblau,
-    T.max .. " " .. f(v.rpmHoch, 0), C.gelb)
+    T.max .. " " .. f(v.rpmHoch, 0), C.neben)
   ringKachel(rd + 2 * (b4 + lu), y1, b4, h1, s, T.strom, C.blau, f(v.strom, 0), T.uA, v.strom and v.strom / c.aMax, C.blau,
-    T.max .. " " .. f(v.stromHoch, 0, v.stromHoch and "A" or ""), C.gelb)
+    T.max .. " " .. f(v.stromHoch, 0, v.stromHoch and " A" or ""), C.neben)
   fa = stufenFarbe(v.st.temp, C.hblau)
   ringKachel(rd + 3 * (b4 + lu), y1, b4, h1, s, T.temp, fa, f(v.temp, 0), "°C", v.temp and v.temp / c.tMax,
-    fa, T.max .. " " .. f(v.tempHoch, 0, v.tempHoch and "°C" or ""), v.al.temp and C.rot or C.gelb, v.al.temp)
+    fa, T.max .. " " .. f(v.tempHoch, 0, v.tempHoch and " °C" or ""), C.neben, v.al.temp)
 end
 
 local function flugzeit(a)
@@ -1607,12 +1616,15 @@ local function kompaktLeiste(w, W, H, T)
   local rd, lu = 6 * k, 4 * k
   local hs, y0 = 30 * k, 2 * k
   MASS = 0.72 * k
-  kachel(rd, y0, W - 2 * rd, hs, k, v.warn and floor(os.clock() * 2) % 2 == 0 and C.rot or nil)
+  local rotAn = v.warn and floor(os.clock() * 2) % 2 == 0
+  kachel(rd, y0, W - 2 * rd, hs, k, rotAn and C.rot or nil)
   local ym = y0 + hs / 2
   text(rd + 12 * k, ym, flugzeit(w.akt), 4, w.akt and not w.akt.pause and C.weiss or C.grau, LEFT, true, 90 * k)
   pille(rd + 220 * k, ym, k, v.scharf, T)                -- rechtsbündig, Platz für «SCHARF» / «ARMED»
   local sz = w.sHinweis or w.sFest                     -- Studio-Hinweis anstelle von Profil / Rate (verdeckt keine Werte)
-  if sz then
+  if v.warn and v.warnK then                           -- 1.18.0: Alarmgrund anstelle von Profil / Rate
+    text(rd + 236 * k, ym, T.alarm .. " " .. T[AK[v.warnK]], 2, rotAn and C.aufRotFl or C.rot, LEFT, true, 300 * k)
+  elseif sz then
     text(rd + 236 * k, ym, sz, 2, C.orange, LEFT, true, 300 * k)
   elseif v.pid or v.rate then
     text(rd + 236 * k, ym, T.profil .. " " .. fz(v.pid, 0) .. " / " .. T.rate .. " " .. fz(v.rate, 0), 2, C.weiss, LEFT, true, 240 * k)
@@ -1657,16 +1669,16 @@ local function kompakt(w, W, H, T, f)
   if v.zellenFehlt then
     feld(1, 0, T.zelle, T.zEin, T.zEin2, C.orange, C.orange)
   else
-    feld(1, 0, T.zelle, f(v.zelle, 2, "V"), v.zelleTief and (T.tief .. " " .. f(v.zelleTief, 2, "V")) or nil,
+    feld(1, 0, T.zelle, f(v.zelle, 2, "  V"), v.zelleTief and (T.tief .. " " .. f(v.zelleTief, 2, " V")) or nil,
       stufenFarbe(v.st.zelle, nil), nil, v.al.zelle)
   end
-  local mx, my = feld(2, 0, T.mah, f(v.mah, 0, " mAh"), T.nullen, stufenFarbe(v.st.mah, nil), nil, v.al.mah)
+  local mx, my = feld(2, 0, T.mah, f(v.mah, 0, "  mAh"), T.nullen, stufenFarbe(v.st.mah, nil), nil, v.al.mah)
   ziel(mx, my, b4, hf, "mah")
-  feld(3, 0, T.bec, f(v.bec, 1, "V"), v.becTief and (T.tief .. " " .. f(v.becTief, 1, "V")) or nil,
+  feld(3, 0, T.bec, f(v.bec, 1, "  V"), v.becTief and (T.tief .. " " .. f(v.becTief, 1, " V")) or nil,
     stufenFarbe(v.st.bec, nil), nil, v.al.bec)
   feld(0, 1, T.modus, v.modus or "--", nil, C.gruen, C.gruen)
-  feld(1, 1, T.empfang, v.rssi and f(v.rssi, 0, " dB") or "--", nil, nil, nil)
-  feld(2, 1, T.leistung, (v.volt and v.strom) and f(v.volt * v.strom, 0, " W") or "--", nil, nil, nil)
+  feld(1, 1, T.empfang, v.rssi and f(v.rssi, 0, "  dB") or "--", nil, nil, nil)
+  feld(2, 1, T.leistung, (v.volt and v.strom) and f(v.volt * v.strom, 0, "  W") or "--", nil, nil, nil)
   local fx, fy = feld(3, 1, T.fluegeK, ganz(w.fluege), w.akt and (w.akt.pause and T.pause or T.laeuft) or nil, nil, nil)
   ziel(fx, fy, b4, hf, "seite2")
   if v.ansage then
@@ -1712,7 +1724,7 @@ local function studioAnsicht(w, A, T, f, s)
     ANSICHT = dat()
   end
   ZS = ZS or { govText = govText }
-  ZS.C, ZS.T, ZS.sp, ZS.SCHRIFT, ZS.WERTE, ZS.hell, ZS.CD = C, T, sprache(w.cfg), SCHRIFT, w.studio.WERTE, HELL, CD
+  ZS.C, ZS.T, ZS.sp, ZS.SCHRIFT, ZS.WERTE, ZS.hell, ZS.CD, ZS.SF = C, T, sprache(w.cfg), SCHRIFT, w.studio.WERTE, HELL, CD, SF
   ANSICHT.zeichne(w, ZS, A, s, ziel)
 end
 
@@ -1749,7 +1761,10 @@ local function zeichnen(w)
   local function f(x, dez, einheit)
     if x == nil then return "--" end
     local t = fz(x, dez)
-    if komma then t = t:gsub("%.", ",") end
+    if komma then
+      if x >= 10000 then t = t:gsub("^(%d+)(%d%d%d)", "%1'%2") end   -- 1.18.0: Tausender ab 10'000 (deutsch)
+      t = t:gsub("%.", ",")
+    end
     return t .. (einheit or "")
   end
 
@@ -1830,13 +1845,13 @@ local function zeichnen(w)
   local xr = rd + 2 * (b4 + lu)
   local hk = (h2 - lu) / 2
   wertKachel(xr, y2, b4, hk, s, T.modus, v.modus or "--", nil, C.gruen, C.gruen)
-  wertKachel(xr + b4 + lu, y2, b4, hk, s, T.bec, f(v.bec, 1, "V"), v.becTief and (T.tief .. " " .. f(v.becTief, 1, "V")) or nil,
+  wertKachel(xr + b4 + lu, y2, b4, hk, s, T.bec, f(v.bec, 1, "  V"), v.becTief and (T.tief .. " " .. f(v.becTief, 1, " V")) or nil,
     stufenFarbe(v.st.bec, nil), nil, v.al.bec)
   if v.zellenFehlt then                                       -- nur Gesamtspannung, Zellenzahl fehlt: gut sichtbar melden
     wertKachel(xr, y2 + hk + lu, b4, hk, s, T.zelle, T.zEin, nil, C.orange, C.orange)
     text(xr + b4 - 12 * s, y2 + hk + lu + hk - 16 * s, T.zEin2, 2, C.orange, RIGHT, true, b4 - 28 * s)
   else
-    wertKachel(xr, y2 + hk + lu, b4, hk, s, T.zelle, f(v.zelle, 2, "V"), v.zelleTief and (T.tief .. " " .. f(v.zelleTief, 2, "V")) or nil,
+    wertKachel(xr, y2 + hk + lu, b4, hk, s, T.zelle, f(v.zelle, 2, "  V"), v.zelleTief and (T.tief .. " " .. f(v.zelleTief, 2, " V")) or nil,
       stufenFarbe(v.st.zelle, nil), nil, v.al.zelle)
   end
   wertKachel(xr + b4 + lu, y2 + hk + lu, b4, hk, s, T.mah, f(v.mah, 0), "mAh", stufenFarbe(v.st.mah, nil), nil, v.al.mah)
@@ -2053,7 +2068,7 @@ function K.menue(w)
   local c = w.cfg
   local de = sprache(c) == 2
   local function tr(deutsch, englisch) return de and deutsch or englisch end
-  local UMIN = tr(" U/min", " RPM")
+  local UMIN = tr(" U/min", " rpm")
   local function fertig()
     begrenze(c)
     if w.studio then                                  -- mit Studio-Datei gehen Änderungen nach .funke.lua
@@ -2260,13 +2275,6 @@ function K.menue(w)
   alarm("bec", tr("Alarm BEC-Spannung", "Alarm BEC voltage"), "aBec", false, " V", nil, 1)
   alarm("mah", tr("Alarm Verbrauch", "Alarm used capacity"), "aMah", true, " mAh", 50)
 
-  p = gruppe(tr("Drehzahlansage", "RPM callout"))
-  schalter(p, "rpmEin", tr("Ein", "On"))
-  quelle(p, "qGas", quellenName("qGas"))
-  nummer(p, "gasGrenze", tr("Ansagen bei Gas bis", "Throttle at or below"), " %")
-  nummer(p, "rpmTakt", tr("Ansage alle", "Call out every"), " s")
-  nummer(p, "rpmMin", tr("Nur über Drehzahl", "Only above"), UMIN, 50)
-
   p = gruppe(tr("Flug und Motorschalter", "Flight and motor switch"))
   quelle(p, "qMotor", quellenName("qMotor"))
   form.addChoiceField(form.addLine(tr("Stellung Motor aus", "Motor off position"), p), nil,
@@ -2331,19 +2339,26 @@ function K.menue(w)
       end)
   end })
 
+  p = gruppe(tr("Drehzahlansage", "RPM callout"))
+  schalter(p, "rpmEin", tr("Ein", "On"))
+  quelle(p, "qGas", quellenName("qGas"))
+  nummer(p, "gasGrenze", tr("Ansagen bei Gas bis", "Throttle at or below"), " %")
+  nummer(p, "rpmTakt", tr("Ansage alle", "Call out every"), " s")
+  nummer(p, "rpmMin", tr("Nur über Drehzahl", "Only above"), UMIN, 50)
+
   p = gruppe(tr("Anzeige und Flugzähler", "Display and flight count"))
+  form.addChoiceField(form.addLine("Sprache / Language", p), nil,
+    { { tr("wie der Sender", "same as radio"), 0 }, { "Deutsch", 2 }, { "English", 1 } },
+    function() return c.sprache end, function(x)
+      c.sprache = x
+      fertig()
+    end)
   form.addChoiceField(form.addLine(tr("Design", "Theme"), p), nil,                  -- 1.17.0
     { { tr("Wie Funke", "Like radio"), 0 }, { tr("Hell", "Light"), 1 }, { tr("Dunkel", "Dark"), 2 } },
     function() return c.design or 0 end, function(x)
       c.design = x
       if w.cfgWidget then w.cfgWidget.design = x end
       w.tDesign = nil                                    -- sofort neu bestimmen
-      fertig()
-    end)
-  form.addChoiceField(form.addLine("Sprache / Language", p), nil,
-    { { tr("wie der Sender", "same as radio"), 0 }, { "Deutsch", 2 }, { "English", 1 } },
-    function() return c.sprache end, function(x)
-      c.sprache = x
       fertig()
     end)
   form.addNumberField(form.addLine(tr("Flugzähler", "Flight count"), p), nil, 0, 99999, function() return w.fluege end, function(x)

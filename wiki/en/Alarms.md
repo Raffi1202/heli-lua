@@ -2,12 +2,12 @@
 
 # Alarms
 
-> **Pre-release:** version 1.17.4 is tested in the Ethos simulator; the transmitter test on the X18RS follows. Use at your own risk.
+> **Pre-release:** version 1.18.0 is tested in the Ethos simulator; the transmitter test on the X18RS follows. Use at your own risk.
 
 ## Green, orange, red
 Five values are monitored, each with two thresholds:
 - **Orange:** only the display turns orange. No sound.
-- **Red:** display and frame red, header flashes, plus tone, vibration and announcement (e.g. «Battery, 20 percent»), repeated at the set interval.
+- **Red:** display and frame red, header flashes, plus tone, vibration and announcement (e.g. «Battery, 20 percent»), repeated at the set interval. The red header then shows the reason instead of the model name: «ALARM CELL VOLT», «ALARM ESC TEMP», «ALARM BATTERY», «ALARM BEC OUTPUT» or «ALARM USED CAPACITY»; in the compact view it replaces profile/rate. The affected tile has a red frame.
 
 | Group | Orange | Red + sound | Factory | Interval |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ Each alarm group has the tick **Also with motor off**, on by default. If it is r
 - **Always comes:** «Lost headspeed» from the governor (tone, vibration, announcement, at most every 10 s), with or without motor switch.
 
 ## RPM callout and «Autorotation»
-With the throttle channel at −25 % or lower and the rotor turning (above 300 RPM) the head speed is called out every second. Turning off the motor with the motor switch while the rotor turns gives «Autorotation» every 3 s until the rotor stops or the motor is back on.
+With the throttle channel at −25 % or lower and the rotor turning (above 300 rpm) the head speed is called out every second. Turning off the motor with the motor switch while the rotor turns gives «Autorotation» every 3 s until the rotor stops or the motor is back on.
 
 ---
 [← Home](../Home.md) | [Previous](Display.md) | [Next →](Lua-Studio.md)

@@ -41,7 +41,7 @@
 <body>
 
 <h1>Heli</h1>
-<div class="unter">Anzeige für Helis auf FrSky-Sendern mit Ethos · Anleitung · Version 1.17.4 · Stand 29.11.2026</div>
+<div class="unter">Anzeige für Helis auf FrSky-Sendern mit Ethos · Anleitung · Version 1.18.0 · Stand 30.11.2026</div>
 
 <div class="bild" style="width:80%;margin-left:auto;margin-right:auto">
   <img src="../bilder-simulator/Heli - Sim 800x480 04 Normal.png" alt="Heli im Flug">
@@ -62,15 +62,15 @@
 </ul>
 
 <h2>2. Installieren</h2>
-<p>Du hast die Datei <code>Heli-1.17.4-share.zip</code> bekommen. Das Widget kommt mit der FrSky Suite auf den Sender; so landet jede Datei am richtigen Ort.</p>
+<p>Du hast die Datei <code>Heli-1.18.0-share.zip</code> bekommen. Das Widget kommt mit der FrSky Suite auf den Sender; so landet jede Datei am richtigen Ort.</p>
 <ol>
-  <li>Die ZIP zum Teilen entpacken. Darin liegen diese Anleitung, eine Datei <code>LIES MICH.txt</code> und das Paket <code>Heli-1.17.4.zip</code>. <b>Dieses Paket nicht entpacken.</b></li>
+  <li>Die ZIP zum Teilen entpacken. Darin liegen diese Anleitung, eine Datei <code>LIES MICH.txt</code> und das Paket <code>Heli-1.18.0.zip</code>. <b>Dieses Paket nicht entpacken.</b></li>
   <li>Sender einschalten und per USB an den Computer anschliessen. Am Sender <b>Ethos Suite</b> wählen.</li>
   <li>Auf dem Computer die FrSky Suite öffnen und warten, bis sie den Sender anzeigt.</li>
-  <li>In der Suite <b>Lua-Bibliothek</b> öffnen, <b>Von lokaler ZIP installieren</b> wählen, <code>Heli-1.17.4.zip</code> angeben und auf <b>Skripte installieren</b> klicken. Danach steht «Heli» in der Liste der installierten Skripte.</li>
+  <li>In der Suite <b>Lua-Bibliothek</b> öffnen, <b>Von lokaler ZIP installieren</b> wählen, <code>Heli-1.18.0.zip</code> angeben und auf <b>Skripte installieren</b> klicken. Danach steht «Heli» in der Liste der installierten Skripte.</li>
   <li>Sender vom Computer trennen und neu starten.</li>
 </ol>
-<div class="kasten"><b>Wichtig:</b> Der Sender muss per USB verbunden sein, bevor du «Skripte installieren» klickst; sonst bleibt die Suite bei «Beginnen Sie mit der Installation des Skripts …» stehen. Einen alten Ordner <code>heli</code> auf dem Sender nicht vorher löschen: Die Suite überschreibt ihn, und darin liegt die Flugliste. <b>Ohne Suite</b> geht es auch von Hand: <code>Heli-1.17.4.zip</code> entpacken, den Sender als USB-Laufwerk anschliessen und den Ordner <code>heli</code> samt Unterordner <code>audio</code> in den Ordner <code>scripts</code> des Senders kopieren (einen vorhandenen Ordner überschreiben, nicht löschen). Danach gibt es <code>scripts/heli/main.lua</code>. <b>Sender mit SD-Karte:</b> Ethos lädt die Skripte entweder aus dem internen Speicher oder von der SD-Karte, je nach Einstellung am Sender. Die Suite richtet sich danach. Von Hand: dorthin kopieren, wo die übrigen Lua-Skripte liegen; im Zweifel auf die SD-Karte (<code>SD:/scripts/heli</code>). Bei einer X18RS mit Ethos 26.2.0 lud nur die SD-Karte. Die Datei <code>ethos_lua_manifest.json</code> braucht der Sender nicht.</div>
+<div class="kasten"><b>Wichtig:</b> Der Sender muss per USB verbunden sein, bevor du «Skripte installieren» klickst; sonst bleibt die Suite bei «Beginnen Sie mit der Installation des Skripts …» stehen. Einen alten Ordner <code>heli</code> auf dem Sender nicht vorher löschen: Die Suite überschreibt ihn, und darin liegt die Flugliste. <b>Ohne Suite</b> geht es auch von Hand: <code>Heli-1.18.0.zip</code> entpacken, den Sender als USB-Laufwerk anschliessen und den Ordner <code>heli</code> samt Unterordner <code>audio</code> in den Ordner <code>scripts</code> des Senders kopieren (einen vorhandenen Ordner überschreiben, nicht löschen). Danach gibt es <code>scripts/heli/main.lua</code>. <b>Sender mit SD-Karte:</b> Ethos lädt die Skripte entweder aus dem internen Speicher oder von der SD-Karte, je nach Einstellung am Sender. Die Suite richtet sich danach. Von Hand: dorthin kopieren, wo die übrigen Lua-Skripte liegen; im Zweifel auf die SD-Karte (<code>SD:/scripts/heli</code>). Bei einer X18RS mit Ethos 26.2.0 lud nur die SD-Karte. Die Datei <code>ethos_lua_manifest.json</code> braucht der Sender nicht.</div>
 
 <h2>3. Bildschirm einrichten</h2>
 <ol>
@@ -138,13 +138,13 @@
   <li><span class="n">7</span>Reglertemperatur, darunter MAX = höchste Temperatur mit diesem Akku</li>
   <li><span class="n">8</span>Governor-Zustand des Flybarless-Systems, rechts oben die Pille <b>SCHARF</b> (grün) oder <b>SICHER</b> (grau), unten die Kopfdrehzahl; darunter der Flugzähler. Antippen = Flugliste</li>
   <li><span class="n">9</span>Flugmodus (aktive Flugphase aus Ethos)</li>
-  <li><span class="n">10</span>BEC-Spannung, TIEF = tiefster Wert mit diesem Akku</li>
-  <li><span class="n">11</span>Zellenspannung, TIEF = tiefster Wert mit diesem Akku</li>
+  <li><span class="n">10</span>BEC-Spannung, MIN = tiefster Wert mit diesem Akku</li>
+  <li><span class="n">11</span>Zellenspannung, MIN = tiefster Wert mit diesem Akku</li>
   <li><span class="n">12</span>Verbrauchte mAh mit Knopf «AUF 0» zum Zurücksetzen</li>
 </ul>
-<p>Die Tachos laufen von links unten über oben nach rechts unten; unten bleibt ein Viertel offen. Ein voller Tacho heisst: Endwert der Skala erreicht (im Menü einstellbar). MAX und TIEF sind gemessene Werte und beginnen mit jedem Akku neu. Fehlt ein Wert (keine Telemetrie oder kein Sensor zugewiesen), steht dort <b>--</b>.</p>
+<p>Die Tachos laufen von links unten über oben nach rechts unten; unten bleibt ein Viertel offen. Ein voller Tacho heisst: Endwert der Skala erreicht (im Menü einstellbar). MAX und MIN sind gemessene Werte und beginnen mit jedem Akku neu. Fehlt ein Wert (keine Telemetrie oder kein Sensor zugewiesen), steht dort <b>--</b>.</p>
 <h3>Governor und SCHARF / SICHER</h3>
-<p>Das Feld <b>Governor</b> zeigt den Zustand des Governors im Flybarless-System: <b>AUS</b>, <b>LEERLAUF</b> (grau), <b>HOCHLAUF</b>, <b>WIEDERANLAUF</b>, <b>BAILOUT</b>, <b>BYPASS</b> (orange), <b>AKTIV</b> (grün), <b>HOLD</b>, <b>AUTOROTATION</b> (hellblau) und <b>DREHZAHL VERLOREN</b> (rot mit Rahmen, dazu einmal Ton, Vibration und die Ansage «Achtung! Drehzahl verloren», höchstens alle 10 s). «Drehzahl verloren» ist der Governor-Zustand «Fallback»: Dem Governor fehlt das Drehzahlsignal (z. B. Sensor oder Kabel), er regelt dann ohne Drehzahl mit dem Ersatz-Gas. Das heisst nicht unbedingt, dass der Rotor langsamer wird; trotzdem landen und den Drehzahlsensor prüfen. Ohne Governor-Telemetrie steht dort «--» und «--». Die Pille SCHARF / SICHER kommt aus den Arming-Flags des Flybarless-Systems; ohne sie folgt sie dem Motorschalter (Kapitel 7).</p>
+<p>Das Feld <b>Governor</b> zeigt den Zustand des Governors im Flybarless-System: <b>AUS</b>, <b>LEERLAUF</b> (grau), <b>HOCHLAUF</b>, <b>WIEDERANLAUF</b>, <b>BAILOUT</b>, <b>BYPASS</b> (orange), <b>AKTIV</b> (grün), <b>HOLD</b>, <b>AUTOROTATION</b> (graue Nebenschrift) und <b>DREHZAHL VERLOREN</b> (rot mit Rahmen, dazu einmal Ton, Vibration und die Ansage «Achtung! Drehzahl verloren», höchstens alle 10 s). «Drehzahl verloren» ist der Governor-Zustand «Fallback»: Dem Governor fehlt das Drehzahlsignal (z. B. Sensor oder Kabel), er regelt dann ohne Drehzahl mit dem Ersatz-Gas. Das heisst nicht unbedingt, dass der Rotor langsamer wird; trotzdem landen und den Drehzahlsensor prüfen. Ohne Governor-Telemetrie steht dort «--» und «--». Die Pille SCHARF / SICHER kommt aus den Arming-Flags des Flybarless-Systems; ohne sie folgt sie dem Motorschalter (Kapitel 7).</p>
 <h3>Kompaktansicht (Layout mit Kopf- und Fussleiste)</h3>
 <div class="bild"><img src="../bilder-simulator/Heli - Sim 784x316 30 Kompakt.png" alt="Kompaktansicht"></div>
 <p>Im Layout mit Leisten bleibt Ethos oben (Modellname, Senderakku) und unten (Uhr, Menüknöpfe) sichtbar. Das Widget zeigt dann oben eine schmale Leiste mit der <b>Flugzeit</b> des laufenden Flugs, der Pille SCHARF / SICHER, Profil / Rate und den Empfangsbalken, darunter die vier Tachos und acht Felder: Governor, Zelle, Verbraucht (antippen = auf 0), BEC, Flugmodus, Empfang, Leistung (Spannung × Strom) und Flüge (antippen = Flugliste). Das Widget merkt die Grösse selbst, ein Menüpunkt ist nicht nötig. Die Flugliste sieht in beiden Ansichten gleich aus.</p>
@@ -155,7 +155,7 @@
 <p>Fünf Werte werden überwacht, jeder mit <b>zwei Schwellen</b>:</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Heli - Sim 800x480 05 Warnung.png" alt="Orange"><div class="t"><b>Orange</b> (erste Schwelle): nur die Anzeige wird orange, also der Tacho oder die Zahl. Kein Ton, keine Umrandung.</div></div>
-  <div><img src="../bilder-simulator/Heli - Sim 800x480 06 Alarm.png" alt="Rot"><div class="t"><b>Rot</b> (zweite Schwelle): Anzeige und Umrandung rot, die Kopfzeile blinkt rot, dazu Warnton, Vibration und Ansage.</div></div>
+  <div><img src="../bilder-simulator/Heli - Sim 800x480 06 Alarm.png" alt="Rot"><div class="t"><b>Rot</b> (zweite Schwelle): Anzeige und Umrandung rot, die Kopfzeile blinkt rot, dazu Warnton, Vibration und Ansage. Im roten Kopf steht dann der Grund statt des Modellnamens: «ALARM ZELLE», «ALARM REGLERTEMP.», «ALARM AKKU», «ALARM BEC-SPANNUNG» oder «ALARM VERBRAUCHT»; in der Kompaktansicht steht er anstelle von Profil/Rate. Die betroffene Kachel ist rot umrandet.</div></div>
 </div>
 <p>Solange alles gut ist, sind die überwachten Anzeigen <b>grün</b>: die Tachos von Akku und Reglertemperatur und die Zahlen von Zelle, BEC und Verbrauch. Eine weisse Zahl heisst: dieser Wert wird nicht überwacht («Ein» ist aus). Die Ansage nennt zuerst, worum es geht, dann den Wert, z. B. «Reglertemperatur, 85 Grad Celsius» oder «Akku, 20 Prozent». Sie wiederholt sich im eingestellten Takt, solange der Wert im roten Bereich ist.</p>
 <table>
@@ -176,7 +176,7 @@
 <div class="kasten"><b>Schwellen an den eigenen Heli anpassen:</b> Unter Last sinkt die Zellenspannung kurz ab. Kommt der Alarm im normalen Flug, die Schwelle tiefer stellen. BEC und Verbrauch sind ab Werk aus, weil die passenden Schwellen von der Empfängerspannung (5 V, 6 V, 7,4 V, 8,4 V) und vom Akku abhängen.</div>
 
 <h3 class="gross">Drehzahlansage und «Autorotation»</h3>
-<p><b>Drehzahlansage:</b> Steht der Gaskanal auf <b>−25 % oder tiefer</b> und dreht der Rotor noch (über 300 U/min), sagt der Sender <b>jede Sekunde die Drehzahl</b> an. Am Boden mit stehendem Rotor bleibt es still. Solange die Ansage läuft, leuchtet links neben dem Flugzähler ein hellblauer Punkt.</p>
+<p><b>Drehzahlansage:</b> Steht der Gaskanal auf <b>−25 % oder tiefer</b> und dreht der Rotor noch (über 300 U/min), sagt der Sender <b>jede Sekunde die Drehzahl</b> an. Am Boden mit stehendem Rotor bleibt es still. Solange die Ansage läuft, leuchtet links neben dem Flugzähler ein Punkt in der Akzentfarbe (orange-gelb im dunklen, orange im hellen Design).</p>
 <p><b>Ansage «Autorotation»:</b> Schaltest du den Motor mit dem <b>Motorschalter</b> aus, während der Rotor dreht, sagt der Sender «Autorotation» und wiederholt das alle 3 s, <b>bis der Rotor steht</b> (Drehzahl unter 30 U/min) oder du den Motor wieder einschaltest. Dazwischen kommt die Drehzahl. Dafür muss der Motorschalter im Menü unter «Flug und Motorschalter» gewählt sein; mit «Autorotation alle» = 0 ist die Ansage aus.</p>
 <div class="kasten"><b>Wenn die Ansagen nachhinken:</b> Eine vierstellige Zahl zu sprechen dauert länger als eine Sekunde. Dann unter Drehzahlansage › <b>Ansage alle</b> auf 2 s stellen.</div>
 
@@ -196,7 +196,7 @@
   <li>im Menü unter <b>Akku › Verbrauch zurücksetzen</b> den Knopf «Auf 0 mAh» drücken. Oder</li>
   <li>in Ethos <b>Flug zurücksetzen</b> wählen, das Widget setzt dann mit zurück.</li>
 </ul>
-<p>Dabei beginnen auch MAX und TIEF neu, und Akku % wird in Ruhe neu aus der Spannung bestimmt. Zählt der Sensor nach dem Anstecken selbst wieder ab 0, merkt das Widget es und du musst nichts tun.</p>
+<p>Dabei beginnen auch MAX und MIN neu, und Akku % wird in Ruhe neu aus der Spannung bestimmt. Zählt der Sensor nach dem Anstecken selbst wieder ab 0, merkt das Widget es und du musst nichts tun.</p>
 
 <h3 class="gross" style="break-before:page">Flüge: Motorschalter, Rückfrage und Flugliste</h3>
 <h3>Wann ein Flug beginnt und endet</h3>
@@ -254,10 +254,10 @@
   <tr><td>Alarm Zellenspannung</td><td>Ein · Orange unter · Rot + Ton unter · Wiederholen alle · Auch bei Motor aus</td><td>ein · 3,60 V · 3,50 V · 10 s · ein (Li-Ion: 3,10 V · 3,00 V)</td></tr>
   <tr><td>Alarm BEC-Spannung</td><td>Ein · Orange unter · Rot + Ton unter · Wiederholen alle · Auch bei Motor aus</td><td>aus · 7,2 V · 7,0 V · 10 s · ein</td></tr>
   <tr><td>Alarm Verbrauch</td><td>Ein · Orange ab · Rot + Ton ab · Wiederholen alle · Auch bei Motor aus</td><td>aus · 3500 mAh · 4000 mAh · 20 s · ein</td></tr>
-  <tr><td>Drehzahlansage</td><td>Ein · Gaskanal · Ansagen bei Gas bis · Ansage alle · Nur über Drehzahl</td><td>ein · – · −25 % · 1 s · 300 U/min</td></tr>
   <tr><td>Flug und Motorschalter</td><td>Motorschalter · Stellung Motor aus (oben, Mitte, unten) · Autorotation alle (0 = aus) · Flug zählt ab Dauer · Ohne Schalter: ab</td><td>– · oben · 3 s · 30 s · 500 U/min</td></tr>
   <tr><td>Flüge ohne Berührung</td><td>Seite · Flug wählen (0=neuester) · Gewählten Flug löschen · Laufenden Flug beenden · Rückfrage: nur Pause · Flugliste löschen</td><td>Anzeige · 0 · Knöpfe</td></tr>
-  <tr><td>Anzeige und Flugzähler</td><td>Sprache / Language · Flugzähler</td><td>wie der Sender · 0</td></tr>
+  <tr><td>Drehzahlansage</td><td>Ein · Gaskanal · Ansagen bei Gas bis · Ansage alle · Nur über Drehzahl</td><td>ein · – · −25 % · 1 s · 300 U/min</td></tr>
+  <tr><td>Anzeige und Flugzähler</td><td>Sprache / Language · Design · Flugzähler</td><td>wie der Sender · Wie Funke · 0</td></tr>
 </table>
 <p>Die Einstellungen werden mit dem Modell gespeichert und gelten nur für dieses Modell. Ganz oben im Menü stehen zudem die Zeilen «Sensoren automatisch suchen» (Kapitel 4) und «Studio-Datei» (nächster Abschnitt). Mit Studio-Datei gelten deren Einstellungen und Grenzwerte (siehe unten).</p>
 
@@ -271,6 +271,7 @@
   <li><b>Änderst du an der Funke</b> Akku, Grenzwerte oder andere Einstellungen im Menü, schreibt Heli das in eine eigene Datei <code>Kennung.heli.funke.lua</code>. Die Datei von Lua-Studio bleibt unverändert, der Widget-Speicher auch. Lua-Studio zeigt die Unterschiede und übernimmt sie auf Wunsch. Die Zuordnung der Sensoren bleibt im Widget.</li>
   <li><b>Menü › Studio-Datei › Zurück:</b> Die Zeile zeigt den Zustand (keine, geladen, geladen mit n Fehlern, kaputt, zu neu). Mit Datei fragt <b>Zurück</b> «Zurück auf Studio-Stand?» und löscht nach <b>JA, ZURÜCK</b> deine Änderungen an der Funke (die <code>.funke.lua</code>). Ohne gültige Datei fragt es «Zurück auf Standard?»: Einstellungen und Grenzwerte ab Werk, Sensoren und Flüge bleiben.</li>
   <li><b>Hinweise:</b> Ist die Datei kaputt, für eine neuere Heli-Version gemacht oder enthält sie ungültige Angaben, steht 8 Sekunden lang unten ein dunkles Band («Studio-Datei kaputt - Standard», «Studio-Datei zu neu - Lua aktualisieren» oder «Studio-Datei: n Fehler»), danach oben rechts ein oranges «!» bis zum nächsten Modellwechsel. Eine kaputte <code>.funke.lua</code> wird verworfen («Änderungen an der Funke verworfen»), die Studio-Datei gilt weiter. Heli läuft immer weiter, im Zweifel mit der eingebauten Anzeige. Was genau falsch ist, steht im Log (je Fehler eine Zeile «Heli: Studio-Datei …»).</li>
+<p class="kasten"><b>Neu in 1.18.0:</b> Einheitliches Erscheinungsbild: Farben wie Ethos 26.2 in Hell und Dunkel (kein Blau und Gelb mehr, Akzentfarbe orange-gelb bzw. orange, Max/Min-Texte und Überschriften grau, Schrift auf Grün/Orange schwarz); «TIEF» heisst «MIN», «U/MIN» heisst «U/min»; Werte mit Leerzeichen vor der Einheit, Tausendertrennung mit Apostroph ab 10&#39;000; bei Alarm steht im roten Kopf der Grund (z. B. «ALARM ZELLE»), betroffene Kachel rot umrandet; Menü neu geordnet (Drehzahlansage nach «Flüge ohne Berührung», Sprache vor Design). Gespeicherte Einstellungen bleiben.</p>
 <p class="kasten"><b>Neu in 1.17.0:</b> Design hell/dunkel: neue Einstellung «Design» (Menü «Anzeige und Flugzähler»): «Wie Funke» (ab Werk) / «Hell» / «Dunkel». «Wie Funke» folgt System › Allgemein › Design der Funke innert etwa 1 s. Dunkel sieht aus wie bisher, hell nutzt die gemeinsame helle Farbtabelle aller Widgets. Gespeichert im Platz der Sprache (Speicherformat 8), Einstellungen älterer Versionen bleiben, Design steht danach auf «Wie Funke». Ab 1.17.1 werden helle Farben aus Studio-Dateien im hellen Design lesbar abgedunkelt (Weiss wird Textfarbe). Plätze mit eigener Hintergrundfarbe behalten ihre Schriftfarben; auf dunklem eigenem Hintergrund stehen Titel und Nebentext in den dunklen Farben (ab 1.17.2).</p>
 <img src="../bilder-simulator/Heli - Sim 800x480 40 Design Hell.png" style="width:60%">
 <p class="kasten"><b>Neu in 1.16.0:</b> Ein Layout für alle Modelle: <code>Standard.heli.lua</code> (gleiche Orte wie bisher) gilt für jedes Modell ohne eigene Datei. Reihenfolge: Wahl im Widget-Menü, dann <code><Kennung>.heli.lua</code> des Modells, dann <code>Standard.heli.lua</code>, sonst die eingebaute Anzeige. Menüeintrag «Standard (alle Modelle)»; «automatisch» zeigt in Klammern, was gilt. Änderungen am Sender bleiben pro Modell (<code><Kennung>.heli.funke.lua</code>). Ein Modell mit dem Namen «Standard» nutzt die Datei als eigene Modelldatei.</p>

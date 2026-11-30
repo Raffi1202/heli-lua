@@ -1,6 +1,6 @@
 # Testdateien Lua-Studio-Format 2
 
-Stand 20.11.2026, Sitzung «Lua Suite». Gehört zu `Lua-Studio-Format 2.md` (Abschnitt 9, Pflichttests) und zur Referenz
+Stand 20.11.2026. Gehört zu `Lua-Studio-Format 2.md` (Abschnitt 9, Pflichttests) und zur Referenz
 `Lua-Studio-Format 2 - Referenz studio_symbole.lua`.
 
 ## Einbau zum Testen

@@ -52,7 +52,9 @@ end
 -- 1.13.0: Flugdaten von «Heli RF» (scripts/helirf/daten/) werden gelesen, wenn scripts/heli/daten/ nichts hat
 do
   local io_open, gelesen = io.open, {}
-  local dateien = { ["SCRIPTS:/helirf/daten/MOTOR_omp.txt"] = "fluege=42\nmahnull=0\nf=41,300,2500,2300,150,70,3.60,7.8,25\n" }
+  local ORD, NAME = "MOTOR", "demo"                 -- neutrales Testmodell; Dateiname folgt aus Ordner und Name
+  local DATEI = ORD .. "_" .. NAME .. ".txt"
+  local dateien = { ["SCRIPTS:/helirf/daten/" .. DATEI] = "fluege=42\nmahnull=0\nf=41,300,2500,2300,150,70,3.60,7.8,25\n" }
   io.open = function(p, m)
     gelesen[#gelesen + 1] = p
     local t = dateien[p]
@@ -63,10 +65,10 @@ do
     end
     return nil
   end
-  model = { path = function() return "MOTOR/omp.bin" end, name = function() return "omp" end }
+  model = { path = function() return ORD .. "/" .. NAME .. ".bin" end, name = function() return NAME end }
   local okN, w = pcall(neuK.neu)
   io.open = io_open
-  local ok = okN and w.fluege == 42 and #w.liste == 1 and gelesen[1] == "daten/MOTOR_omp.txt"
+  local ok = okN and w.fluege == 42 and #w.liste == 1 and gelesen[1] == "daten/" .. DATEI
   if not ok then fehler = fehler + 1 end
   print(string.format("Flugdaten aus scripts/helirf/daten: %s (Flüge %s, Liste %s, zuerst gesucht %s)", ok and "ok" or "FEHLER",
     tostring(okN and w.fluege), tostring(okN and #w.liste), tostring(gelesen[1])))

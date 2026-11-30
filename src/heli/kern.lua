@@ -106,11 +106,13 @@ local C = nil                    -- Farben, beim ersten Zeichnen angelegt
 local REF = { 15, 18, 25, 27, 33, 41, 53 }   -- Schrifthöhen auf 800 × 480, für die das Bild ausgelegt ist
 local MASS = 1                   -- Massstab des Bildes gegenüber 800 × 480, in zeichne gesetzt
 local SCHRIFT = nil              -- Schriften mit Höhe, beim ersten Zeichnen gemessen
+local STUFE, nStufe = {}, 0       -- 1.20.0: Schriftstufe je Massstab (text)
 local STUDIO = nil               -- studio.lua (Lua-Studio-Format v1): nur geladen beim Laden der Datei, für .funke.lua und Info-Datei
 local LAUF = nil                 -- studiolauf.lua: Betrieb mit Studio-Datei, nur geladen, solange eine gilt
 local ZS = nil                   -- Farben, Texte, Schriften für ansicht.lua (in paint gesetzt)
 local ANSICHT = nil              -- ansicht.lua: zeichnet die Plätze einer Studio-Ansicht, nur geladen, solange eine passt
 -- studio_symbole.lua (Referenz Lua-Studio-Format 2): je Widget in w.sym, nur geladen, solange eine Format-2-Datei gilt
+local VFRF = nil                 -- vfr.lua (1.20.0): sucht die VFR-Quelle, Ergebnis w.qVfr
 local STUDIO_HINWEIS_S = 8       -- s: so lange steht ein Studio-Hinweis unten, danach bleibt oben rechts ein «!»
 
 -- ---------------------------------------------------------------- Hilfen
@@ -311,7 +313,19 @@ local function liesDaten()
       offen = { nr = r[1], dauer = r[2] or 0, mah = r[3], rpm = r[4], a = r[5], t = r[6], z = r[7], bec = r[8], proz = r[9], pause = true }
     end
   end
-  return floor(n), floor(m), liste, offen       -- «symbole=» von 1.14.4 wird still überlesen
+  -- 1.20.0: Kopfleiste «kopf=kp1,kp2,kp3,kf1,kf2,kf3»; fehlt sie oder ist sie kaputt, gilt die Werkseinstellung
+  local kopf = nil
+  local kd = text:match("\nkopf=([%d,]+)")
+  if kd then
+    local kw, i = {}, 0
+    for teil in kd:gmatch("%d+") do
+      i = i + 1
+      local nm, x = K.KOPF_NAMEN[i], tonumber(teil)
+      if nm and x then kw[nm] = (i <= 3 and x <= 4 or i > 3 and x <= 10) and x or K.KOPF_WERK[nm] end
+    end
+    if i == 6 then kopf = kw end
+  end
+  return floor(n), floor(m), liste, offen, kopf       -- «symbole=» von 1.14.4 wird still überlesen
 end
 
 local FORM = { "%.0f", "%.0f", "%.0f", "%.0f", "%.0f", "%.0f", "%.2f", "%.1f", "%.0f" }
@@ -329,6 +343,12 @@ local function schreibeDaten(w)
     local r, e = { a.nr, a.dauer, a.mah, a.rpm, a.a, a.t, a.z, a.bec, a.proz }, {}
     for i = 1, 9 do e[i] = gut(r[i]) and string.format(FORM[i], r[i]) or "" end
     z[#z + 1] = "a=" .. table.concat(e, ",")
+  end
+  local kp = w.kopf
+  if kp then                                           -- 1.20.0: Kopfleiste (eine Vorversion überliest die Zeile)
+    local e = {}
+    for i, nm in ipairs(K.KOPF_NAMEN) do e[i] = ganz(kp[nm] or K.KOPF_WERK[nm]) end
+    z[#z + 1] = "kopf=" .. table.concat(e, ",")
   end
   -- 1.19.0 sicheres Speichern (wie Glider 0.9.2): erst <datei>.neu, dann altes Ziel löschen und umbenennen
   -- (os.rename überschreibt am X18RS nicht). Erfolg = Ziel lässt sich öffnen (Rückgabe von rename ist unsicher).
@@ -354,7 +374,11 @@ function K.neu()
     cfg = standard(), v = {}, tB = 0, tRpm = -1000, seite = 1, liste = {}, ziele = {}, nZiele = 0,
     tStill = nil, tTeleWeg = nil, al = {}, tAlarmFrei = -1000, nSuche = 0, tSuche = -1000, fluege = 0, mahNull = 0, version = K.VERSION, autoOffen = true,
   }
-  w.fluege, w.mahNull, w.liste, w.akt = liesDaten()
+  w.fluege, w.mahNull, w.liste, w.akt, w.kopf = liesDaten()
+  if not w.kopf then
+    w.kopf = {}
+    for k, x in pairs(K.KOPF_WERK) do w.kopf[k] = x end
+  end
   if w.mahNull > 0 then w.mahHoch = w.mahNull end
   w.v.al, w.v.st = {}, {}
   for _, a in ipairs(ALARME) do w.al[a[1]] = { an = false, t = -1000 } end
@@ -1243,6 +1267,14 @@ function K.wecke(w)
   -- Plätze für den nächsten Aufruf (Befehlsgrenze). Alarme und Töne oben laufen in jedem Aufruf.
   local schwer = false
   if not w.studioFertig or w.studio or w.infoOffen or STUDIO then schwer = studioWecke(w, now) end
+  -- 1.20.0: VFR-Quelle selbst suchen (vfr.lua wörtlich aus Jet), nur mit Telemetrie und nicht neben schweren Schritten
+  if not schwer and w.v.tele and not w.qVfr then
+    if VFRF == nil then
+      local f = loadfile("vfr.lua")
+      VFRF = f and f() or false
+    end
+    if VFRF and VFRF(w, now) then schwer = true end
+  end
   -- Plätze der sichtbaren Studio-Ansicht vorbereiten (paint zeichnet nur), je Aufruf höchstens 4
   if not schwer and w.studio and ANSICHT and ZS and w.seite ~= 2 then
     local a = ansichtFuer(w, w.fensterJetzt)
@@ -1295,6 +1327,8 @@ function K.wecke(w)
   if lcd.isVisible and not lcd.isVisible() then return end
   if now - w.tB >= DT_BILD then
     w.tB = now
+    K.kopfWerte(w, now)                                  -- 1.20.0: Werte der Kopfleiste (paint rechnet nichts)
+    K.flDaten(w)
     lcd.invalidate()
   end
 end
@@ -1336,7 +1370,7 @@ function farben()                                 -- local, oben vorab deklarier
 end
 
 local function schriften()
-  SCHRIFT = {}
+  SCHRIFT, STUFE, nStufe = {}, {}, 0
   for i, f in ipairs({ FONT_XXS, FONT_XS, FONT_S, FONT_STD, FONT_L, FONT_XL, FONT_XXL }) do
     lcd.font(f)
     local _, h = lcd.getTextSize("0")
@@ -1346,10 +1380,20 @@ end
 
 -- Text; gr = Schriftstufe 1–7, ym = Mitte in der Höhe, fett = doppelt gezeichnet, breit = wird verkleinert, bis er passt
 local function text(x, ym, t, gr, farbe, ausr, fett, breit)
-  gr = max(1, min(7, gr))
-  -- auf kleineren Bildschirmen (X18: 480 × 320) die Schrift nehmen, die zur verkleinerten Kachel passt
-  local ziel = REF[gr] * MASS * 1.15
-  while gr > 1 and SCHRIFT[gr][2] > ziel do gr = gr - 1 end
+  -- auf kleineren Bildschirmen (X18: 480 × 320) die Schrift nehmen, die zur verkleinerten Kachel passt.
+  -- 1.20.0: Stufe je Massstab einmal ausrechnen und merken (wenige Massstäbe je Fenster), spart die Suche je Aufruf
+  local tab = STUFE[MASS]
+  if tab == nil then
+    tab = {}
+    for g0 = 1, 7 do
+      local g, ziel = g0, REF[g0] * MASS * 1.15
+      while g > 1 and SCHRIFT[g][2] > ziel do g = g - 1 end
+      tab[g0] = g
+    end
+    if nStufe >= 8 then STUFE, nStufe = {}, 0 end
+    STUFE[MASS], nStufe = tab, nStufe + 1
+  end
+  gr = tab[gr] or tab[max(1, min(7, floor(gr)))]
   lcd.font(SCHRIFT[gr][1])
   if breit then
     while gr > 1 and lcd.getTextSize(t) > breit do
@@ -1373,7 +1417,7 @@ local function text(x, ym, t, gr, farbe, ausr, fett, breit)
   x = floor(x)
   lcd.drawText(x, y, t, ausr or LEFT)
   if fett then lcd.drawText(x + 1, y, t, ausr or LEFT) end
-  return SCHRIFT[gr][2]
+  return SCHRIFT[gr][2], gr, t                          -- 1.20.0: auch Schriftstufe und (gekürzter) Text
 end
 
 local function rund(x, y, b, h, r, farbe)
@@ -1566,32 +1610,57 @@ local KT = {
   { ok = "OK", warnung = "WARNUNG", alarm = "ALARM", empfang = "Empfang", seite1 = "Seite", seite2 = "Seite",
     motorLaeuft = "SCHARF", motorAus = "SICHER", motorEin = "EIN", motorLaeuftK = "SCHARF", motorAusK = "SICHER", motorEinK = "EIN" },
 }
-local ZK, ZL = nil, nil
--- Zustand für Z.kopf / Leiste aus den Heli-Werten (Felder wie bei Glider: zustand, stufe, blink, phaseAnz, v.motor,
--- v.rssi in %, seite/seiten, nAktiv, meldText, hinweis, flug.t)
-local function kopfDaten(w, W, H, T)
+local ZK, ZL, KOPF = nil, nil, nil
+-- 1.20.0: Kopfleiste wählbar (kopf.lua wörtlich aus Glider). Werkseinstellung Heli: Zustand · Governor · Motor | VFR ·
+-- Senderakku. Codes wie in kopf.lua, nie umnummerieren. Gespeichert in der Datei des Modells (Zeile «kopf=»), nicht im
+-- Widget-Speicher: FORMAT bleibt 8, eine Vorversion überliest die Zeile.
+K.KOPF_WERK = { kp1 = 1, kp2 = 4, kp3 = 3, kf1 = 1, kf2 = 5, kf3 = 0 }
+K.KOPF_NAMEN = { "kp1", "kp2", "kp3", "kf1", "kf2", "kf3" }
+local GOV_KF = { grau = "grau", orange = "orange", gruen = "gruen", rot = "rot", neben = "dim" }
+
+-- Werte der Kopfleiste im wakeup (Bild-Takt) ablegen, die Leiste rechnet nichts (Datenvertrag oben in kopf.lua)
+function K.kopfWerte(w, now)
   if ZK == nil then
     local f = loadfile("zeichnen.lua")
     ZK = f and f() or false
   end
-  if not ZK then return nil end
-  if not ZL or ZL.W ~= W or ZL.H ~= H then ZL = ZK.layout(W, H) end
-  ZK.farben(HELL)
+  if KOPF == nil then
+    local f = loadfile("kopf.lua")
+    KOPF = f and f() or false
+    if KOPF then
+      -- Governor-Status (Code 4): Text und Farbe wie das Feld Governor auf Seite 1; ohne Governor keine Pille
+      KOPF.status = function(p, T, C, L)
+        if p.gov == nil then return nil end
+        return p.govName, C[GOV_KF[p.govFarbe] or "grau"] or C.text, p.gov == 6
+      end
+    end
+  end
   local v = w.v
   local st = 0
   for _, x in pairs(v.st) do if x and x > st then st = x end end
-  local p = w.kp or { v = {}, cfg = {}, flug = {} }
+  local p = w.kp or { v = {}, flug = {} }
   w.kp = p
-  p.T = KT[sprache(w.cfg) == 2 and 2 or 1]
+  p.cfg = w.kopf or K.KOPF_WERK
+  local sp = sprache(w.cfg) == 2 and 2 or 1
+  local T = TEXT[sp]
+  p.T = KT[sp]
+  p.punkt = sp == 1
   p.zustand = (v.warn and "alarm") or (st >= 1 and "warnung") or "ok"
   p.stufe = v.warn and 2 or (st >= 1 and 1 or 0)
-  p.blink = floor(os.clock() * 2) % 2 == 0
+  p.blink = floor((now or os.clock()) * 2) % 2 == 0
   p.phaseAnz = v.modus
   p.v.motor = (v.scharf == true and "laeuft") or (v.scharf == false and "aus") or nil
   local r = v.rssi
   if r and r < 0 then r = r + 120 end                  -- dBm auf 0 … 100 (wie die Empfangsbalken bisher)
   p.v.rssi = r
-  p.v.st = v.st
+  p.v.vfr = w.qVfr and v.tele and zahl(w.qVfr) or nil
+  p.v.rx = v.bec                                        -- Empfängerakku = BEC-Spannung
+  p.v.sender = v.sender
+  p.gov = v.gov
+  if v.gov ~= nil then
+    p.govName = T.govN[v.gov] or tostring(v.gov)
+    p.govFarbe = GOV_FARBE[v.gov]
+  end
   local ok, name = pcall(model.name)
   p.modell = (ok and type(name) == "string") and name or ""
   p.seite, p.seiten = w.seite == 2 and 2 or 1, 2
@@ -1605,14 +1674,26 @@ local function kopfDaten(w, W, H, T)
     or (wk and (p.T.warnung .. "  " .. T[AK[wk]])) or nil
   p.hinweis = w.sHinweis or w.sFest
   p.flug.t = w.akt and w.akt.dauer or 0
+  p.kopfZeit = p.flug.t
+  p.kopfNr = (w.akt and w.akt.nr) or nil
+end
+
+-- Layout und Farben für Kopf und Kompaktleiste (paint); nil, solange zeichnen.lua/kopf.lua noch nicht geladen sind
+local function kopfDaten(w, W, H)
+  local p = w.kp
+  if not (ZK and KOPF and p) then return nil end
+  if not ZL or ZL.W ~= W or ZL.H ~= H then ZL = ZK.layout(W, H) end
+  ZK.farben(HELL)
+  ZK.punkt = p.punkt
   return p
 end
 
 local function kopfNeu(w, W, H, T)
-  local p = kopfDaten(w, W, H, T)
+  local p = kopfDaten(w, W, H)
   if not p then return end
-  ZK.kopf(p, ZL)
-  -- Seitenzähler «Seite 1/2» rechts oben antippen = andere Seite (wie Glider)
+  KOPF.zeichne(p, ZL, ZK)
+  KOPF.meldung(p, ZL, ZK)
+  -- Seitenzähler rechts oben antippen = andere Seite (wie Glider)
   ziel(W - 150 * ZL.s, 0, 150 * ZL.s, ZL.sb, w.seite == 2 and "seite1" or "seite2")
 end
 
@@ -1626,7 +1707,7 @@ local function kompaktLeiste(w, W, H, T)
   local rd, lu = 6 * k, 4 * k
   local y0, hs = 0, 36 * k
   MASS = 0.72 * k
-  local q = kopfDaten(w, W, H, T)
+  local q = kopfDaten(w, W, H)
   if not q then return k, rd, lu, hs, y0 end
   local Z, L = ZK, ZL
   local C, s, v, sb = Z.C, L.s, q.v, floor(36 * L.s)
@@ -1719,6 +1800,10 @@ local function kompakt(w, W, H, T, f)
 end
 
 local FL = nil                                          -- Seite 2 (fluege.lua), nur geladen, solange sie offen ist
+-- 1.20.0: Texte der Flugliste im wakeup vorbereiten (paint zeichnet nur)
+function K.flDaten(w)
+  if FL and w.seite == 2 then FL.daten(w, sprache(w.cfg) == 2) end
+end
 local HILFEN = { text = text, kachel = kachel, rund = rund, ganz = ganz, ziel = ziel }
 
 -- Text in einer gewünschten Pixelhöhe (grösste Schrift, die nicht höher ist), für die Plätze der Studio-Datei
@@ -1842,6 +1927,7 @@ local function zeichnen(w)
         error(fehler, 0)
       end
       FL = dat()
+      w.flD = nil                                       -- Texte kommen mit dem nächsten wakeup (K.flDaten)
     end
     HILFEN.C, HILFEN.deutsch = C, sprache(c) == 2
     FL.zeichne(w, W, H, s, HILFEN)
@@ -1921,7 +2007,7 @@ end
 local function seite(w, n)
   w.seite, w.wahl, w.ab = n, nil, 0
   if n == 1 and FL then
-    FL = nil
+    FL, w.flD = nil, nil
     collectgarbage()
   end
   w.tB = 0
@@ -2393,6 +2479,22 @@ function K.menue(w)
       w.tDesign = nil                                    -- sofort neu bestimmen
       fertig()
     end)
+  -- 1.20.0 Kopfleiste: Codes wie kopf.lua (Pillen 0–4, Felder 0–10), Listen nur einmal übersetzt
+  local kpL = { { tr("aus", "off"), 0 }, { tr("Zustand", "State"), 1 }, { tr("Flugmodus", "Flight mode"), 2 },
+    { tr("Motor (SCHARF/SICHER)", "Motor (ARMED/SAFE)"), 3 }, { "Governor", 4 } }
+  local kfL = { { tr("aus", "off"), 0 }, { "VFR", 1 }, { "RSSI", 2 }, { "LQ", 3 },
+    { tr("Empfängerakku", "Receiver battery"), 4 }, { tr("Senderakku", "Radio battery"), 5 },
+    { tr("Empfangsbalken", "Signal bars"), 6 }, { tr("Flugzeit", "Flight time"), 7 }, { tr("Uhrzeit", "Clock"), 8 },
+    { tr("Modellname", "Model name"), 9 }, { tr("Flugnummer", "Flight number"), 10 } }
+  for i, nm in ipairs(K.KOPF_NAMEN) do
+    local titel = i <= 3 and (tr("Kopfleiste Pille ", "Header pill ") .. i) or (tr("Kopfleiste Feld ", "Header field ") .. (i - 3))
+    form.addChoiceField(form.addLine(titel, p), nil, i <= 3 and kpL or kfL,
+      function() return (w.kopf or K.KOPF_WERK)[nm] end, function(x)
+        w.kopf = w.kopf or {}
+        w.kopf[nm] = x
+        w.tSchreib = os.clock() + 2                      -- in die Datei des Modells, 2 s nach der letzten Änderung
+      end)
+  end
   form.addNumberField(form.addLine(tr("Flugzähler", "Flight count"), p), nil, 0, 99999, function() return w.fluege end, function(x)
     w.fluege = max(0, floor((gut(x) or 0) + 0.5))
     w.tSchreib = os.clock() + 2                -- erst 2 s nach der letzten Änderung einmal schreiben

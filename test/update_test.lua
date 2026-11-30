@@ -73,5 +73,44 @@ do
   print(string.format("Flugdaten aus scripts/helirf/daten: %s (Flüge %s, Liste %s, zuerst gesucht %s)", ok and "ok" or "FEHLER",
     tostring(okN and w.fluege), tostring(okN and #w.liste), tostring(gelesen[1])))
 end
+-- 1.20.0: Kopfleiste in der Datei des Modells (Zeile «kopf=»). Ohne Zeile Werkseinstellung, mit Zeile die gespeicherten
+-- Codes; eine Vorversion (letzter Tag) liest dieselbe Datei ohne Verlust der Flüge (Rückweg).
+do
+  local io_open = io.open
+  local DATEI = "daten/MOTOR_demo.txt"
+  local GRUND = "fluege=42\nmahnull=0\nf=41,300,2500,2300,150,70,3.60,7.8,25\n"
+  local inhalt
+  io.open = function(p, m)
+    if m == "r" and p == DATEI and inhalt then
+      local t, pos = inhalt, 1
+      return { read = function(_, n) if pos > #t then return nil end local x = t:sub(pos, pos + n - 1) pos = pos + n return x end,
+        close = function() end }
+    end
+    return nil
+  end
+  model = { path = function() return "MOTOR/demo.bin" end, name = function() return "demo" end }
+  local W = neuK.KOPF_WERK
+  inhalt = GRUND
+  local ok1, w1 = pcall(neuK.neu)
+  local werk = ok1 and w1.kopf and true
+  for k, x in pairs(W or {}) do if not (ok1 and w1.kopf[k] == x) then werk = false end end
+  inhalt = GRUND .. "kopf=2,0,3,6,8,9\n"
+  local ok2, w2 = pcall(neuK.neu)
+  local k2 = ok2 and w2.kopf or {}
+  local gelesen = k2.kp1 == 2 and k2.kp2 == 0 and k2.kp3 == 3 and k2.kf1 == 6 and k2.kf2 == 8 and k2.kf3 == 9
+  local letzt = nil
+  for t in (arg[3] or ""):gmatch("%S+") do letzt = t end
+  local zur = true
+  if letzt then
+    local A = dofile(arg[1] .. "/kern_" .. letzt .. ".lua")
+    local ok3, w3 = pcall(A.neu)
+    zur = ok3 and w3.fluege == 42 and #w3.liste == 1
+  end
+  io.open = io_open
+  local ok = werk and gelesen and zur
+  if not ok then fehler = fehler + 1 end
+  print(string.format("Kopfleiste in der Modelldatei: ohne Zeile Werk %s, mit Zeile gelesen %s, Rückweg %s: %s",
+    tostring(werk), tostring(gelesen), tostring(letzt) .. " " .. tostring(zur), ok and "ok" or "FEHLER"))
+end
 print(fehler == 0 and "UPDATE-TEST BESTANDEN" or ("UPDATE-TEST FEHLER: " .. fehler))
 os.exit(fehler == 0 and 0 or 1)

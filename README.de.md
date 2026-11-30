@@ -12,6 +12,8 @@ Lua-Widget für FrSky-Sender mit Ethos (ab 26.1) und Farbdisplay, für **jeden H
 oder jeder Regler, der Telemetrie sendet, oder FrSky-Sensoren). Es zeigt die Telemetrie im Vollbild oder kompakt mit den Ethos-Leisten, den Governor mit SCHARF/SICHER (wenn das Flybarless-System ihn als Telemetrie sendet), überwacht fünf Werte in zwei
 Stufen, sagt Drehzahl und «Autorotation» an und führt eine Flugliste. Anzeige, Menü und Ansagen deutsch und englisch.
 
+**Neu in 1.20.0:** Kopfleiste wählbar: Menü «Anzeige und Flugzähler» › «Kopfleiste Pille 1–3» und «Kopfleiste Feld 1–3» (ab Werk Zustand · Governor · Motor | VFR · Senderakku). Einstellungen bleiben.
+
 **Neu in 1.19.0:** Bauart 1 wie Glider: oben eine Statusleiste mit Pillen (OK/WARNUNG/ALARM, Flugmodus, SCHARF/SICHER), rechts Modellname, Empfang und Seitenzähler «Seite 1/2» (antippen = andere Seite); bei Warnung oder Alarm darunter eine eigene Meldezeile mit dem Grund (orange bzw. rot). Kompaktansicht mit der Leiste wie Glider. Rundinstrumente, Balken und Kacheln bleiben. Flugliste wird sicher gespeichert (erst in eine neue Datei, dann umbenannt), ein Abbruch beim Speichern verliert nichts mehr. Menü: «Wie Sender» statt «Wie Funke».
 
 **Neu in 1.18.0:** Einheitliches Erscheinungsbild: Farben wie Ethos 26.2 in Hell und Dunkel (kein Blau und Gelb mehr, Akzentfarbe orange-gelb bzw. orange, Max/Min-Texte und Überschriften grau, Schrift auf Grün/Orange schwarz); «TIEF» heisst «MIN», «U/MIN» heisst «U/min»; Werte mit Leerzeichen vor der Einheit, Tausendertrennung mit Apostroph ab 10'000; bei Alarm steht im roten Kopf der Grund (z. B. «ALARM ZELLE»), betroffene Kachel rot umrandet; Menü neu geordnet (Drehzahlansage nach «Flüge ohne Berührung», Sprache vor Design). Gespeicherte Einstellungen bleiben.
@@ -34,16 +36,16 @@ geprüft (nur Mac-Prüfstand und Simulator).
 (bis 16 Kästchen je Ansicht mit Zahl, Ring, Balken, Verlauf oder Status), passt Werte an und setzt Einstellungen und
 Grenzwerte. Dafür liegt je Modell eine Studio-Datei auf dem Sender. **Ohne diese Datei läuft alles wie in 1.9.1.**
 
-**Version 1.19.0** · Vorabversion (public beta) · Lizenz GPL-3.0
+**Version 1.20.0** · Vorabversion (public beta) · Lizenz GPL-3.0
 
 ![Heli auf 800 × 480](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2004%20Normal.png)
 
 ## Schnellstart in 5 Schritten
 
-1. Unter **Releases** (rechts auf der Repo-Seite) die Datei `Heli-1.19.0-share.zip` herunterladen und
-   entpacken. Das Paket `Heli-1.19.0.zip` darin **nicht** entpacken.
+1. Unter **Releases** (rechts auf der Repo-Seite) die Datei `Heli-1.20.0-share.zip` herunterladen und
+   entpacken. Das Paket `Heli-1.20.0.zip` darin **nicht** entpacken.
 2. Sender einschalten, per USB anschliessen, am Sender **Ethos Suite** wählen, die FrSky Suite öffnen.
-3. Suite › **Lua-Bibliothek** › **Von lokaler ZIP installieren** › `Heli-1.19.0.zip` › **Skripte installieren**.
+3. Suite › **Lua-Bibliothek** › **Von lokaler ZIP installieren** › `Heli-1.20.0.zip` › **Skripte installieren**.
    Danach Sender trennen und neu starten.
 4. Am Sender: Bildschirme › **+** › Layout **Vollbild** › ins Feld tippen › Widget **Heli**.
 5. Heli einschalten, im Widget-Menü in der Zeile «Sensoren automatisch suchen» auf **Suchen** tippen, die Zuordnung kontrollieren und unter

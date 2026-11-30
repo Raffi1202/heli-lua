@@ -6,6 +6,13 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 *Older entries (1.12.0 and before) in German.*
 
+## 1.20.0 (30.11.2026)
+
+- Selectable header bar (same `kopf.lua` in all Ethos Luas): up to 3 pills on the left, up to 3 fields on the right, page counter always at the far right; alarm/message line below unchanged. Menu «Display and flight count» › «Header pill 1–3» (off, state, flight mode, motor ARMED/SAFE, governor) and «Header field 1–3» (off, VFR, RSSI, LQ, receiver battery, radio battery, signal bars, flight time, clock, model name, flight number). Default: State · Governor · Motor | VFR · Radio battery.
+- Header settings are stored in the model's data file (line `kopf=`), storage format unchanged (8); an older version ignores the line. VFR source is found automatically (`vfr.lua`, AppID 0xF010, else 0xF011).
+- Flight list texts are prepared in wakeup, paint only draws; fitted texts on the flight list are measured once per position; font size per scale is calculated once (instruction limit with the header bar).
+- Tests: format 2 case 10 now checks that symbols are skipped silently (the old check only matched the model name in the old header); load test with four header settings; update test checks the header line in the data file and going back to 1.19.0; neutral test model «demo».
+
 ## 1.19.0 (30.11.2026)
 
 - Layout type 1 like Glider (common look of all Ethos Luas): status bar with pills (OK/WARNING/ALARM, flight mode, ARMED/SAFE), model name, RSSI and page counter (tap = other page); separate message line below it with the reason on a warning (orange) or alarm (red), instead of the flashing red header. Compact view with the Glider bar. Round gauges, bars and tiles unchanged. Header, pills and message line come verbatim from Glider `zeichnen.lua` (new file).

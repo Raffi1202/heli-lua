@@ -269,67 +269,7 @@ function Z.wert(L, x, ym, t, gr, farbe, ausr, maxB)
   return Z.text(L, x, ym, t, gr, farbe, ausr, maxB)
 end
 
-local ZUSTAND_FARBE = { ok = "gruen", warnung = "orange", alarm = "rot" }
-
--- Statusleiste und Meldezeile (auf allen Seiten gleich): links Zustand, Flugphase, Motor (E-Segler) und bis zu zwei
--- Schalter als Pillen, rechts Modellname, Empfang und Seite, darunter Warnungen oder ein kurzer Hinweis (blau).
-function Z.kopf(w, L)
-  local C, s, W, T, v = Z.C, L.s, L.W, w.T, w.v
-  local sb = L.sb
-  Z.rechteck(0, 0, W, sb, C.panel)
-  local ph = max(22, floor(28 * s))
-  local py = floor((sb - ph) / 2)
-  local gr = ph * 0.92 / (1.25 * s)
-  local ab = max(4, floor(6 * s))
-  local x = 8 * s
-  local function pille(t, farbe, voll, mind, hoechst, tf)
-    local b = max(mind or 0, Z.breite(L, t, gr) + ph * 0.8)
-    if hoechst and b > hoechst then b = hoechst end   -- langer Phasenname: Schrift wird kleiner
-    Z.pille(L, x, py, b, ph, t, farbe, voll, gr, tf)
-    x = x + b + ab
-  end
-  local zf = C[ZUSTAND_FARBE[w.zustand] or "grau"]
-  local voll = not (w.stufe == 2 and w.blink)        -- Alarm blinkt: gefüllt / nur Rand
-  pille(T[w.zustand] or "", zf, voll, 112 * s)
-  if w.phaseAnz then pille(L.klasse ~= "L" and Z.kurz(w.phaseAnz, 10) or w.phaseAnz, C.hblau, false, nil, W * (L.klein and 0.3 or 0.24), C.text) end
-  if v.motor then
-    local k = L.klein and "K" or ""
-    if v.motor == "laeuft" then pille(T["motorLaeuft" .. k], C.blau, true)
-    elseif v.motor == "aus" then pille(T["motorAus" .. k], C.gruen, false)
-    else pille(T["motorEin" .. k], C.orange, false) end
-  end
-  local c = w.cfg
-  if not L.klein then
-    for i = 1, 2 do
-      local n = c["sw" .. i .. "Name"]
-      local a = v["sw" .. i]
-      if c["sw" .. i] and type(n) == "string" and n ~= "" and a ~= nil then pille(n, a and C.blau or C.grau, a) end
-    end
-  end
-
-  local teile = {}
-  if not L.klein then teile[#teile + 1] = tostring(w.modell or w.name) end
-  if v.rssi then teile[#teile + 1] = (L.klein and "" or (T.empfang .. " ")) .. string.format("%.0f %%", v.rssi) end
-  teile[#teile + 1] = (L.klein and "" or (T["seite" .. w.seite] .. " ")) .. w.seite .. "/" .. (w.seiten or 3)
-  local rest = W - x - 16 * s                       -- Platz rechts neben den Pillen
-  local rt = table.concat(teile, "    ")
-  if #teile > 2 and Z.breite(L, rt, 16) > rest then
-    table.remove(teile, 1)                         -- zu eng: Modellname weglassen
-    rt = table.concat(teile, "    ")
-  end
-  Z.text(L, W - 10 * s, sb / 2, rt, 16, C.text, RIGHT, max(40, rest))
-
-  local mt, mf, tf
-  if w.nAktiv > 0 then
-    mt, mf, tf = w.meldText, w.stufe == 2 and C.rot or C.orange, w.stufe == 2 and C.aufRot or C.dunkel
-  elseif w.hinweis then
-    mt, mf, tf = w.hinweis, C.blau, C.dunkel
-  end
-  if mt then
-    Z.rund(L.gp, L.top, W - 2 * L.gp, L.mh, 8 * s, mf)
-    Z.text(L, W / 2, L.top + L.mh / 2, mt, 16, tf, CENTERED, W - 2 * L.gp - 16 * s)
-  end
-end
+-- Kopfleiste und Meldezeile: kopf.lua (gemeinsam für alle Luas, 0.10.0)
 
 -- Antippbare Fläche merken (beim Zeichnen); der Kern prüft damit die Berührungen.
 function Z.ziel(w, id, x, y, b, h)

@@ -560,7 +560,9 @@ do
   for _, x in ipairs(r.platzRet) do if (x[1] or 0) > 0 then ein = ein + 1 end end
   pruefe(#r.platzRet == 4 and ein == 0 and r.platzMasken == 0,
     string.format("10 p10: S.platz %d× im letzten Bild, %d mit Einrückung, %d Masken gezeichnet (erwartet 4 / 0 / 0)", #r.platzRet, ein, r.platzMasken))
-  pruefe(logHat(r, "Studio"), "10 p10: Hinweis im Log")
+  -- Symbole sind seit 22.11.2026 entfernt (Entscheid User, Referenz 0.8.0): still überlesen, keine Meldung. Bis 1.19.0
+  -- stand hier logHat(r, "Studio"); das traf nur den Modellnamen «Heli Studio» im alten Kopf, nie eine Meldung.
+  pruefe(not logHat(r, "Studio-Symbol"), "10 p10: Symbole still überlesen, keine Zeile «Studio-Symbol»")
 end
 
 -- Test 11 (p11, Format 1): Felder überlesen, Bild wie dieselbe Datei ohne Format-2-Felder

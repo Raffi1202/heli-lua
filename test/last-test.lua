@@ -118,10 +118,15 @@ end
 
 -- volle Flugliste mit offenem Flug (Format der Datendatei: fluege=, mahnull=, f=…, a=…)
 local DATEI = tmp .. "/heli/daten/" .. ("models/Heli Studio"):gsub("[^%w%-]", "_") .. ".txt"
+-- 1.20.0: vier Einstellungen der Kopfleiste (kp1,kp2,kp3,kf1,kf2,kf3), jede misst alle Fälle
+local KOPFE = { { "Werk", "1,4,3,1,5,0" }, { "Texte", "1,2,3,9,7,10" }, { "Zeichen", "1,4,3,6,5,4" },
+  { "Voll", "2,4,3,1,2,8" } }
+local KOPF = KOPFE[1]
 local function volleListe()
   local z = { "fluege=99999", "mahnull=999999" }
   for i = 1, MAXF do z[#z + 1] = string.format("f=%d,%d,%d,%d,%d,%d,%.2f,%.1f,%d", 99000 + i, 5999, 9999, 3999, 299, 149, 3.15, 4.9, 99) end
   z[#z + 1] = "a=99999,1234,5678,2600,180,125,3.10,4.2,8"
+  z[#z + 1] = "kopf=" .. KOPF[2]                   -- 1.20.0: Kopfleiste dieses Durchgangs
   schreibe(DATEI, table.concat(z, "\n") .. "\n")
   os_remove(DATEI .. ".neu")
 end
@@ -205,7 +210,8 @@ end
 local function liste(w) return type(w) == "table" and type(w.liste) == "table" and w.liste or nil end
 
 local function fall(W, H, design, studio)
-  fallName = string.format("%dx%d %s %s", W, H, design == 1 and "hell" or "dunkel", studio and "p12_voll" or "ohne Studio")
+  fallName = string.format("%dx%d %s %s Kopf %s", W, H, design == 1 and "hell" or "dunkel", studio and "p12_voll" or "ohne Studio",
+    KOPF[1])
   umgebung(W, H)
   local w = neu(design, studio, true)
   local l0 = liste(w)
@@ -263,9 +269,12 @@ local function fall(W, H, design, studio)
 end
 
 print("Heli " .. VERSION .. " Lasttest (" .. SRC .. "), volle Flugliste " .. MAXF .. " Flüge, Ziel < " .. GRENZE)
-for _, fe in ipairs({ { 800, 480 }, { 784, 316 }, { 630, 258 }, { 480, 272 } }) do
-  for _, design in ipairs({ 1, 2 }) do
-    for _, studio in ipairs({ false, true }) do fall(fe[1], fe[2], design, studio) end
+for _, kopf in ipairs(KOPFE) do
+  KOPF = kopf
+  for _, fe in ipairs({ { 800, 480 }, { 784, 316 }, { 630, 258 }, { 480, 272 } }) do
+    for _, design in ipairs({ 1, 2 }) do
+      for _, studio in ipairs({ false, true }) do fall(fe[1], fe[2], design, studio) end
+    end
   end
 end
 os.execute("rm -rf '" .. tmp .. "'")

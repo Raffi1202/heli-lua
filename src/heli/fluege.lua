@@ -37,7 +37,7 @@ function F.zeichne(w, W, H, s, h)
   end
 
   local rd, lu = 10 * s, 6 * s
-  local top = 63 * s
+  local top = 82 * s                                   -- 1.19.0: unter Statusleiste + Meldezeile (Glider)
   local kh = max(40 * s, 32)                            -- Knöpfe unten: zum Antippen nie niedriger als 32 Punkte
   local ph = H - top - kh - lu - 6 * s
   local bL = floor((W - 2 * rd - lu) * 0.52)

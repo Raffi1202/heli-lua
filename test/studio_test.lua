@@ -13,11 +13,21 @@
 --     Info-Datei, Governor-Rückfall; Befehle im Betrieb mit 160 Grenzen und 100 Wert-Anpassungen; Alarm nie stumm.
 --  4. Nur wenn studio.lua da ist: einfache Textprüfungen (Kennung nach 2.1, kein read("a"), Pfad SCRIPTS:/studio/,
 --     remove vor rename) und, falls das Modul eine Funktion «kennung» hat, die Beispiele aus 2.1.
--- Umgebung: STUDIO_REF = andere Referenzdatei (Standard: Ordner Lua-Studio format).
+-- Umgebung: STUDIO_REF = andere Referenzdatei; sonst FORMAT2_ORDNER, sonst die Kopie in test/referenz/ (byte-gleich).
+--           Fehlt die Referenz überall, wird der Test übersprungen (Exit 0, Meldung «ÜBERSPRUNGEN»).
 local repo = arg[0]:gsub("test/studio_test%.lua$", "")
 if repo == "" then repo = "./" end
-local REF = os.getenv("STUDIO_REF") or ((os.getenv("FORMAT2_ORDNER") or error("Umgebungsvariable FORMAT2_ORDNER fehlt: Ordner mit den Unterlagen zum Lua-Studio-Format", 0))
-  .. "/Lua-Studio-Format v1 - Referenz studio_laden.lua")
+local KOORD = os.getenv("FORMAT2_ORDNER")
+if not KOORD or KOORD == "" then KOORD = repo .. "test/referenz" end
+local REF = os.getenv("STUDIO_REF") or (KOORD .. "/Lua-Studio-Format v1 - Referenz studio_laden.lua")
+do
+  local f = io.open(REF, "rb")
+  if not f then
+    print("ÜBERSPRUNGEN studio_test: Referenz fehlt (weder STUDIO_REF, FORMAT2_ORDNER noch test/referenz/): " .. REF)
+    os.exit(0)
+  end
+  f:close()
+end
 local STUDIO = repo .. "src/heli/studio.lua"
 
 local fehlerZahl, hinweise = 0, 0

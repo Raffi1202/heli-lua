@@ -16,7 +16,18 @@
 --   a75_stumm.heli.lua          Regel 7.5: Sensor-Grenze mit ansage = false und vibration = false (Ton bleibt)
 local repo = arg[0]:gsub("test/format2_dateien%.lua$", "")
 if repo == "" then repo = "./" end
-local QUELLE = arg[1] or ((os.getenv("FORMAT2_ORDNER") or error("Umgebungsvariable FORMAT2_ORDNER fehlt", 0)) .. "/Lua-Studio-Format 2 - Testdateien")
+-- Quelle: Argument, sonst FORMAT2_ORDNER, sonst die Kopie in test/referenz/; fehlt alles: überspringen
+local KOORD = os.getenv("FORMAT2_ORDNER")
+if not KOORD or KOORD == "" then KOORD = repo .. "test/referenz" end
+local QUELLE = arg[1] or (KOORD .. "/Lua-Studio-Format 2 - Testdateien")
+do
+  local f = io.open(QUELLE .. "/p12_voll.lua", "rb")
+  if not f then
+    print("ÜBERSPRUNGEN format2_dateien: Testdateien fehlen (weder FORMAT2_ORDNER noch test/referenz/): " .. QUELLE)
+    os.exit(0)
+  end
+  f:close()
+end
 local ZIEL = repo .. "test/format2/"
 
 local function lies(p)

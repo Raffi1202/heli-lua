@@ -36,7 +36,9 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 ZIEL = os.path.join(HIER, "studio")
 LUA = "/opt/homebrew/opt/lua@5.4/bin/lua"
-REFERENZ = os.environ.get("STUDIO_REF") or os.path.join(os.path.expanduser(os.environ.get("FORMAT2_ORDNER", "")),
+# Referenz: STUDIO_REF, sonst FORMAT2_ORDNER, sonst die Kopie in test/referenz/
+REFERENZ = os.environ.get("STUDIO_REF") or os.path.join(
+    os.path.expanduser(os.environ.get("FORMAT2_ORDNER", "")) or os.path.join(HIER, "referenz"),
     "Lua-Studio-Format v1 - Referenz studio_laden.lua")
 BESCHREIBUNG = os.path.join(REPO, "studio", "beschreibung.json")
 

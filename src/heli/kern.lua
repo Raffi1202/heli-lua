@@ -267,6 +267,7 @@ end
 local function liesDaten()
   local liste = {}
   local ok, f = pcall(io.open, datei(), "r")
+  if not (ok and f) then ok, f = pcall(io.open, datei() .. ".neu", "r") end   -- 1.19.0: Abbruch zwischen remove und rename
   if not ok or not f then
     -- Übergang 1.13.0: Daten von «Heli RF» aus dem alten Ordner lesen (nur lesen, nie löschen). Beim nächsten Speichern
     -- landen sie im neuen Ordner scripts/heli/daten/.
@@ -329,11 +330,21 @@ local function schreibeDaten(w)
     for i = 1, 9 do e[i] = gut(r[i]) and string.format(FORM[i], r[i]) or "" end
     z[#z + 1] = "a=" .. table.concat(e, ",")
   end
-  local ok, f = pcall(io.open, datei(), "w")
-  if not ok or not f then return false end
+  -- 1.19.0 sicheres Speichern (wie Glider 0.9.2): erst <datei>.neu, dann altes Ziel löschen und umbenennen
+  -- (os.rename überschreibt am X18RS nicht). Erfolg = Ziel lässt sich öffnen (Rückgabe von rename ist unsicher).
+  local ziel = datei()
+  local neu = ziel .. ".neu"
+  local ok, f = pcall(io.open, neu, "w")
+  if not ok or not f then w.dateiFehler = true return false end
   local okw = pcall(f.write, f, table.concat(z, "\n") .. "\n")
   pcall(f.close, f)
-  return okw
+  if not okw then w.dateiFehler = true return false end
+  pcall(os.remove, ziel)
+  pcall(os.rename, neu, ziel)
+  local okz, fz2 = pcall(io.open, ziel, "r")
+  if okz and fz2 then pcall(fz2.close, fz2) w.dateiFehler = nil return true end
+  w.dateiFehler = true
+  return false
 end
 
 -- ---------------------------------------------------------------- Anlegen, Lesen, Schreiben
@@ -1465,68 +1476,6 @@ local function govText(gov, T)
   return n, C[GOV_FARBE[gov]] or C.weiss
 end
 
-local function kopf(w, W, s, T)
-  local v = w.v
-  local hk = 56 * s
-  local tf = C.weiss                                   -- 1.17.3: auf der roten Blinkfläche weiss (auch im hellen Design)
-  if v.warn and floor(os.clock() * 2) % 2 == 0 then
-    lcd.color(C.rot)
-    lcd.drawFilledRectangle(0, 0, W, floor(hk))
-    tf = C.aufRotFl
-  end
-  local sz = w.sHinweis or w.sFest                     -- Studio-Hinweis steht anstelle des Modellnamens (verdeckt keine Werte)
-  if v.warn and v.warnK then                           -- 1.18.0: Alarmgrund im Klartext statt des Modellnamens
-    text(14 * s, hk / 2, T.alarm .. "  " .. T[AK[v.warnK]], 6, tf == C.weiss and C.rot or tf, LEFT, true, W / 2 - 90 * s)
-  elseif sz then
-    text(14 * s, hk / 2, sz, 3, C.orange, LEFT, true, W / 2 - 90 * s)
-  else
-    local ok, name = pcall(model.name)
-    text(14 * s, hk / 2, (ok and type(name) == "string") and name or "", 6, tf, LEFT, true, 300 * s)
-  end
-  local okd, zeit = pcall(os.date, "%H:%M")
-  if okd and type(zeit) == "string" then text(W / 2, hk / 2, zeit, 6, tf, CENTERED, false, 150 * s) end
-
-  -- rechts: Senderakku, Empfangsbalken, Profil / Rate
-  local x = W - 14 * s
-  if w.sAusruf and not (w.sHinweis or w.sFest) then x = x - 22 end   -- Platz für das «!» der Studio-Datei oben rechts
-  local bb, bh = 26 * s, 34 * s
-  local lo, hi = 6.4, 8.4
-  if system.voltageRange then
-    local okr, a, b = pcall(system.voltageRange)
-    if okr and gut(a) and gut(b) and b > a then lo, hi = a, b end
-  end
-  local voll = v.sender and max(0, min(1, (v.sender - lo) / (hi - lo))) or 0
-  local fa = voll > 0.25 and C.gruen or C.rot
-  rund(x - bb, hk / 2 - bh / 2 + 3 * s, bb, bh - 3 * s, 3 * s, fa)
-  rund(x - bb + 2 * s, hk / 2 - bh / 2 + 5 * s, bb - 4 * s, bh - 7 * s, 2 * s, C.bg)
-  lcd.color(fa)
-  lcd.drawFilledRectangle(floor(x - bb / 2 - 5 * s), floor(hk / 2 - bh / 2), floor(10 * s), floor(4 * s))
-  local fh = (bh - 11 * s) * voll
-  if fh >= 1 then lcd.drawFilledRectangle(floor(x - bb + 4 * s), floor(hk / 2 + bh / 2 - 4 * s - fh), floor(bb - 8 * s), floor(fh)) end
-  x = x - bb - 12 * s
-
-  local stufen = 0
-  if v.rssi then
-    local r = v.rssi
-    if r < 0 then r = r + 120 end                      -- dBm (negativ) auf 0 … 100 bringen
-    stufen = (r >= 75 and 4) or (r >= 55 and 3) or (r >= 40 and 2) or (r > 0 and 1) or 0
-  end
-  for i = 4, 1, -1 do
-    local h = (6 + 5 * i) * s
-    lcd.color(i <= stufen and C.gruen or C.linie)
-    lcd.drawFilledRectangle(floor(x - 7 * s), floor(hk / 2 + 13 * s - h), floor(6 * s), floor(h))
-    x = x - 9 * s
-  end
-  x = x - 8 * s
-
-  if v.pid or v.rate then
-    local t = T.profil .. " " .. fz(v.pid, 0) .. " / " .. T.rate .. " " .. fz(v.rate, 0)
-    text(x, hk / 2, t, 3, tf, RIGHT, true, 200 * s)
-  end
-  lcd.color(C.linie)
-  lcd.drawFilledRectangle(0, floor(hk), W, max(1, floor(2 * s)))
-end
-
 -- Felder zum Antippen: beim Zeichnen gemerkt (Tabellen werden wiederverwendet)
 local ZW = nil
 local function ziel(x, y, b, h, id, arg)
@@ -1610,39 +1559,121 @@ end
 -- Kompaktansicht für das Layout mit Kopf- und Fussleiste (X18RS/X20: 784 × 316, X14: 630 × 258, X18: 472 × 210).
 -- Modellname, Uhr und Senderakku zeigt dort Ethos. Oben eine schmale Leiste (Flugzeit, SCHARF/SICHER, Profil/Rate,
 -- Empfang), darunter die vier Ringe und acht Felder.
-local function kompaktLeiste(w, W, H, T)
+-- 1.19.0 (Vorschau Bauart 1): Kopf, Meldezeile und Seitenzähler aus zeichnen.lua (wörtlich wie Glider)
+local KT = {
+  { ok = "OK", warnung = "WARNING", alarm = "ALARM", empfang = "RSSI", seite1 = "Page", seite2 = "Page",
+    motorLaeuft = "ARMED", motorAus = "SAFE", motorEin = "ON", motorLaeuftK = "ARMED", motorAusK = "SAFE", motorEinK = "ON" },
+  { ok = "OK", warnung = "WARNUNG", alarm = "ALARM", empfang = "Empfang", seite1 = "Seite", seite2 = "Seite",
+    motorLaeuft = "SCHARF", motorAus = "SICHER", motorEin = "EIN", motorLaeuftK = "SCHARF", motorAusK = "SICHER", motorEinK = "EIN" },
+}
+local ZK, ZL = nil, nil
+-- Zustand für Z.kopf / Leiste aus den Heli-Werten (Felder wie bei Glider: zustand, stufe, blink, phaseAnz, v.motor,
+-- v.rssi in %, seite/seiten, nAktiv, meldText, hinweis, flug.t)
+local function kopfDaten(w, W, H, T)
+  if ZK == nil then
+    local f = loadfile("zeichnen.lua")
+    ZK = f and f() or false
+  end
+  if not ZK then return nil end
+  if not ZL or ZL.W ~= W or ZL.H ~= H then ZL = ZK.layout(W, H) end
+  ZK.farben(HELL)
   local v = w.v
+  local st = 0
+  for _, x in pairs(v.st) do if x and x > st then st = x end end
+  local p = w.kp or { v = {}, cfg = {}, flug = {} }
+  w.kp = p
+  p.T = KT[sprache(w.cfg) == 2 and 2 or 1]
+  p.zustand = (v.warn and "alarm") or (st >= 1 and "warnung") or "ok"
+  p.stufe = v.warn and 2 or (st >= 1 and 1 or 0)
+  p.blink = floor(os.clock() * 2) % 2 == 0
+  p.phaseAnz = v.modus
+  p.v.motor = (v.scharf == true and "laeuft") or (v.scharf == false and "aus") or nil
+  local r = v.rssi
+  if r and r < 0 then r = r + 120 end                  -- dBm auf 0 … 100 (wie die Empfangsbalken bisher)
+  p.v.rssi = r
+  p.v.st = v.st
+  local ok, name = pcall(model.name)
+  p.modell = (ok and type(name) == "string") and name or ""
+  p.seite, p.seiten = w.seite == 2 and 2 or 1, 2
+  -- Meldezeile wie Glider: Alarm rot mit Grund, sonst Warnung (erste Schwelle) orange mit Grund
+  local wk = nil
+  if not v.warn and st >= 1 then
+    for _, a in ipairs(ALARME) do if v.st[a[1]] == 1 then wk = a[1] break end end
+  end
+  p.nAktiv = (v.warn or wk) and 1 or 0
+  p.meldText = (v.warn and v.warnK) and (T.alarm .. "  " .. T[AK[v.warnK]])
+    or (wk and (p.T.warnung .. "  " .. T[AK[wk]])) or nil
+  p.hinweis = w.sHinweis or w.sFest
+  p.flug.t = w.akt and w.akt.dauer or 0
+  return p
+end
+
+local function kopfNeu(w, W, H, T)
+  local p = kopfDaten(w, W, H, T)
+  if not p then return end
+  ZK.kopf(p, ZL)
+  -- Seitenzähler «Seite 1/2» rechts oben antippen = andere Seite (wie Glider)
+  ziel(W - 150 * ZL.s, 0, 150 * ZL.s, ZL.sb, w.seite == 2 and "seite1" or "seite2")
+end
+
+-- Kompaktansicht: Leiste wörtlich wie Glider kompakt.lua «leiste» (Flugzeit, Meldung oder Pillen, Empfang)
+local function leisteFarbe(C, st, normal)
+  if st == 2 then return C.rot elseif st == 1 then return C.orange end
+  return normal
+end
+local function kompaktLeiste(w, W, H, T)
   local k = min(W / 784, H / 316)
   local rd, lu = 6 * k, 4 * k
-  local hs, y0 = 30 * k, 2 * k
+  local y0, hs = 0, 36 * k
   MASS = 0.72 * k
-  local rotAn = v.warn and floor(os.clock() * 2) % 2 == 0
-  kachel(rd, y0, W - 2 * rd, hs, k, rotAn and C.rot or nil)
-  local ym = y0 + hs / 2
-  text(rd + 12 * k, ym, flugzeit(w.akt), 4, w.akt and not w.akt.pause and C.weiss or C.grau, LEFT, true, 90 * k)
-  pille(rd + 220 * k, ym, k, v.scharf, T)                -- rechtsbündig, Platz für «SCHARF» / «ARMED»
-  local sz = w.sHinweis or w.sFest                     -- Studio-Hinweis anstelle von Profil / Rate (verdeckt keine Werte)
-  if v.warn and v.warnK then                           -- 1.18.0: Alarmgrund anstelle von Profil / Rate
-    text(rd + 236 * k, ym, T.alarm .. " " .. T[AK[v.warnK]], 2, rotAn and C.aufRotFl or C.rot, LEFT, true, 300 * k)
-  elseif sz then
-    text(rd + 236 * k, ym, sz, 2, C.orange, LEFT, true, 300 * k)
-  elseif v.pid or v.rate then
-    text(rd + 236 * k, ym, T.profil .. " " .. fz(v.pid, 0) .. " / " .. T.rate .. " " .. fz(v.rate, 0), 2, C.weiss, LEFT, true, 240 * k)
+  local q = kopfDaten(w, W, H, T)
+  if not q then return k, rd, lu, hs, y0 end
+  local Z, L = ZK, ZL
+  local C, s, v, sb = Z.C, L.s, q.v, floor(36 * L.s)
+  local TT = q.T
+  Z.rechteck(0, 0, W, sb, C.panel)
+  local x = 8 * s
+  local zt = Z.zeit(q.flug.t)
+  Z.text(L, x, sb / 2, zt, 22, C.text, LEFT)
+  x = x + Z.breite(L, zt, 22) + 12 * s
+  local rt = v.rssi and ((L.klein and "" or (TT.empfang .. " ")) .. string.format("%.0f %%", v.rssi)) or nil
+  local rb = 0
+  if rt then
+    rb = Z.breite(L, rt, 16)
+    Z.text(L, W - 8 * s, sb / 2, rt, 16, leisteFarbe(C, nil, C.text), RIGHT)
   end
-  local stufen = 0
-  if v.rssi then
-    local r = v.rssi
-    if r < 0 then r = r + 120 end
-    stufen = (r >= 75 and 4) or (r >= 55 and 3) or (r >= 40 and 2) or (r > 0 and 1) or 0
+  local rest = W - 8 * s - rb - 12 * s
+  local ph = max(18, floor(sb - 10 * s))
+  local py = floor((sb - ph) / 2)
+  local gr = ph * 0.92 / (1.25 * s)
+  local mt, mf, tf
+  if (q.nAktiv or 0) > 0 then
+    mt, mf, tf = q.meldText, q.stufe == 2 and C.rot or C.orange, q.stufe == 2 and C.aufRot or C.dunkel
+  elseif q.hinweis then
+    mt, mf, tf = q.hinweis, C.blau, C.dunkel
   end
-  local xb = W - rd - 14 * k
-  if w.sAusruf and not (w.sHinweis or w.sFest) then xb = xb - 22 end   -- Platz für das «!» der Studio-Datei oben rechts
-  for i = 4, 1, -1 do
-    local h = (4 + 4 * i) * k
-    lcd.color(i <= stufen and C.gruen or C.linie)
-    lcd.drawFilledRectangle(floor(xb - 5 * k), floor(ym + 10 * k - h), max(2, floor(5 * k)), floor(h))
-    xb = xb - 8 * k
+  if mt and rest - x > 40 then
+    Z.rund(x, py, rest - x, ph, ph / 2, mf)
+    Z.text(L, x + (rest - x) / 2, sb / 2, mt, 16, tf, CENTERED, rest - x - 12 * s)
+    return k, rd, lu, hs, y0
   end
+  local ab = max(4, floor(6 * s))
+  local function pille(t, fb, voll, mind, tf2)
+    local b = max(mind or 0, Z.breite(L, t, gr) + ph * 0.8)
+    if x + b > rest then b = rest - x end
+    if b < ph * 1.5 then return end
+    Z.pille(L, x, py, b, ph, t, fb, voll, gr, tf2)
+    x = x + b + ab
+  end
+  local zf = ({ ok = C.gruen, warnung = C.orange, alarm = C.rot })[q.zustand] or C.grau
+  pille(TT[q.zustand] or "", zf, not (q.stufe == 2 and q.blink), 90 * s)
+  if v.motor then
+    local kk = L.klasse ~= "L" and "K" or ""
+    if v.motor == "laeuft" then pille(TT["motorLaeuft" .. kk], C.blau, true)
+    elseif v.motor == "aus" then pille(TT["motorAus" .. kk], C.gruen, false)
+    else pille(TT["motorEin" .. kk], C.orange, false) end
+  end
+  if q.phaseAnz then pille(Z.kurz(q.phaseAnz, L.klasse == "L" and 18 or 10), C.hblau, false, nil, C.text) end
   return k, rd, lu, hs, y0
 end
 
@@ -1791,12 +1822,12 @@ local function zeichnen(w)
     end
     return
   end
-  if not A then kopf(w, W, s, T) end
+  if not A then kopfNeu(w, W, H, T) end
   if A then
     studioAnsicht(w, A, T, f, s)
     lcd.color(C.bg)
     lcd.drawFilledRectangle(0, 0, W, floor(58 * s))
-    kopf(w, W, s, T)                                    -- eigene Kopfzeile liegt über den Plätzen (reserviert)
+    kopfNeu(w, W, H, T)                                 -- eigene Kopfzeile liegt über den Plätzen (reserviert)
     studioBand(w, W, H, 28 * s)
     MASS = s
     if w.dialog then dialog(w, W, H, s) end
@@ -1814,6 +1845,7 @@ local function zeichnen(w)
     end
     HILFEN.C, HILFEN.deutsch = C, sprache(c) == 2
     FL.zeichne(w, W, H, s, HILFEN)
+    kopfNeu(w, W, H, T)                                  -- 1.19.0: Kopf wie Glider auch auf der Flugliste
     if w.sAusruf then studioBand(w, W, H, 28 * s) end
     if w.dialog then dialog(w, W, H, s) end
     return
@@ -1822,7 +1854,7 @@ local function zeichnen(w)
   -- oben: vier Ringe
   local rd, lu = 10 * s, 6 * s
   local b4 = (W - 2 * rd - 3 * lu) / 4
-  local y1, h1 = 63 * s, 202 * s
+  local y1, h1 = 82 * s, 183 * s                       -- 1.19.0: Platz für Statusleiste + Meldezeile (Glider)
   ringe(w, T, f, rd, lu, b4, y1, h1, s)
 
   -- unten links: Governor-Zustand (Flybarless-System) mit SCHARF/SICHER, darunter der Flugzähler

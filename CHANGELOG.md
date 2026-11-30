@@ -6,6 +6,13 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 *Older entries (1.12.0 and before) in German.*
 
+## 1.19.0 (30.11.2026)
+
+- Layout type 1 like Glider (common look of all Ethos Luas): status bar with pills (OK/WARNING/ALARM, flight mode, ARMED/SAFE), model name, RSSI and page counter (tap = other page); separate message line below it with the reason on a warning (orange) or alarm (red), instead of the flashing red header. Compact view with the Glider bar. Round gauges, bars and tiles unchanged. Header, pills and message line come verbatim from Glider `zeichnen.lua` (new file).
+- Safe saving of flight count and flight list: written to `<file>.neu`, then the old file removed and renamed; reading falls back to `.neu`.
+- Tests: reference files for the Studio format tests in `test/referenz/` (tests run without FORMAT2_ORDNER); new load test `test/last-test.lua` (all calls < 10 000 instructions, exit code 1 otherwise).
+- Docs: manual intro shortened, testing status as a table; manual EN «from 1.15.0»; menu text «Wie Sender» (DE).
+
 ## 1.18.0 (30.11.2026)
 
 - Unified look of all Ethos Luas: colours like Ethos 26.2 in light and dark (page, tiles, lines, text, accent). No blue or yellow any more: rings and stripes use the accent colour, max/min lines and headings use the secondary text colour. Coloured text in light theme uses darker green/orange/red (≥ 4.9:1); text on green/orange/accent surfaces is black.

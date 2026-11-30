@@ -26,7 +26,8 @@ sys.path.insert(0, HIER)
 import studio_sim as ss  # noqa: E402  (Sim, grundstand, schreibe, studio_pfad, FEHLER_LOG, MODELL, KENNUNG …)
 
 F2 = os.path.join(HIER, "format2")
-KOORD = os.path.expanduser(os.environ.get("FORMAT2_ORDNER", ""))   # Ordner mit «Lua-Studio-Format 2 - Testdateien»
+# Ordner mit «Lua-Studio-Format 2 - Testdateien»: zuerst FORMAT2_ORDNER, sonst die Kopie in test/referenz/
+KOORD = os.path.expanduser(os.environ.get("FORMAT2_ORDNER", "")) or os.path.join(HIER, "referenz")
 
 # Fall: Datei, Fenster, erwartete Zähler (geladen, fehlend, verworfen), Pflichttests
 F = {

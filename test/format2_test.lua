@@ -2,7 +2,8 @@
 -- Aufruf aus dem Repo-Ordner:
 --   /opt/homebrew/opt/lua@5.4/bin/lua test/format2_dateien.lua     (einmal: Heli-Fassungen nach test/format2/)
 --   /opt/homebrew/opt/lua@5.4/bin/lua test/format2_test.lua
--- Umgebung: FORMAT2_ORDNER = Ordner mit den Unterlagen zum Lua-Studio-Format (Pflicht).
+-- Umgebung: FORMAT2_ORDNER = Ordner mit den Unterlagen zum Lua-Studio-Format; ohne ihn gelten die Kopien in
+--           test/referenz/ (byte-gleich). Fehlt beides, wird der Test übersprungen (Exit 0, Meldung «ÜBERSPRUNGEN»).
 --
 --  A. Referenz wörtlich: src/heli/studio_symbole.lua Byte für Byte gleich «Lua-Studio-Format 2 - Referenz studio_symbole.lua».
 --  B. Heli-Fassungen (test/format2/) gegen die Originale mit der Referenz allein: gleiche Zähler geladen / fehlend /
@@ -18,7 +19,17 @@
 -- Schreibt nichts ins Repo: Kopie von src/heli und symbole/ in einem Temp-Ordner.
 local repo = arg[0]:gsub("test/format2_test%.lua$", "")
 if repo == "" then repo = "./" end
-local KOORD = os.getenv("FORMAT2_ORDNER") or error("Umgebungsvariable FORMAT2_ORDNER fehlt: Ordner mit den Unterlagen zum Lua-Studio-Format", 0)
+-- Referenzordner: zuerst FORMAT2_ORDNER, sonst test/referenz/ im Repo; fehlt beides: überspringen statt error
+local KOORD = os.getenv("FORMAT2_ORDNER")
+if not KOORD or KOORD == "" then KOORD = repo .. "test/referenz" end
+do
+  local f = io.open(KOORD .. "/Lua-Studio-Format 2 - Referenz studio_symbole.lua", "rb")
+  if not f then
+    print("ÜBERSPRUNGEN format2_test: Referenzen fehlen (weder FORMAT2_ORDNER noch test/referenz/): " .. KOORD)
+    os.exit(0)
+  end
+  f:close()
+end
 local REF = KOORD .. "/Lua-Studio-Format 2 - Referenz studio_symbole.lua"
 local TESTORDNER = KOORD .. "/Lua-Studio-Format 2 - Testdateien"
 local F2 = repo .. "test/format2/"

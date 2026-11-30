@@ -2,12 +2,12 @@
 
 # Alarms
 
-> **Pre-release:** version 1.18.0 is tested in the Ethos simulator; the transmitter test on the X18RS follows. Use at your own risk.
+> **Pre-release:** version 1.19.0 is tested in the Ethos simulator; the transmitter test on the X18RS follows. Use at your own risk.
 
 ## Green, orange, red
 Five values are monitored, each with two thresholds:
 - **Orange:** only the display turns orange. No sound.
-- **Red:** display and frame red, header flashes, plus tone, vibration and announcement (e.g. «Battery, 20 percent»), repeated at the set interval. The red header then shows the reason instead of the model name: «ALARM CELL VOLT», «ALARM ESC TEMP», «ALARM BATTERY», «ALARM BEC OUTPUT» or «ALARM USED CAPACITY»; in the compact view it replaces profile/rate. The affected tile has a red frame.
+- **Red:** display and frame red, the left pill flashes, plus tone, vibration and announcement (e.g. «Battery, 20 percent»), repeated at the set interval. A red message line below the status bar then shows the reason (at the first threshold orange, e.g. «WARNING  CELL VOLT»): «ALARM CELL VOLT», «ALARM ESC TEMP», «ALARM BATTERY», «ALARM BEC OUTPUT» or «ALARM USED CAPACITY»; in the compact view it replaces the pills in the bar. The affected tile has a red frame.
 
 | Group | Orange | Red + sound | Factory | Interval |
 |---|---|---|---|---|

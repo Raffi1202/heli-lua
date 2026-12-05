@@ -24,7 +24,7 @@ Stufen, sagt Drehzahl und «Autorotation» an und führt eine Flugliste. Anzeige
 
 **Neu in 1.12.0:** Je Alarm die Einstellung **«Auch bei Motor aus»** (ab Werk ein, auch in Lua-Studio wählbar): Ohne
 Haken schweigt der Alarm, solange der Motorschalter auf «aus» steht; die Anzeige bleibt orange/rot. Nach einem
-Modellwechsel gibt Heli seinen Lua-Speicher fast ganz frei (im Simulator bleiben 4–5 KB statt bis 317 KB).
+Modellwechsel gibt Heli seinen Lua-Speicher fast ganz frei.
 
 **Neu in 1.11.0:** Lua-Studio-Format 2. Studio-Dateien konnten Symbole in den Kästchen, eine fette Einheit und
 Schmuck bringen; Lua-Studio bot dazu die Vorlagen «Heutiges Aussehen» und «Mit Symbolen» (Symbole und fette Einheit
@@ -71,12 +71,8 @@ Ein Paket für alle Sender: Das Widget misst die Fenstergrösse selbst. Ohne Ber
 
 ## Bekannte Grenzen
 
-- Befehle je Aufruf: Lua-Studio-Format 2 §9 setzt seit 21.11.2026 für `paint` das Ziel unter 10 000 Befehle (vorher 5 000; `wakeup` weiter unter 5 000). Am Mac gezählt braucht eine volle Format-2-Datei (16 Plätze mit
-  64-px-Symbol und fetter Einheit, 24 Schmuck-Elemente) rund 6 400 Befehle je Bild, die eingebaute Anzeige 6 400 bis
-  7 500, also innerhalb des Ziels. Zum Vergleich: Am X18RS lief Elektro mit rund 13 000 Befehlen je Bild ohne
-  Abbruch.
 - Layout **Vollbild** oder ein Feld mit Kopf- und Fussleiste; in kleineren Zonen steht «Feld zu klein».
-- Speicher: rund 90 KB Lua-Speicher (gemessen mit 1.8.1). Mit sehr vielen anderen Lua-Widgets kann der
+- Speicher: rund 90 KB Lua-Speicher. Mit sehr vielen anderen Lua-Widgets kann der
   Lua-Speicher knapp werden.
 - Mit SD-Karte lädt Ethos die Skripte von dort, wo es am Sender eingestellt ist (z. B. nur `SD:/scripts`).
   Die Suite installiert an den richtigen Ort; von Hand im Zweifel nach `SD:/scripts/heli` kopieren.
@@ -127,8 +123,6 @@ Ein Paket für alle Sender: Das Widget misst die Fenstergrösse selbst. Ohne Ber
 | Studio-Testdateien (gültig, kaputt, zu neu, Grenzen-Fälle) | `test/studio/` |
 | Testdateien Lua-Studio-Format 2 (Symbole, Schmuck, volle Datei) | `test/format2/` |
 | Zeichnung des Heli-Bilds (Entwurf) | `docs/konzept/` |
-| Anforderungen und Entscheide | `docs/entwicklung/` |
-| Tests (das Testmodell liegt ausserhalb des Repos) | `test/` |
 | Demo-Makro für den Simulator der FrSky Suite | `tools/suite-demo/` |
 | Pakete (entstehen mit `paket.py`, nicht im Repo, sondern im Release) | `dist/` |
 

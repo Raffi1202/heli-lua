@@ -13,7 +13,7 @@
 The radio must be connected before you click «Install scripts». Do not delete an old `heli` folder first: it holds the flight list.
 
 ## By hand
-Unpack `Heli-1.20.0.zip`, connect the radio as a USB drive and copy the folder `heli` (with its subfolder `audio`) into the radio's `scripts` folder. Overwrite an existing folder, do not delete it. On radios with an SD card, copy to where the other Lua scripts are; if in doubt `SD:/scripts/heli`. On the X18RS with Ethos 26.2.0 only the SD card loaded.
+Unpack `Heli-1.20.0.zip`, connect the radio as a USB drive and copy the folder `heli` (with its subfolder `audio`) into the radio's `scripts` folder. Overwrite an existing folder, do not delete it. On radios with an SD card, copy to where the other Lua scripts are; if in doubt `SD:/scripts/heli`.
 
 ## Putting it on a screen
 Screens › **+** › layout **Full screen** (or one field with bars for the compact view) › tap the field › Widget › **Heli**.

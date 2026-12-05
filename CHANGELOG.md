@@ -17,8 +17,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 - Layout type 1 like Glider (common look of all Ethos Luas): status bar with pills (OK/WARNING/ALARM, flight mode, ARMED/SAFE), model name, RSSI and page counter (tap = other page); separate message line below it with the reason on a warning (orange) or alarm (red), instead of the flashing red header. Compact view with the Glider bar. Round gauges, bars and tiles unchanged. Header, pills and message line come verbatim from Glider `zeichnen.lua` (new file).
 - Safe saving of flight count and flight list: written to `<file>.neu`, then the old file removed and renamed; reading falls back to `.neu`.
-- Tests: reference files for the Studio format tests in `test/referenz/` (tests run without FORMAT2_ORDNER); new load test `test/last-test.lua` (all calls < 10 000 instructions, exit code 1 otherwise).
-- Docs: manual intro shortened, testing status as a table; manual EN «from 1.15.0»; menu text «Wie Sender» (DE).
+- Docs: manual intro shortened, manual EN «from 1.15.0»; menu text «Wie Sender» (DE).
 
 ## 1.18.0 (30.11.2026)
 
@@ -113,8 +112,6 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
   z. B. nur `ansage = false` oder nur `beiMotorAus = false`) schaltete den überwachten Alarm ganz aus. Jetzt gilt dafür
   die Werkgrenze, nur `ansage`, `vibration` und `beiMotorAus` wirken. Dasselbe gilt für `warnung = false` zusammen mit
   `alarm = false` ohne `aus`: Ganz still wird ein Alarm nur mit `aus = true` (Entscheid des Users 20.11.2026).
-- Tests: `test/update_test.py` verglich die Versionen als Text und liess v1.10.x und v1.11.0 aus; jetzt alle ab v1.5.0,
-  mit Speicher-Grenze 51 wie Ethos.
 
 ## 1.11.0 (21.11.2026)
 
@@ -147,7 +144,6 @@ Ohne Studio-Datei und mit Format-1-Dateien zeichnet und rechnet Heli RF wie 1.10
   800 × 480, 5 796 bei 784 × 316 (Mac-Zählung).
 - **Sensorsuche:** Der Start der automatischen Suche läuft jetzt über zwei Aufrufe (erst die Kennungstabelle, dann
   der Index). Vorher kamen in einem Aufruf bis rund 4 800 Befehle zusammen, jetzt höchstens rund 3 800.
-- Tests: Testdateien `gross_werte` und `gross_grenzen` auf 48 Einträge (Listengrenze), neue Datei `ueber48`.
 
 ## 1.10.1 (20.11.2026)
 
@@ -168,8 +164,6 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
 - **Alarm nie ganz stumm (Entscheid des Users):** geprüft, war schon so: Bei `ansage = false` und/oder
   `vibration = false` kommt beim Alarm immer der Ton, auch bei Motorschalter «aus»; ganz still nur mit `aus = true`.
   Stille Einträge gibt es darum nicht, sie können keine Ansagen blockieren. Ohne Studio-Datei wie 1.10.0.
-- Tests: `test/studio_test.lua` Teil 6 (Sender-Eigenheiten nachgestellt, Befehle im Betrieb, Alarm-Ton),
-  neue Testdateien `gross_werte` und `gross_grenzen` (Generator und Simulator-Test).
 
 ## 1.10.0 (20.11.2026)
 

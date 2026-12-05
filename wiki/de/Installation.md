@@ -13,7 +13,7 @@
 Der Sender muss verbunden sein, bevor du «Skripte installieren» klickst. Einen alten Ordner `heli` nicht vorher löschen: Darin liegt die Flugliste.
 
 ## Von Hand
-`Heli-1.20.0.zip` entpacken, den Sender als USB-Laufwerk verbinden und den Ordner `heli` (mit dem Unterordner `audio`) in den Ordner `scripts` des Senders kopieren. Einen vorhandenen Ordner überschreiben, nicht löschen. Bei Sendern mit SD-Karte dorthin, wo die anderen Lua-Skripte liegen; im Zweifel `SD:/scripts/heli`. An der X18RS mit Ethos 26.2.0 lud nur die SD-Karte.
+`Heli-1.20.0.zip` entpacken, den Sender als USB-Laufwerk verbinden und den Ordner `heli` (mit dem Unterordner `audio`) in den Ordner `scripts` des Senders kopieren. Einen vorhandenen Ordner überschreiben, nicht löschen. Bei Sendern mit SD-Karte dorthin, wo die anderen Lua-Skripte liegen; im Zweifel `SD:/scripts/heli`.
 
 ## Auf einen Bildschirm legen
 Bildschirme › **+** › Layout **Vollbild** (oder ein Feld mit Leisten für die Kompaktansicht) › Feld antippen › Widget › **Heli**.

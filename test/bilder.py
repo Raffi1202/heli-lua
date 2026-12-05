@@ -27,7 +27,8 @@ LISTE = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.seite=2 w.fluege=14 w.w
          "    w.liste={ {9,312,3980,2310,205,88,3.52,7.6,18}, {10,275,3420,2280,190,81,3.61,7.7,29}, {11,341,4105,2320,212,91,3.49,7.6,15},"
          " {12,198,2260,2250,180,74,3.72,7.8,52}, {13,301,3760,2300,201,85,3.55,7.7,22} }\n"
          "    w.akt={ dauer=154, nr=14, mah=1730, rpm=2260, a=176, t=72, z=3.74, bec=7.7, proz=61 } end")
-DE, EN = "  c.sprache=2\n", "  c.sprache=1\n"
+DE, EN = "  c.sprache=2\n", "  c.sprache=1 v.modus='Normal'\n"     # Englisch: Flugphasenname englisch statt des deutschen Namens aus dem Testmodell
+FLUEGE = "\n  if not TESTSTUB then TESTSTUB=true w.fluege=14 w.akt={ dauer=154, nr=15 } end"   # Flugzähler mit ein paar Flügen
 PAUSE = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.fluege=14 w.akt={ dauer=281, nr=14, mah=3120, rpm=2310, a=212, t=78, z=3.57, bec=7.6, proz=58, pause=true } end")
 NACHJA = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.fluege=14 w.akt=nil w.liste={ {14,281,3120,2310,212,78,3.57,7.6,58} } end")
 NEUSTART = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.seite=2 w.fluege=14 w.liste={ {12,198,2260,2250,180,74,3.72,7.8,52}, {13,301,3760,2300,201,85,3.55,7.7,22} }"
@@ -54,7 +55,7 @@ BILDER = [
     ("11", "nur ein Teil der Sensoren", DE + TEIL, [0], "seite", []),
     ("14", "Zellenzahl fehlt", DE + OHNEZAHL, [0, 1, 2, 3], "seite", []),
     ("15", "Zellenzahl fehlt Englisch", EN + OHNEZAHL, [0], "seite", []),
-    ("12", "Englisch", EN + GUT, [0], "seite", []),
+    ("12", "Englisch", EN + GUT + FLUEGE, [0], "seite", []),
     ("16", "Alarm Englisch", EN + ROT, [0], "seite", []),
     ("13", "Englische Rueckfrage", EN + FRAGE, [0], "seite", []),
     ("30", "Kompakt", DE + GUT + "\n  if not TESTSTUB then TESTSTUB=true w.fluege=14 w.akt={ dauer=154, nr=15 } end", [4, 5, 6], "seite", []),
@@ -65,7 +66,7 @@ BILDER = [
     ("33", "Kompakt Flugliste", DE + LISTE, [4], "seite", []),
     ("20", "Flugliste", DE + LISTE, [0, 1, 2, 3], "seite", []),
     ("40", "Design Hell", DE + GUT + HELLD, [0], "seite", []),
-    ("41", "Design Hell Englisch", EN + GUT + HELLD, [0], "seite", []),
+    ("41", "Design Hell Englisch", EN + GUT + HELLD + FLUEGE, [0], "seite", []),
     ("22", "Menue Alarm", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 129]}]),
     ("23", "Menue Flug und Motorschalter", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 257]}, {"wisch": [400, 420, 400, 290]}]),
     ("24", "Menue Fluege ohne Beruehrung", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 321]}, {"wisch": [400, 420, 400, 170]}]),

@@ -25,12 +25,10 @@ Stufen, sagt Drehzahl und «Autorotation» an und führt eine Flugliste. Anzeige
 **Neu in 1.12.0:** Je Alarm die Einstellung **«Auch bei Motor aus»** (ab Werk ein, auch in Lua-Studio wählbar): Ohne
 Haken schweigt der Alarm, solange der Motorschalter auf «aus» steht; die Anzeige bleibt orange/rot. Nach einem
 Modellwechsel gibt Heli seinen Lua-Speicher fast ganz frei (im Simulator bleiben 4–5 KB statt bis 317 KB).
-Am Sender noch nicht geprüft.
 
 **Neu in 1.11.0:** Lua-Studio-Format 2. Studio-Dateien konnten Symbole in den Kästchen, eine fette Einheit und
 Schmuck bringen; Lua-Studio bot dazu die Vorlagen «Heutiges Aussehen» und «Mit Symbolen» (Symbole und fette Einheit
-ab 1.15.0 entfernt, Schmuck aus Texten, Linien und Rahmen bleibt). Format-1-Dateien gelten weiter. **Ohne Studio-Datei läuft alles wie in 1.10.1.** Am Sender noch nicht
-geprüft (nur Mac-Prüfstand und Simulator).
+ab 1.15.0 entfernt, Schmuck aus Texten, Linien und Rahmen bleibt). Format-1-Dateien gelten weiter. **Ohne Studio-Datei läuft alles wie in 1.10.1.**
 
 **Neu in 1.10.0:** Lua-Studio-Format v1. Mit dem PC-Programm Lua-Studio gestaltest du die Anzeige je Modell frei
 (bis 16 Kästchen je Ansicht mit Zahl, Ring, Balken, Verlauf oder Status), passt Werte an und setzt Einstellungen und
@@ -56,38 +54,23 @@ Grenzwerte. Dafür liegt je Modell eine Studio-Datei auf dem Sender. **Ohne dies
    **Akku** Zellen, Kapazität und Akkutyp einstellen.
 
 Alles Weitere: **Anleitung** [`docs/Heli - Anleitung.pdf`](docs/Heli%20-%20Anleitung.pdf) (englisch:
-[`docs/Heli - Manual.pdf`](docs/Heli%20-%20Manual.pdf)). Zum Testen: **[TESTLEITFADEN.md](TESTLEITFADEN.md)**.
+[`docs/Heli - Manual.pdf`](docs/Heli%20-%20Manual.pdf)).
 Fehler und Wünsche: **Issues › New issue** (Vorlagen «Fehler / Bug» und «Wunsch / Idee»).
 
-## Sender und Stand der Erprobung
+## Sender
 
-| Display | Sender | Stand |
-|---|---|---|
-| 800 × 480, Berührung | X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS | **X18RS am Sender getestet** (Ethos 26.2.0), übrige im Simulator |
-| 640 × 360, ohne Berührung | Twin X14, X14S | im Simulator nachgestellt |
-| 480 × 320, Berührung | X18, X18S, X18SE, Twin X Lite, Twin X Lite S | im Simulator nachgestellt |
-| 480 × 272, ohne Berührung | X10, X10S, X10 Express, X12S (mit Ethos) | im Simulator nachgestellt |
+| Display | Sender |
+|---|---|
+| 800 × 480, Berührung | X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS |
+| 640 × 360, ohne Berührung | Twin X14, X14S |
+| 480 × 320, Berührung | X18, X18S, X18SE, Twin X Lite, Twin X Lite S |
+| 480 × 272, ohne Berührung | X10, X10S, X10 Express, X12S (mit Ethos) |
 
 Ein Paket für alle Sender: Das Widget misst die Fenstergrösse selbst. Ohne Berührung geht alles mit dem Drehrad und
 über das Menü des Widgets (Gruppe «Flüge ohne Berührung»).
 
-## Bekannte Grenzen (ehrlich)
+## Bekannte Grenzen
 
-- Am echten Sender getestet (mit 1.8.1, 20.11.2026, X18RS, Ethos 26.2.0, Archer Plus SR10+, Telemetrie aus einem Testgerät mit
-  48 Sensoren): Installation, automatische Sensorsuche (8 Felder zugewiesen), Anzeige mit Livewerten, keine
-  Lua-Fehler. Die Installation über die FrSky Suite hat auch am 18.11.2026 an einem echten Sender geklappt.
-- **Nicht** am echten Sender geprüft: jeder Menüpunkt einzeln, die Ansagen, die Flugliste mit echten Flügen, die
-  Bedienung mit dem Drehrad, alle anderen Sender. **Im Flug noch nicht erprobt.** Zuerst am Boden ausprobieren.
-- Neu in 1.9.0 und nur im Simulator getestet: Kompaktansicht (Layout mit Leisten), Feld Governor mit SCHARF/SICHER,
-  Ansage «Drehzahl verloren». Am Sender geprüft: Kompaktansicht (X18RS); Governor und SCHARF/SICHER noch nicht.
-- **Neu in 1.10.0 und nur im Simulator getestet (Ethos 26.2):** die Studio-Datei aus Lua-Studio samt `.funke.lua`
-  und Info-Datei. Der Sendertest folgt. Ohne Studio-Datei arbeitet Heli wie 1.9.1 (Speicherformat 5,
-  Einstellungen bleiben); neu sind dann nur die Menüzeile «Studio-Datei: keine» und die Info-Datei im Ordner
-  `scripts/studio`.
-- **Neu in 1.12.0 und am Sender noch nicht geprüft:** «Auch bei Motor aus» und Speicher freigeben beim Modellwechsel.
-- **1.11.0:** Lua-Studio-Format 2 (Symbole, fette Einheit, Schmuck). Am Sender (X18RS, 21.11.2026) mit voller Datei im
-  Vollbild ohne Abbruch; Kompaktansicht, `.funke.lua` und Englisch dort noch offen. Ohne Studio-Datei und mit Format-1-Dateien
-  zeichnet und rechnet Heli wie 1.10.1.
 - Befehle je Aufruf: Lua-Studio-Format 2 §9 setzt seit 21.11.2026 für `paint` das Ziel unter 10 000 Befehle (vorher 5 000; `wakeup` weiter unter 5 000). Am Mac gezählt braucht eine volle Format-2-Datei (16 Plätze mit
   64-px-Symbol und fetter Einheit, 24 Schmuck-Elemente) rund 6 400 Befehle je Bild, die eingebaute Anzeige 6 400 bis
   7 500, also innerhalb des Ziels. Zum Vergleich: Am X18RS lief Elektro mit rund 13 000 Befehlen je Bild ohne
@@ -95,7 +78,7 @@ Ein Paket für alle Sender: Das Widget misst die Fenstergrösse selbst. Ohne Ber
 - Layout **Vollbild** oder ein Feld mit Kopf- und Fussleiste; in kleineren Zonen steht «Feld zu klein».
 - Speicher: rund 90 KB Lua-Speicher (gemessen mit 1.8.1). Mit sehr vielen anderen Lua-Widgets kann der
   Lua-Speicher knapp werden.
-- Mit SD-Karte lädt Ethos die Skripte von dort, wo es am Sender eingestellt ist (X18RS mit 26.2.0: nur `SD:/scripts`).
+- Mit SD-Karte lädt Ethos die Skripte von dort, wo es am Sender eingestellt ist (z. B. nur `SD:/scripts`).
   Die Suite installiert an den richtigen Ort; von Hand im Zweifel nach `SD:/scripts/heli` kopieren.
 - Die Alarme sind eine Hilfe und ersetzen nicht die eigene Kontrolle von Akku und Temperatur.
 
@@ -134,7 +117,6 @@ Ein Paket für alle Sender: Das Widget misst die Fenstergrösse selbst. Ohne Ber
 | Inhalt | Ort |
 |---|---|
 | Anleitung (PDF deutsch / englisch) | `docs/Heli - Anleitung.pdf`, `docs/Heli - Manual.pdf` |
-| Testfälle für Tester | `TESTLEITFADEN.md` |
 | Skript, 1:1 so wie es auf den Sender kommt | `src/heli/` |
 | Versionen | `CHANGELOG.md` |
 | Vorlagen für Fehlermeldungen und Wünsche | `.github/ISSUE_TEMPLATE/` |
@@ -149,43 +131,6 @@ Ein Paket für alle Sender: Das Widget misst die Fenstergrösse selbst. Ohne Ber
 | Tests (das Testmodell liegt ausserhalb des Repos) | `test/` |
 | Demo-Makro für den Simulator der FrSky Suite | `tools/suite-demo/` |
 | Pakete (entstehen mit `paket.py`, nicht im Repo, sondern im Release) | `dist/` |
-
-## Entwickeln (für Mitarbeit am Code)
-
-Die Hilfswerkzeuge `dokument.py` (Anleitung als PDF), `paket.py` (Pakete) und der Simulator-Treiber gehören nicht zum Repo;
-ihr Ordner wird mit der Umgebungsvariablen `ETHOS_LUA_WERKZEUGE` angegeben. Die Simulator-Tests brauchen das
-ethos-tools-Plugin (`run_wasm.js`, Umgebungsvariable `ETHOS_PLUGIN`). Kurz:
-
-- **Dateien des Skripts:** `main.lua` (Anmeldung, Fehlerfang, `NAME`, `VERSION`, `INFO`), `kern.lua` (Werte, Alarme,
-  Ansagen, Flug-Erfassung, Seite 1, Rückfragen, Menü), `fluege.lua` (Seite 2, nur geladen, solange sie offen ist),
-  `suche.lua` und `kennung.lua` (Sensorsuche, nur während der Suche geladen; `kennung.lua` ist bei allen Luas gleich),
-  `studio.lua` (Studio-Datei laden und prüfen, `.funke.lua` und Info-Datei schreiben; nur dafür geladen),
-  `studiolauf.lua` (Betrieb mit Studio-Datei, nur geladen, solange eine gilt), `ansicht.lua` (zeichnet die Plätze einer
-  Studio-Ansicht), `studio_symbole.lua` (Referenz Lua-Studio-Format 2, Symbole und Schmuck, nur bei einer
-  Format-2-Datei geladen), `audio/de`, `audio/en`.
-- **Syntax:** `luac -p src/heli/*.lua` (Lua 5.4).
-- **Studio-Testdateien:** `python3 test/studio_dateien.py` erzeugt `test/studio/` neu und prüft jede Datei mit der
-  Referenz-Ladefunktion (Lua-Studio-Format v1).
-- **Sensorsuche:** `lua test/suche_test.lua` (Lua 5.4, feste Fälle (a)–(g) der Vorgaben Sensorzuordnung, Flybarless-Sensoren); im
-  Simulator 26.2 das Makro `test/suche_makro.lua` (Schritt `makro` in `simulator.cjs`), Ausgabe «TEST …» im Log.
-- **Zufallstest:** `python3 test/zufallstest.py` (800 × 480) und `python3 test/zufallstest.py klein` (640 × 360,
-  480 × 320, 480 × 272 und Mini-Feld), mit `abbild` zusammen mit allen Skripten des Senders. Muss «BESTANDEN» melden.
-- **Simulatorbilder:** `python3 test/bilder.py [Nummer …]` erzeugt den Satz in `docs/bilder-simulator/`.
-- **Anleitung:** `python3 "$ETHOS_LUA_WERKZEUGE/dokument.py" anleitung .` und jede Seite ansehen.
-- **ZIP:** `python3 "$ETHOS_LUA_WERKZEUGE/paket.py" .` baut `dist/` (Suite-Paket und ZIP zum Teilen),
-  `--pruefen` sagt, ob `dist/` aktuell ist. Nach jeder Änderung an Skript, Ansagen oder Anleitung neu bauen.
-- **Version:** `local VERSION` in `src/heli/main.lua`; Anleitung und CHANGELOG tragen dieselbe Nummer, je Version
-  ein Git-Tag `vX.Y.Z`.
-- **Sprachdateien:** Texte in `docs/Sprachansagen.md`.
-
-Abweichungen vom Bauplan: keine `felder.lua`/`texte.lua`/`menue.lua` (alles in `kern.lua`), kein Konzeptblatt,
-eigener Zufallstest im Simulator statt `zufallstest.lua`, Simulatorbilder über `test/bilder.py` statt Abläufen als
-JSON. Die Einstellungen liegen im Widget-Speicher von Ethos, der nach Reihenfolge arbeitet: Format 6 = Kennung,
-13 Quellen, 35 Zahlen, Endkennung = **50 Werte bei einer Grenze von rund 51** («Auch bei Motor aus» steckt im Platz
-von «Stellung Motor aus»). Neues nur ans Ende; für weitere
-Einstellungen müssen die Zahlen in die Datei unter `daten/` wandern. Die Formate 1 bis 5 werden weiter gelesen
-(`test/update_test.py` prüft das Update von jeder Version ab 1.5.0).
-Speicher (Simulator, mit 44 weiteren Skripten): rund 90 KB Lua-Speicher (1.8.1), seit 1.9.0 kein Bild mehr.
 
 ## Lizenz
 

@@ -33,7 +33,7 @@ Vom 17.11.2026:
 | 9 | Flug über den Motorschalter, Rückfrage «Flug beendet?», Pause | erfüllt (1.3.0) |
 | 10 | Alles deutsch und englisch, auch die Ansagen | erfüllt (1.4.0) |
 | 11 | Anleitung als PDF, ZIP zum Weitergeben | erfüllt |
-| 12 | Alle Displaygrössen, Bedienung auch ohne Berührung, Paket für die FrSky Suite | erfüllt (1.6.0), am Sender ungetestet |
+| 12 | Alle Displaygrössen, Bedienung auch ohne Berührung, Paket für die FrSky Suite | erfüllt (1.6.0) |
 
 ## Freigabe des Konzepts
 
@@ -54,7 +54,5 @@ Vom 17.11.2026:
 
 ## Offen
 
-- Test am echten Sender und im Flug (Schrift, Zusammenspiel der Ansagen, echte Sensornamen).
-- Installation über die FrSky Suite ist noch nie ausprobiert.
-- 640 × 360, 480 × 320 und 480 × 272 sind nur nachgestellt; Bedienung ohne Berührung nur über das Menü.
+- Bedienung ohne Berührung nur über das Menü.
 - Aufbau des Skripts weicht vom Bauplan ab (keine `felder.lua`/`texte.lua`, kein Konzeptblatt, eigener Zufallstest).

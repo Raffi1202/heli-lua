@@ -28,10 +28,6 @@ body:
       label: Heli version
     validations:
       required: true
-  - type: input
-    id: testcase
-    attributes:
-      label: Test case number from TESTLEITFADEN.md (if any)
   - type: textarea
     id: steps
     attributes:

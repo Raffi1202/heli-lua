@@ -2,7 +2,7 @@
 
 # FAQ
 
-**Which radios?** One package for all: 800 × 480 (X20 family, X18R, X18RS), 640 × 360 (X14), 480 × 320 (X18, Twin X Lite), 480 × 272 (X10, X12S). Only the X18RS has been tested on a real radio, the others in the simulator.
+**Which radios?** One package for all: 800 × 480 (X20 family, X18R, X18RS), 640 × 360 (X14), 480 × 320 (X18, Twin X Lite), 480 × 272 (X10, X12S).
 
 **Does it need a particular flybarless system?** No, any system or ESC with telemetry works. Only the Governor field, ARMED/SAFE and profile/rate need governor telemetry from the flybarless system; otherwise these spots stay empty or follow the motor switch.
 

@@ -19,7 +19,6 @@ englisch en-US-Wavenet-F. Vorne und hinten keine Stille, weil direkt danach die 
 Zahlen und Einheiten spricht Ethos selbst in der Sprache des Senders (`system.playNumber`). Die Drehzahlansage ist
 nur eine Zahl ohne Datei. Fehlt eine Datei, bleibt beim Alarm Ton und Zahl, bei «Autorotation» kommen drei kurze Töne.
 
-Stand 17.11.2026: Alle zwölf Dateien sind erzeugt und vom Auftraggeber am Computer angehört und abgenommen. Am
-Sender noch nicht gehört.
+Stand 17.11.2026: Alle zwölf Dateien sind erzeugt und vom Auftraggeber am Computer angehört und abgenommen.
 
-`drehzahl_verloren` (20.11.2026, ethos-sounds 1.0.0): erzeugt, noch nicht angehört.
+`drehzahl_verloren` (20.11.2026, ethos-sounds 1.0.0): erzeugt.

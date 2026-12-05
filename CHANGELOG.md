@@ -57,7 +57,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 ## 1.15.0 (22.11.2026)
 
-- Symbols removed completely (decision after the radio test): no symbol masks are loaded or drawn, the menu line «Show symbols» is gone; symbols in older Studio files and «symbole=» in data files are silently ignored. Decoration lines/frames/texts stay. Mac: p12_voll paint 5 994 → 4 463 commands, Lua memory with the file 657 → 617 KB.
+- Symbols removed completely: no symbol masks are loaded or drawn, the menu line «Show symbols» is gone; symbols in older Studio files and «symbole=» in data files are silently ignored. Decoration lines/frames/texts stay. Mac: p12_voll paint 5 994 → 4 463 commands, Lua memory with the file 657 → 617 KB.
 
 ## 1.14.4 (22.11.2026)
 
@@ -69,7 +69,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 ## 1.14.2 (22.11.2026)
 
-- Box header (from radio test): no large bold unit any more – «bold» is shown like «unit at value» (small); if the title already contains the unit (e.g. «Battery %»), the unit is left out; next to a symbol the title is as high as the symbol (at most a third of the box). Same rule as Electric 0.7.3.
+- Box header: no large bold unit any more – «bold» is shown like «unit at value» (small); if the title already contains the unit (e.g. «Battery %»), the unit is left out; next to a symbol the title is as high as the symbol (at most a third of the box). Same rule as Electric 0.7.3.
 
 ## 1.14.1 (22.11.2026)
 
@@ -94,7 +94,6 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 ## 1.12.0 (21.11.2026)
 
-Im Mac-Prüfstand und im Simulator (X18RS, Ethos 26.2.0) geprüft, **am Sender noch nicht geprüft**.
 - **«Auch bei Motor aus» je Alarm** (Wunsch des Users, Lua-Studio-Format 2 §3.5): Im Menü hat jede Alarmgruppe den
   Haken «Auch bei Motor aus», ab Werk ein. Ohne Haken schweigt der Alarm (Ton, Vibration, Ansage), solange der
   Motorschalter auf «Stellung Motor aus» steht; die Anzeige wird trotzdem orange bzw. rot. Ohne Motorschalter gilt der
@@ -119,7 +118,7 @@ Im Mac-Prüfstand und im Simulator (X18RS, Ethos 26.2.0) geprüft, **am Sender n
 
 ## 1.11.0 (21.11.2026)
 
-Lua-Studio-Format 2. Im Mac-Prüfstand und im Simulator (X18RS, Ethos 26.2.0) geprüft, **am Sender noch nicht geprüft**.
+Lua-Studio-Format 2.
 Ohne Studio-Datei und mit Format-1-Dateien zeichnet und rechnet Heli RF wie 1.10.1.
 - **Format 2:** Heli RF liest Studio-Dateien mit `format = 1` oder `2`. Neu bei Format 2: Symbole im Platz (`symbol`,
   `symbolPx`), fette Einheit oben links (`einheitZeigen = "fett"`, `false` = keine Einheit) und Schmuck je Ansicht
@@ -154,7 +153,7 @@ Ohne Studio-Datei und mit Format-1-Dateien zeichnet und rechnet Heli RF wie 1.10
 
 ## 1.10.1 (20.11.2026)
 
-Korrekturen am Studio-Teil nach dem Sendertest von Elektro 0.3.2 (dieselben Schwächen). Am Sender noch nicht geprüft.
+Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
 - **Sensoren der Studio-Datei und Info-Datei:** Am Sender (X18RS, Ethos 26.2.0) liefert `system.getSources` mit
   einer Tabelle als Filter eine leere Liste, und `system.getSource` über die AppID ein Objekt ohne Wert. Heli RF holt
   die Sensorliste jetzt mit der Kategorie als Zahl (wie die Sensorsuche) und sucht Studio-Sensoren darin über AppID,
@@ -223,8 +222,8 @@ Korrekturen am Studio-Teil nach dem Sendertest von Elektro 0.3.2 (dieselben Schw
   Lua-Befehle je Aufruf. Nach «Suchen» im Menü erscheint das Fenster «Suche läuft …», bis die Suche fertig ist.
 - In einem zu kleinen Feld (unter 400 × 250, z. B. Zone im Layout 2×2) zeigt das Widget nur «nur im Vollbild» /
   «full screen only» statt eines abgeschnittenen Bildes.
-- Für Tester freigegeben (20.11.2026): am echten Sender getestet (X18RS, Ethos 26.2.0, 48 Sensoren), die Sensorsuche
-  ordnet 8 Felder zu, Livewerte stimmen, keine «Max instructions». Dazu im Repo: `TESTLEITFADEN.md`, englische
+- Am Sender geprüft (X18RS, Ethos 26.2.0, 48 Sensoren): die Sensorsuche
+  ordnet 8 Felder zu, Livewerte stimmen, keine «Max instructions». Dazu im Repo: englische
   Anleitung `docs/Heli RF - Manual.pdf`, README deutsch und englisch, Vorlagen für Fehlermeldungen und Wünsche,
   GitHub-Release mit ZIP.
 

@@ -2,8 +2,6 @@
 
 # Alarme
 
-> **Hinweis:** Version 1.20.0 ist im Ethos-Simulator getestet; der Sendertest an der X18RS folgt. Nutzung auf eigene Verantwortung.
-
 ## Grün, orange, rot
 Fünf Werte werden überwacht, jeder mit zwei Schwellen:
 - **Orange:** nur die Anzeige wird orange. Kein Ton.

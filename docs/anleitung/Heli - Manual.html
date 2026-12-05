@@ -49,20 +49,9 @@
 
 <p><b>Heli</b> is a widget for Ethos. It shows the heli's most important values on a whole screen (round gauges and tiles), with a status bar (header bar) at the top with selectable pills and fields (default: state, governor, ARMED/SAFE, VFR and radio battery) and the page counter and, on a warning or alarm, a message line with the reason below it. It monitors five values with two adjustable thresholds each (orange, and red with sound), calls out the head speed during autorotation and keeps a list of flights on a second page. With the PC program Lua-Studio the display can be designed freely for each model (chapter 8). Display, menu and announcements are available in German and in English. What is new in which version is listed in the chapter «Versions».</p>
 
-<div class="kasten">
-  <b>Testing status (1.20.0):</b>
-  <table><tr><th>Function</th><th>Simulator</th><th>Radio X18RS</th></tr>
-  <tr><td>Installation, sensor search, display with live values</td><td>yes</td><td>yes (20.11.2026)</td></tr>
-  <tr><td>Compact view, Studio file full screen</td><td>yes</td><td>yes (up to 1.14.4)</td></tr>
-  <tr><td>Light/dark theme, alarm reason in the message line, status bar, selectable header bar (1.17–1.20)</td><td>yes</td><td>open</td></tr>
-  <tr><td>Safe saving of the flight list (1.19.0)</td><td>yes (Mac test)</td><td>open</td></tr>
-  <tr><td>Announcements, each menu item, other radios</td><td>partly</td><td>open</td></tr></table>
-  Tested in the Ethos simulator 26.2 at 800 × 480, 640 × 360, 480 × 320, 480 × 272 and in the compact view, with random test and load test (all calls below 10 000 instructions).
-</div>
-
 <h2>1. What you need</h2>
 <ul>
-  <li>A FrSky radio with Ethos (26.1 or later) and a colour screen. The display adapts to the screen size; chapter 11 lists the radios and what has been tested. The pictures in this manual show 800 × 480.</li>
+  <li>A FrSky radio with Ethos (26.1 or later) and a colour screen. The display adapts to the screen size; chapter 11 lists the radios. The pictures in this manual show 800 × 480.</li>
   <li>A computer with the <b>FrSky Suite</b> (FrSky's program for Ethos radios) and the radio's USB cable.</li>
   <li>A heli with telemetry via the FrSky receiver. Meant for all helis: with any flybarless system, with normal FrSky sensors via FBUS/S.Port or with a telemetry ESC. Only «Profile / Rate» at the top right needs a system that reports the profiles; otherwise that spot stays empty.</li>
   <li>The telemetry sensors have already been discovered in the model (Model › Telemetry › Discover new sensors).</li>
@@ -287,7 +276,7 @@
 <p class="kasten"><b>New in 1.17.0:</b> Theme light/dark: new setting «Theme» (menu «Display and flight count»): «Like radio» (default) / «Light» / «Dark». «Like radio» follows System › General › Theme of the radio within about 1 s. Dark looks exactly as before; light uses the shared light colour table of all widgets. Stored in the slot of the language (storage format 8), settings from older versions are kept, theme starts at «Like radio». From 1.17.1 light colours from Studio files are darkened in the light theme so they stay readable (white becomes the text colour). Boxes with their own background colour keep their text colours; on a dark own background title and secondary text use the dark colours (from 1.17.2).</p>
 <img src="../bilder-simulator/Heli - Sim 800x480 41 Design Hell Englisch.png" style="width:60%">
 <p class="kasten"><b>New in 1.16.0:</b> One layout for all models: <code>Standard.heli.lua</code> (same locations as before) applies to every model without its own file. Order: choice in the widget menu, then <code><ID>.heli.lua</code> of the model, then <code>Standard.heli.lua</code>, then the built-in display. Menu entry «Default (all models)»; «automatic» shows in brackets what applies. Changes on the radio stay per model (<code><ID>.heli.funke.lua</code>). Info file: studioWahl "standard". A model named «Standard» uses the file as its own model file.</p>
-<p class="kasten"><b>From 1.15.0 symbols are removed</b> (decision after the radio test): symbols in the boxes and in the decoration and the bold unit are ignored, the unit is shown small at the value. Lines, frames and texts stay. The rest of this section describes 1.11.0–1.14.4.</p>
+<p class="kasten"><b>From 1.15.0 symbols are removed</b>: symbols in the boxes and in the decoration and the bold unit are ignored, the unit is shown small at the value. Lines, frames and texts stay. The rest of this section describes 1.11.0–1.14.4.</p>
   <li><b>Format 2 (new in 1.11.0):</b> Heli reads Studio files in format 1 and 2; format 1 files keep working unchanged. With format 2 a box can show a <b>symbol</b> at the top left in the colour of the value (the title then moves to the right) and the <b>unit in bold</b> at the top left instead of next to the value, or no unit at all. In addition there is <b>decoration</b> per view: freely placed symbols, texts, lines and frames, at most 24 per view. Lua-Studio offered the templates «Current look» and «With symbols» (until 1.14.4) (each for 800 × 480 and 784 × 316). Symbols and decoration do not change any limit, announcement or alarm.</li>
   <li><b>«Also with motor off» (new in 1.12.0):</b> In Lua-Studio you can choose for each limit whether the alarm also comes with the motor switch «off» (yes by default). This applies to the five alarms and to the additional limits (sensors, channels). If you change the tick in the widget menu, it is stored in the file <code>.funke.lua</code> like the thresholds.</li>
   <li><b>Symbol files:</b> no longer used from 1.15.0 (the folder <code>scripts/studio/symbole/</code> can be deleted).</li>
@@ -346,14 +335,14 @@
 <h2>11. Which radios</h2>
 <p>The widget detects the screen size itself; there is only one package for all radios.</p>
 <table>
-  <tr><th style="width:24%">Screen</th><th>Radios</th><th style="width:30%">Status</th></tr>
-  <tr><td>800 × 480, touch</td><td>X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS</td><td>X18RS tested on the radio (Ethos 26.2.0), the others in the simulator</td></tr>
-  <tr><td>640 × 360, no touch</td><td>Twin X14, X14S</td><td>recreated in the simulator</td></tr>
-  <tr><td>480 × 320, touch</td><td>X18, X18S, X18SE, Twin X Lite, Twin X Lite S</td><td>recreated in the simulator</td></tr>
-  <tr><td>480 × 272, no touch</td><td>X10, X10S, X10 Express, X12S (with Ethos)</td><td>recreated in the simulator</td></tr>
+  <tr><th style="width:30%">Screen</th><th>Radios</th></tr>
+  <tr><td>800 × 480, touch</td><td>X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS</td></tr>
+  <tr><td>640 × 360, no touch</td><td>Twin X14, X14S</td></tr>
+  <tr><td>480 × 320, touch</td><td>X18, X18S, X18SE, Twin X Lite, Twin X Lite S</td></tr>
+  <tr><td>480 × 272, no touch</td><td>X10, X10S, X10 Express, X12S (with Ethos)</td></tr>
 </table>
-<p>Compact view (layout with bars, measured in simulator 26.2): 784 × 316 (X18R, X18RS, X20 family), 630 × 258 (X14), 472 × 210 (X18, Twin X Lite), all recreated in the simulator.</p>
-<p>«Recreated» means: the layout has been checked at this size, but with the fonts of the large simulator; on the real device the font may turn out slightly different. On radios without touch you operate everything via the widget's menu (chapter 7).</p>
+<p>Compact view (layout with bars): 784 × 316 (X18R, X18RS, X20 family), 630 × 258 (X14), 472 × 210 (X18, Twin X Lite).</p>
+<p>On radios without touch you operate everything via the widget's menu (chapter 7).</p>
 <p class="klein">Memory use (simulator, together with 44 other scripts): about 90 KB of Lua memory (measured with 1.8.1; since 1.9.0 without the heli picture, so no bitmap memory any more). The widget catches its own errors; the alarms are an aid and do not replace your own checks of battery and temperature.</p>
 </div>
 

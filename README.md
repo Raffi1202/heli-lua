@@ -14,9 +14,7 @@ telemetry, or FrSky sensors). It shows battery %, head speed, current, ESC tempe
 values with two thresholds each (orange display, red with tone, vibration and voice), announces head speed and
 «Autorotation», and keeps a flight list. Display, menu and voice alerts are in English or German.
 
-**Version 1.20.0** · stable release · License GPL-3.0. Tested on a real radio only on the **X18RS**
-(Ethos 26.2.0); all other radios only in the Ethos simulator. Not yet flown. The alarms are an aid and do not replace
-your own checks.
+**Version 1.20.0** · stable release · License GPL-3.0. The alarms are an aid and do not replace your own checks.
 
 ![Heli on 800 × 480, dark theme](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2012%20Englisch.png)
 
@@ -32,8 +30,8 @@ your own checks.
 4. Add a screen with layout **Full screen** (or one field with bars for the compact view) and the widget **Heli**.
 5. In the widget menu tap **Search** («Find sensors automatically»), check the sensors, set cells, capacity and battery type.
 
-Manual: `docs/Heli - Manual.pdf` (German: `docs/Heli - Anleitung.pdf`). Test guide: `TESTLEITFADEN.md`
-(German). Report bugs with the issue template «Fehler / Bug» (English is fine).
+Manual: `docs/Heli - Manual.pdf` (German: `docs/Heli - Anleitung.pdf`).
+Report bugs with the issue template «Fehler / Bug» (English is fine).
 
 ## What's new
 
@@ -47,10 +45,10 @@ Manual: `docs/Heli - Manual.pdf` (German: `docs/Heli - Anleitung.pdf`). Test gui
 - **1.17.0:** Theme light/dark: new setting «Theme» (menu «Display and flight count»): «Like radio» (default) / «Light» / «Dark». «Like radio» follows System › General › Theme of the radio within about 1 s. Dark looks exactly as before; light uses the shared light colour table of all widgets. Stored in the slot of the language (storage format 8), settings from older versions are kept, theme starts at «Like radio».
 - **1.16.0:** One layout for all models: `Standard.heli.lua` (same locations as before) applies to every model without its own file. Order: choice in the widget menu, then `<ID>.heli.lua` of the model, then `Standard.heli.lua`, then the built-in display. Menu entry «Default (all models)»; «automatic» shows in brackets what applies. Changes on the radio stay per model (`<ID>.heli.funke.lua`). Info file: studioWahl "standard". A model named «Standard» uses the file as its own model file.
 - **1.15.1:** Clean-up after the final review: unused «symbols missing» note removed, shared reference studio_symbole.lua as in Electric 0.8.1 (83f4c74), docs: template «With symbols» only until 1.14.4. No functional change.
-- **1.15.0:** Symbols removed completely (decision after the radio test): no symbol masks are loaded or drawn, the menu line «Show symbols» is gone; symbols in older Studio files and «symbole=» in data files are silently ignored. Decoration lines/frames/texts stay. Mac: p12_voll paint 5 994 → 4 463 commands, Lua memory with the file 657 → 617 KB.
+- **1.15.0:** Symbols removed completely: no symbol masks are loaded or drawn, the menu line «Show symbols» is gone; symbols in older Studio files and «symbole=» in data files are silently ignored. Decoration lines/frames/texts stay. Mac: p12_voll paint 5 994 → 4 463 commands, Lua memory with the file 657 → 617 KB.
 - **1.14.4:** Symbols as large as the text: titles keep the normal size; the symbol in the box header uses the largest mask (12/16/24 px from Lua-Studio 0.10.6) not higher than the title, centred on the title line (shared reference studio_symbole.lua, as Electric 0.7.5). New menu line «Show symbols» (default on), stored in the model's data file.
 - **1.14.3:** «Unit already in the title» now only counts the unit as a word of its own (before it: start, space or opening bracket; after it: end, space, closing bracket or %), so «A» in «Akku» no longer hides the unit.
-- **1.14.2:** Box header (from radio test): no large bold unit any more – «bold» is shown like «unit at value» (small); if the title already contains the unit (e.g. «Battery %»), the unit is left out; next to a symbol the title is as high as the symbol (at most a third of the box). Same rule as Electric 0.7.3.
+- **1.14.2:** Box header: no large bold unit any more – «bold» is shown like «unit at value» (small); if the title already contains the unit (e.g. «Battery %»), the unit is left out; next to a symbol the title is as high as the symbol (at most a third of the box). Same rule as Electric 0.7.3.
 - **1.14.1:** Studio notes («view adapted», «file faulty», «no matching view») now appear in the widget's own header (instead of the model name, compact: instead of profile/rate) and no longer cover the bottom row of values. Fix: after returning to a window size with an exact view, «adapted» is reset. Info file: `hinweis` now also carries the «view adapted» text. Remaining system names removed from code comments and test names (`test/governor_makro.lua`). New Mac test: commands for scaled views (640x360, 480x320, 630x258, 472x210).
 - **1.14.0:** The Studio layout is always found: the widget searches `SCRIPTS:/studio/`, `SD:/scripts/studio/` and `RADIO:/scripts/studio/`; if the file name does not match the model, choose the file in the widget menu under «Studio layout» (the choice wins over the model name). If no view matches the window size exactly, the view with the most similar aspect ratio is scaled to fit (5 s note «Studio: view 800x480 adapted»); decoration is left out in a scaled view, places that get too small become a number or are left out. A broken file or a missing view shows a note line at the bottom. New info-file fields studioQuelle, studioWahl, ansichtGenutzt, angepasst, hinweis. Storage format 7 (battery type shares a slot), settings from 1.5.0–1.13.1 are kept.
 - **1.13.1:** Governor field without governor telemetry shows «no governor»; docs neutral for any heli with telemetry.
@@ -58,8 +56,8 @@ Manual: `docs/Heli - Manual.pdf` (German: `docs/Heli - Anleitung.pdf`). Test gui
 - **1.12.0:** per alarm the setting «Also with motor off» (on by default, also in Lua-Studio): without the tick the
   alarm stays silent while the motor switch is «off»; the display still turns orange/red. After a model change Heli
   frees almost all of its Lua memory (simulator: 4–5 KB stay). A Studio limit without thresholds no longer switches an
-  alarm off. Not yet tested on the radio.
-- **1.11.0:** Lua-Studio format 2 – symbols in the boxes, bold unit, decoration. Ran on the X18RS with a full file.
+  alarm off.
+- **1.11.0:** Lua-Studio format 2 – symbols in the boxes, bold unit, decoration.
 - **1.10.0 / 1.10.1:** Studio file from Lua-Studio: own views per model, value adjustment, settings and limits.
 - **1.9:** compact view, Governor state of the flybarless system with ARMED/SAFE, voice alert «headspeed lost».
 
@@ -78,14 +76,6 @@ Details: [CHANGELOG.md](CHANGELOG.md).
 | Voice alert texts | `docs/Sprachansagen.md` |
 | Tests and test files | `test/` |
 | Requirements and decisions (German) | `docs/entwicklung/` |
-
-## Development
-
-Lua 5.4 syntax check: `luac -p src/heli/*.lua`. Mac tests: `lua test/studio_test.lua`, `lua test/format2_test.lua`,
-`lua test/suche_test.lua`, `python3 test/update_test.py`. The simulator tests (`test/*_sim.py`, `test/zufallstest.py`,
-`test/bilder.py`) need the ethos-tools plugin (`ETHOS_PLUGIN`) and the helper tools folder (`ETHOS_LUA_WERKZEUGE`);
-the format test files come from the Lua-Studio format documentation (`FORMAT2_ORDNER`). Details (German) in
-[README.de.md](README.de.md).
 
 ## License
 

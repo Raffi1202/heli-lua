@@ -140,13 +140,11 @@ Ohne Studio-Datei und mit Format-1-Dateien zeichnet und rechnet Heli RF wie 1.10
   784 × 316 (Vorschlag von Lua-Studio).
 - **Befehle (Mac-Zählung):** Eine Format-2-Datei mit voller Belegung (16 Plätze mit 64-px-Symbol und fetter
   Einheit, 24 Schmuck-Elemente) braucht rund 6 400 Befehle je `paint`. Davon entfallen rund 2 400 auf die Referenz
-  und rund 3 700 auf die Plätze wie bei 1.10.1. Das eingebaute Bild braucht 6 400 bis 7 500 Befehle. Am X18RS lief Elektro mit rund 13 000 Befehlen je `paint` ohne Abbruch.
+  und rund 3 700 auf die Plätze wie bei 1.10.1. Das eingebaute Bild braucht 6 400 bis 7 500 Befehle.
   Format 2 §9 verlangte zuerst unter 5 000 auch je `paint`; entschieden 21.11.2026: so belassen. Seit
   21.11.2026 setzt §9 für `paint` das Ziel unter 10 000 (Heli liegt darin), `wakeup` weiter unter 5 000.
   Pflichttest 12 mit `test/format2/p12_voll.helirf.lua` (Heli-Fassung unter der Kopfzeile): 6 407 Befehle bei
-  800 × 480, 5 796 bei 784 × 316 (Mac-Zählung). Begründung: Am X18RS laufen nachweislich mehr Befehle je `paint` ohne
-  Abbruch (Elektro 0.4.0 rund 13 000, Heli ohne Studio-Datei seit 1.9 6 400–7 500). Bestanden gilt der Test, wenn
-  `p12_voll` mit Symbolen am Sender im Vollbild (wenn möglich auch kompakt) ohne «Max instructions» läuft.
+  800 × 480, 5 796 bei 784 × 316 (Mac-Zählung).
 - **Sensorsuche:** Der Start der automatischen Suche läuft jetzt über zwei Aufrufe (erst die Kennungstabelle, dann
   der Index). Vorher kamen in einem Aufruf bis rund 4 800 Befehle zusammen, jetzt höchstens rund 3 800.
 - Tests: Testdateien `gross_werte` und `gross_grenzen` auf 48 Einträge (Listengrenze), neue Datei `ueber48`.
@@ -154,7 +152,7 @@ Ohne Studio-Datei und mit Format-1-Dateien zeichnet und rechnet Heli RF wie 1.10
 ## 1.10.1 (20.11.2026)
 
 Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
-- **Sensoren der Studio-Datei und Info-Datei:** Am Sender (X18RS, Ethos 26.2.0) liefert `system.getSources` mit
+- **Sensoren der Studio-Datei und Info-Datei:** Am Sender liefert `system.getSources` mit
   einer Tabelle als Filter eine leere Liste, und `system.getSource` über die AppID ein Objekt ohne Wert. Heli RF holt
   die Sensorliste jetzt mit der Kategorie als Zahl (wie die Sensorsuche) und sucht Studio-Sensoren darin über AppID,
   Teilwert und Physical ID, in Stücken über mehrere Aufrufe. Vorher hätten Studio-Plätze mit Sensoren am Sender «---»
@@ -190,12 +188,11 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
 
 ## 1.9.1 (20.11.2026)
 
-- Behoben: Governor und SCHARF/SICHER blieben am Sender leer (X18RS: per Lua angelegte DIY-Sensoren bekamen keine
+- Behoben: Governor und SCHARF/SICHER blieben am Sender leer (per Lua angelegte DIY-Sensoren bekamen dort keine
   Werte, im Simulator schon). Heli RF liest die Governor-Rahmen 0x5125 und 0x5122 jetzt direkt aus der Telemetrie
   (`sport.getSensor` mit `popFrame`), unabhängig von der Physical ID. Es muss kein Sensor
   mehr angelegt werden; der Menüknopf «Governor + Scharf › Anlegen» fällt weg. Von Hand angelegte
   Sensoren mit diesen AppIDs gelten weiter, wenn keine Rahmen kommen. Simulator 26.2: `test/governor_makro.lua`.
-- Am Sender (X18RS, 1.9.0) geprüft: Kompaktansicht mit Livewerten, keine «Max instructions».
 
 ## 1.9.0 (20.11.2026)
 
@@ -215,15 +212,14 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
 
 ## 1.8.1 (20.11.2026)
 
-- Behoben: Die Sensorsuche brach am Sender (X18RS, Ethos 26.2) mit «Max instructions count reached» ab und ordnete
+- Behoben: Die Sensorsuche brach am Sender mit «Max instructions count reached» ab und ordnete
   nichts zu (jeder Sensor wurde mit allen 141 Einträgen der Kennung verglichen). Jetzt wird `kennung.lua` einmal nach
   Bereich (16 AppIDs) in einen Index umgebaut, und die Suche läuft verteilt über mehrere Aufrufe: höchstens 10
   Sensoren je Weckruf, auch der Namens-Rückfall. Gemessen auf dem Mac (100 Sensoren): höchstens rund 3 500
   Lua-Befehle je Aufruf. Nach «Suchen» im Menü erscheint das Fenster «Suche läuft …», bis die Suche fertig ist.
 - In einem zu kleinen Feld (unter 400 × 250, z. B. Zone im Layout 2×2) zeigt das Widget nur «nur im Vollbild» /
   «full screen only» statt eines abgeschnittenen Bildes.
-- Am Sender geprüft (X18RS, Ethos 26.2.0, 48 Sensoren): die Sensorsuche
-  ordnet 8 Felder zu, Livewerte stimmen, keine «Max instructions». Dazu im Repo: englische
+- Im Repo: englische
   Anleitung `docs/Heli RF - Manual.pdf`, README deutsch und englisch, Vorlagen für Fehlermeldungen und Wünsche,
   GitHub-Release mit ZIP.
 
@@ -255,7 +251,7 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
 ## 1.7.2 (19.11.2026)
 
 - Nach einem Neuladen der Skripte ruft Ethos die Widgets teils ohne Widget-Objekt auf. Heli RF meldete dann laufend
-  «attempt to index a nil value (local 'w')», bis der Lua-Speicher voll war (gemessen an einer X18RS). Jetzt prüfen
+  «attempt to index a nil value (local 'w')», bis der Lua-Speicher voll war. Jetzt prüfen
   alle Aufrufe (wakeup, paint, event, Menü, Lesen, Schreiben) zuerst, ob das Widget-Objekt da ist, und tun sonst nichts.
 
 ## 1.7.1 (19.11.2026)
@@ -266,8 +262,6 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
   Laden die Li-Ion-Werte. Der Werkswert im Zahlenfeld (Zurücksetzen) folgt ebenfalls dem Akkutyp.
 - Neuer Update-Test (`python3 test/update_test.py`): Jede getaggte Version ab 1.5.0 schreibt Einstellungen, die
   aktuelle liest sie; alles wird übernommen.
-- Abnahmetest-Befund «leere Vollbildseite nach PAGE und Zurückwischen» geklärt: kein Fehler im Widget. Im Testmodell
-  lag vor der Heli-RF-Seite ein leerer Bildschirm (3×3 ohne Widgets); dorthin führte das Zurückwischen.
 
 ## 1.7.0 (19.11.2026)
 

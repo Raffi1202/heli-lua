@@ -10,8 +10,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 - Selectable header bar (same `kopf.lua` in all Ethos Luas): up to 3 pills on the left, up to 3 fields on the right, page counter always at the far right; alarm/message line below unchanged. Menu «Display and flight count» › «Header pill 1–3» (off, state, flight mode, motor ARMED/SAFE, governor) and «Header field 1–3» (off, VFR, RSSI, LQ, receiver battery, radio battery, signal bars, flight time, clock, model name, flight number). Default: State · Governor · Motor | VFR · Radio battery.
 - Header settings are stored in the model's data file (line `kopf=`), storage format unchanged (8); an older version ignores the line. VFR source is found automatically (`vfr.lua`, AppID 0xF010, else 0xF011).
-- Flight list texts are prepared in wakeup, paint only draws; fitted texts on the flight list are measured once per position; font size per scale is calculated once (instruction limit with the header bar).
-- Tests: format 2 case 10 now checks that symbols are skipped silently (the old check only matched the model name in the old header); load test with four header settings; update test checks the header line in the data file and going back to 1.19.0; neutral test model «demo».
+- Flight list texts are prepared in wakeup, paint only draws; fitted texts on the flight list are measured once per position; font size per scale is calculated once.
 
 ## 1.19.0 (30.11.2026)
 
@@ -56,7 +55,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 ## 1.15.0 (22.11.2026)
 
-- Symbols removed completely: no symbol masks are loaded or drawn, the menu line «Show symbols» is gone; symbols in older Studio files and «symbole=» in data files are silently ignored. Decoration lines/frames/texts stay. Mac: p12_voll paint 5 994 → 4 463 commands, Lua memory with the file 657 → 617 KB.
+- Symbols removed completely: no symbol masks are loaded or drawn, the menu line «Show symbols» is gone; symbols in older Studio files and «symbole=» in data files are silently ignored. Decoration lines/frames/texts stay.
 
 ## 1.14.4 (22.11.2026)
 
@@ -72,7 +71,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 ## 1.14.1 (22.11.2026)
 
-- Studio notes («view adapted», «file faulty», «no matching view») now appear in the widget's own header (instead of the model name, compact: instead of profile/rate) and no longer cover the bottom row of values. Fix: after returning to a window size with an exact view, «adapted» is reset. Info file: `hinweis` now also carries the «view adapted» text. Remaining system names removed from code comments and test names (`test/governor_makro.lua`). New Mac test: commands for scaled views (640x360, 480x320, 630x258, 472x210).
+- Studio notes («view adapted», «file faulty», «no matching view») now appear in the widget's own header (instead of the model name, compact: instead of profile/rate) and no longer cover the bottom row of values. Fix: after returning to a window size with an exact view, «adapted» is reset. Info file: `hinweis` now also carries the «view adapted» text. Remaining system names removed from code comments and test names.
 
 ## 1.14.0 (22.11.2026)
 
@@ -106,8 +105,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 - **Speicher freigeben beim Modellwechsel:** Der Kern hielt das zuletzt gezeichnete Widget fest, darum blieb nach einem
   Wechsel auf ein Modell ohne Heli RF fast der ganze Speicher belegt. Jetzt lässt der Kern das Widget nach jedem Bild los,
   und ist kein Heli-RF-Widget mehr da, gibt `main.lua` den Kern frei (Finalizer der Widget-Tabelle, Ethos 26.2 kennt kein
-  `close`). Im Simulator bleiben danach 4 KB ohne Studio-Datei (vorher 158 KB) und 5 KB mit voller Format-2-Datei und
-  20 Symbolen (vorher 317 KB Lua-Speicher und 72 KB Bildspeicher). Test `test/speicher_sim.py`.
+  `close`).
 - **Korrektur (schon vor 1.12.0):** Ein Grenz-Eintrag der Studio-Datei ohne Stufen (ohne `warnung`, `alarm`, `aus`,
   z. B. nur `ansage = false` oder nur `beiMotorAus = false`) schaltete den überwachten Alarm ganz aus. Jetzt gilt dafür
   die Werkgrenze, nur `ansage`, `vibration` und `beiMotorAus` wirken. Dasselbe gilt für `warnung = false` zusammen mit
@@ -127,23 +125,15 @@ Ohne Studio-Datei und mit Format-1-Dateien zeichnet und rechnet Heli RF wie 1.10
 - **Feldprüfung in Stücken zu höchstens 8 Einträgen** (vorher 15), jetzt auch für Einstellungen und das Zusammenführen
   der Einstellungen. `werte`, `grenzen` und `einstellungen` gelten bis 48 Einträge, ab dem 49. verworfen mit Hinweis.
   **Abweichung von §7.1:** Das Anwenden bleibt ein Aufruf. Es läuft über die festen internen Listen des Luas (nicht
-  über die Einträge der Datei), seine Grösse hängt also nicht von der Datei ab; gemessen höchstens 2 504 Befehle im
-  ganzen `wakeup`.
+  über die Einträge der Datei), seine Grösse hängt also nicht von der Datei ab.
 - **Kanäle der Studio-Datei:** ausser der Kategorie «keine» wird jetzt auch geprüft, ob der Wert vorhanden ist.
 - Ansagen und Alarme: Ein Alarm spielt weiterhin immer den Ton, auch bei `ansage = false`, `vibration = false`
   und bei Motorschalter «aus». Ganz still bleibt ein Wert nur mit `aus = true`. Eine fehlende WAV blockiert nichts.
   Gegenüber 1.10.1 unverändert.
 - `studio/beschreibung.json`: `formate: [1, 2]`, Vorlagen «Heutiges Aussehen» und «Mit Symbolen» für 800 × 480 und
   784 × 316 (Vorschlag von Lua-Studio).
-- **Befehle (Mac-Zählung):** Eine Format-2-Datei mit voller Belegung (16 Plätze mit 64-px-Symbol und fetter
-  Einheit, 24 Schmuck-Elemente) braucht rund 6 400 Befehle je `paint`. Davon entfallen rund 2 400 auf die Referenz
-  und rund 3 700 auf die Plätze wie bei 1.10.1. Das eingebaute Bild braucht 6 400 bis 7 500 Befehle.
-  Format 2 §9 verlangte zuerst unter 5 000 auch je `paint`; entschieden 21.11.2026: so belassen. Seit
-  21.11.2026 setzt §9 für `paint` das Ziel unter 10 000 (Heli liegt darin), `wakeup` weiter unter 5 000.
-  Pflichttest 12 mit `test/format2/p12_voll.helirf.lua` (Heli-Fassung unter der Kopfzeile): 6 407 Befehle bei
-  800 × 480, 5 796 bei 784 × 316 (Mac-Zählung).
 - **Sensorsuche:** Der Start der automatischen Suche läuft jetzt über zwei Aufrufe (erst die Kennungstabelle, dann
-  der Index). Vorher kamen in einem Aufruf bis rund 4 800 Befehle zusammen, jetzt höchstens rund 3 800.
+  der Index).
 
 ## 1.10.1 (20.11.2026)
 
@@ -155,12 +145,11 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
   gezeigt, Sensor-Grenzen nie ausgelöst und die Info-Datei keine Sensoren enthalten. Kanäle wie bisher.
 - **Governor-Rückfall:** Eigene Sensoren mit den AppIDs 0x5125/0x5122 sucht Heli RF ebenfalls in der Sensorliste
   (alle 30 s, solange nicht beide gefunden sind; vorher alle 5 s). Der Hauptweg über die S.Port-Rahmen bleibt unverändert.
-- **Befehlsgrenze:** Grosse gültige Studio-Dateien brauchten bis 24 726 Befehle in einem Aufruf (160 Sensor-Grenzen;
-  100 Wert-Anpassungen 14 452), im Betrieb 16 795 je Aufruf. Werte, Grenzen und Zusammenführen laufen jetzt in Stücken
-  (höchstens rund 2 600 Befehle je Aufruf). Im Betrieb prüft Heli RF die Grenzen für Sensoren und Kanäle im Ring, je
+- **Befehlsgrenze:** Grosse gültige Studio-Dateien überschritten die Befehlsgrenze in einem Aufruf, beim Laden und
+  im Betrieb. Werte, Grenzen und Zusammenführen laufen jetzt in Stücken. Im Betrieb prüft Heli RF die Grenzen für Sensoren und Kanäle im Ring, je
   Aufruf 10; Grenzen, die gerade warnen, alarmieren oder entprellen, zusätzlich in jedem Aufruf (höchstens 6), mit
-  derselben Entprellung (1 s) wie bisher (höchstens rund 2 800 Befehle). Bis 10 Grenzen ändert sich nichts; bei 160
-  Grenzen kommt ein neuer Alarm nach rund 2 s (gemessen; mit 20 gleichzeitig aktiven Grenzen 2,2 s), statt nach 1 s.
+  derselben Entprellung (1 s) wie bisher. Bis 10 Grenzen ändert sich nichts; bei 160 Grenzen kommt ein neuer Alarm
+  nach rund 2 s statt nach 1 s.
 - **Alarm nie ganz stumm (Entscheid des Users):** geprüft, war schon so: Bei `ansage = false` und/oder
   `vibration = false` kommt beim Alarm immer der Ton, auch bei Motorschalter «aus»; ganz still nur mit `aus = true`.
   Stille Einträge gibt es darum nicht, sie können keine Ansagen blockieren. Ohne Studio-Datei wie 1.10.0.
@@ -186,7 +175,7 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
   Werte, im Simulator schon). Heli RF liest die Governor-Rahmen 0x5125 und 0x5122 jetzt direkt aus der Telemetrie
   (`sport.getSensor` mit `popFrame`), unabhängig von der Physical ID. Es muss kein Sensor
   mehr angelegt werden; der Menüknopf «Governor + Scharf › Anlegen» fällt weg. Von Hand angelegte
-  Sensoren mit diesen AppIDs gelten weiter, wenn keine Rahmen kommen. Simulator 26.2: `test/governor_makro.lua`.
+  Sensoren mit diesen AppIDs gelten weiter, wenn keine Rahmen kommen.
 
 ## 1.9.0 (20.11.2026)
 
@@ -199,18 +188,16 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
   dem Motorschalter). Bei «Drehzahl verloren» (Fallback) roter Rahmen, Ton, Vibration und die neue Ansage
   `drehzahl_verloren` (höchstens alle 10 s; ein kurzer Telemetrie-Ausfall löst sie nicht erneut aus).
 - Neu im Menü (Sensoren): Knopf «Governor + Scharf › Anlegen» legt die beiden Sensoren an, die Ethos
-  nicht selbst anlegt (nur auf Knopfdruck, keine doppelten). Im Simulator 26.2 geprüft: eingespeiste Werte kommen an,
-  unabhängig von der Physical ID (`test/governor_makro.lua`).
+  nicht selbst anlegt (nur auf Knopfdruck, keine doppelten).
 - Heli-Bild (heli.png, heli_m.png, heli_k.png) entfernt: kein Bildspeicher mehr nötig.
-- Speicherformat unverändert (5): alle Einstellungen bleiben (Update-Test ab 1.5.0 bestanden).
+- Speicherformat unverändert (5): alle Einstellungen bleiben.
 
 ## 1.8.1 (20.11.2026)
 
 - Behoben: Die Sensorsuche brach am Sender mit «Max instructions count reached» ab und ordnete
   nichts zu (jeder Sensor wurde mit allen 141 Einträgen der Kennung verglichen). Jetzt wird `kennung.lua` einmal nach
   Bereich (16 AppIDs) in einen Index umgebaut, und die Suche läuft verteilt über mehrere Aufrufe: höchstens 10
-  Sensoren je Weckruf, auch der Namens-Rückfall. Gemessen auf dem Mac (100 Sensoren): höchstens rund 3 500
-  Lua-Befehle je Aufruf. Nach «Suchen» im Menü erscheint das Fenster «Suche läuft …», bis die Suche fertig ist.
+  Sensoren je Weckruf, auch der Namens-Rückfall. Nach «Suchen» im Menü erscheint das Fenster «Suche läuft …», bis die Suche fertig ist.
 - In einem zu kleinen Feld (unter 400 × 250, z. B. Zone im Layout 2×2) zeigt das Widget nur «nur im Vollbild» /
   «full screen only» statt eines abgeschnittenen Bildes.
 - Im Repo: englische
@@ -233,7 +220,6 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
   Per Lua angelegte Sensoren ohne Teilwert werden bei gepackten AppIDs über die Einheit zugeordnet.
 - Speicher: Die Suche (`suche.lua`, `kennung.lua`) wird nur während der Suche geladen und danach freigegeben.
   Speicherformat unverändert (5): gespeicherte Zuordnungen und Einstellungen bleiben.
-- Neuer Test `test/suche_test.lua` (feste Fälle), Simulator-Makro `test/suche_makro.lua`.
 
 ## 1.7.3 (19.11.2026)
 
@@ -254,8 +240,6 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
   3,60 / 3,50 V, Li-Ion 3,10 / 3,00 V), solange die Schwellen noch auf dem Werkswert stehen. Selbst eingestellte
   Schwellen bleiben. Ein Modell, das mit 1.7.0 schon auf Li-Ion stand und noch die LiPo-Werkswerte hat, bekommt beim
   Laden die Li-Ion-Werte. Der Werkswert im Zahlenfeld (Zurücksetzen) folgt ebenfalls dem Akkutyp.
-- Neuer Update-Test (`python3 test/update_test.py`): Jede getaggte Version ab 1.5.0 schreibt Einstellungen, die
-  aktuelle liest sie; alles wird übernommen.
 
 ## 1.7.0 (19.11.2026)
 
@@ -273,7 +257,6 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
   Sensor über 5 V gilt als Gesamtspannung und wird durch die eingestellte Zellenzahl geteilt.
 - Automatische Sensorsuche: «LiPo» (FLVSS) wird als Zellenspannung erkannt (nicht mehr als Akkuspannung),
   «Kraftstoff» (deutscher Ethos-Name des Fuel-Sensors, bei Flybarless-Systemen oft die Restladung) als Akku %.
-  Befund aus dem Telemetrie-Simulator (Ethos 26.2.0).
 - Anleitung: Hinweis zur Reglertemperatur, die Ethos bei 100 °C begrenzt.
 
 ## 1.6.1 (18.11.2026)
@@ -296,7 +279,7 @@ Korrekturen am Studio-Teil (dieselben Schwächen wie bei Elektro 0.3.2).
   gibt, löscht nichts.
 - Zu langer Text wird mit Punkt gekürzt (z. B. Flugmodus auf kleinen Displays).
 - Anleitung nach den festen Kapiteln (1 Was du brauchst … 11 Welche Sender); Bildersatz vollständig.
-- Aufteilung für 640 × 360 und 480 × 272 geprüft, eigenes Heli-Bild für 640 × 360, Felder zum Antippen mindestens
+- Eigenes Heli-Bild für 640 × 360, Felder zum Antippen mindestens
   32 Punkte hoch, Rückfrage auf kleinen Displays breiter.
 - Anleitung: Installieren über die Suite, Bedienung ohne Berührung, Abschnitt «Welche Sender».
 - Projekt an den festen Aufbau angeglichen (Ordner wie das Repo `heli-lua`, `docs/bilder-simulator`,

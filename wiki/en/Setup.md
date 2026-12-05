@@ -33,7 +33,7 @@ Order in the menu: Sensors › Battery › Gauges: full scale › Alarm ESC temp
 - **Flight and motor switch:** the switch that turns off the motor and its «motor off» position. Without a switch, flights are detected by head speed and there is no «Autorotation» announcement.
 - **Flights without touch:** for X14, X10, X12 (page, select / delete / finish flight).
 - **RPM callout › Throttle channel:** without it there is no RPM callout.
-- **Display and flight count:** first Sprache / Language (same as radio, Deutsch or English), then Theme (Like radio, Light, Dark), then flight count.
+- **Display and flight count:** first Sprache / Language (same as radio, Deutsch or English), then Theme (Like radio, Light, Dark), then Header pill 1–3 and Header field 1–3, then flight count.
 
 Settings are saved with the model. With a Studio file its settings apply, see [Lua-Studio](Lua-Studio.md).
 

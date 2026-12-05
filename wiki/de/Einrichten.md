@@ -33,7 +33,7 @@ Reihenfolge im Menü: Sensoren › Akku › Tachos: Endwert der Skala › Alarm 
 - **Flug und Motorschalter:** der Schalter, mit dem du den Motor ausschaltest, und seine Stellung «Motor aus». Ohne Schalter erkennt das Widget Flüge an der Drehzahl, und es gibt keine Ansage «Autorotation».
 - **Flüge ohne Berührung:** für X14, X10, X12 (Seite, Flug wählen, löschen, beenden).
 - **Drehzahlansage › Gaskanal:** ohne ihn keine Drehzahlansage.
-- **Anzeige und Flugzähler:** zuerst Sprache / Language (wie der Sender, Deutsch oder English), dann Design (Wie Sender, Hell, Dunkel), dann Flugzähler.
+- **Anzeige und Flugzähler:** zuerst Sprache / Language (wie der Sender, Deutsch oder English), dann Design (Wie Sender, Hell, Dunkel), dann Kopfleiste Pille 1–3 und Kopfleiste Feld 1–3, dann Flugzähler.
 
 Die Einstellungen werden mit dem Modell gespeichert. Mit einer Studio-Datei gelten deren Einstellungen, siehe [Lua-Studio](Lua-Studio.md).
 

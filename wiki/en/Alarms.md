@@ -2,7 +2,7 @@
 
 # Alarms
 
-> **Pre-release:** version 1.19.0 is tested in the Ethos simulator; the transmitter test on the X18RS follows. Use at your own risk.
+> **Note:** version 1.20.0 is tested in the Ethos simulator; the transmitter test on the X18RS follows. Use at your own risk.
 
 ## Green, orange, red
 Five values are monitored, each with two thresholds:

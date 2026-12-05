@@ -36,9 +36,13 @@ geprüft (nur Mac-Prüfstand und Simulator).
 (bis 16 Kästchen je Ansicht mit Zahl, Ring, Balken, Verlauf oder Status), passt Werte an und setzt Einstellungen und
 Grenzwerte. Dafür liegt je Modell eine Studio-Datei auf dem Sender. **Ohne diese Datei läuft alles wie in 1.9.1.**
 
-**Version 1.20.0** · Vorabversion (public beta) · Lizenz GPL-3.0
+**Version 1.20.0** · stabile Version · Lizenz GPL-3.0
 
-![Heli auf 800 × 480](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2004%20Normal.png)
+![Heli auf 800 × 480, Design dunkel](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2004%20Normal.png)
+
+![Heli, Design hell](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2040%20Design%20Hell.png)
+
+![Heli bei einem Alarm](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2006%20Alarm.png)
 
 ## Schnellstart in 5 Schritten
 

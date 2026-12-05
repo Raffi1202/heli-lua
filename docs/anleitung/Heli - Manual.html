@@ -41,20 +41,20 @@
 <body>
 
 <h1>Heli</h1>
-<div class="unter">Display for helis on FrSky radios with Ethos · Manual · Version 1.19.0 · As of 30.11.2026<br><span class="klein">German version: «Heli - Anleitung.pdf». The screenshots show the German display; with the language set to English the labels are in English (chapter 7, «Language»).</span></div>
+<div class="unter">Display for helis on FrSky radios with Ethos · Manual · Version 1.20.0 · As of 05.12.2026<br><span class="klein">German version: «Heli - Anleitung.pdf». Some screenshots (menus, questions, flight list) show the German display; with the language set to English the labels are in English (chapter 7, «Language»).</span></div>
 
 <div class="bild" style="width:80%;margin-left:auto;margin-right:auto">
-  <img src="../bilder-simulator/Heli - Sim 800x480 04 Normal.png" alt="Heli in flight">
+  <img src="../bilder-simulator/Heli - Sim 800x480 12 Englisch.png" alt="Heli in flight">
 </div>
 
-<p><b>Heli</b> is a widget for Ethos. It shows the heli's most important values on a whole screen (round gauges and tiles), with a status bar at the top (state, flight mode, ARMED/SAFE, RSSI and page counter) and, on a warning or alarm, a message line with the reason below it. It monitors five values with two adjustable thresholds each (orange, and red with sound), calls out the head speed during autorotation and keeps a list of flights on a second page. With the PC program Lua-Studio the display can be designed freely for each model (chapter 8). Display, menu and announcements are available in German and in English. What is new in which version is listed in the chapter «Versions».</p>
+<p><b>Heli</b> is a widget for Ethos. It shows the heli's most important values on a whole screen (round gauges and tiles), with a status bar (header bar) at the top with selectable pills and fields (default: state, governor, ARMED/SAFE, VFR and radio battery) and the page counter and, on a warning or alarm, a message line with the reason below it. It monitors five values with two adjustable thresholds each (orange, and red with sound), calls out the head speed during autorotation and keeps a list of flights on a second page. With the PC program Lua-Studio the display can be designed freely for each model (chapter 8). Display, menu and announcements are available in German and in English. What is new in which version is listed in the chapter «Versions».</p>
 
 <div class="kasten">
-  <b>Testing status (1.19.0):</b>
+  <b>Testing status (1.20.0):</b>
   <table><tr><th>Function</th><th>Simulator</th><th>Radio X18RS</th></tr>
   <tr><td>Installation, sensor search, display with live values</td><td>yes</td><td>yes (20.11.2026)</td></tr>
   <tr><td>Compact view, Studio file full screen</td><td>yes</td><td>yes (up to 1.14.4)</td></tr>
-  <tr><td>Light/dark theme, alarm reason in the message line, status bar (1.17–1.19)</td><td>yes</td><td>open</td></tr>
+  <tr><td>Light/dark theme, alarm reason in the message line, status bar, selectable header bar (1.17–1.20)</td><td>yes</td><td>open</td></tr>
   <tr><td>Safe saving of the flight list (1.19.0)</td><td>yes (Mac test)</td><td>open</td></tr>
   <tr><td>Announcements, each menu item, other radios</td><td>partly</td><td>open</td></tr></table>
   Tested in the Ethos simulator 26.2 at 800 × 480, 640 × 360, 480 × 320, 480 × 272 and in the compact view, with random test and load test (all calls below 10 000 instructions).
@@ -69,15 +69,15 @@
 </ul>
 
 <h2>2. Installing</h2>
-<p>You have received the file <code>Heli-1.19.0-share.zip</code>. The widget is put on the radio with the FrSky Suite; this way every file ends up in the right place.</p>
+<p>You have received the file <code>Heli-1.20.0-share.zip</code>. The widget is put on the radio with the FrSky Suite; this way every file ends up in the right place.</p>
 <ol>
-  <li>Unpack the ZIP for sharing. It contains this manual, a file <code>LIES MICH.txt</code> and the package <code>Heli-1.19.0.zip</code>. <b>Do not unpack this package.</b></li>
+  <li>Unpack the ZIP for sharing. It contains this manual, a file <code>LIES MICH.txt</code> and the package <code>Heli-1.20.0.zip</code>. <b>Do not unpack this package.</b></li>
   <li>Switch on the radio and connect it to the computer via USB. On the radio, choose <b>Ethos Suite</b>.</li>
   <li>On the computer, open the FrSky Suite and wait until it shows the radio.</li>
-  <li>In the Suite, open <b>Lua library</b>, choose <b>Install from local ZIP</b>, select <code>Heli-1.19.0.zip</code> and click <b>Install scripts</b>. «Heli» then appears in the list of installed scripts.</li>
+  <li>In the Suite, open <b>Lua library</b>, choose <b>Install from local ZIP</b>, select <code>Heli-1.20.0.zip</code> and click <b>Install scripts</b>. «Heli» then appears in the list of installed scripts.</li>
   <li>Disconnect the radio from the computer and restart it.</li>
 </ol>
-<div class="kasten"><b>Important:</b> The radio must be connected via USB before you click «Install scripts»; otherwise the Suite stops at «Start installing the script …». Do not delete an old <code>heli</code> folder on the radio beforehand: the Suite overwrites it, and it contains the flight list. <b>Without the Suite</b> it also works by hand: unpack <code>Heli-1.19.0.zip</code>, connect the radio as a USB drive and copy the folder <code>heli</code> including its subfolder <code>audio</code> into the radio's <code>scripts</code> folder (overwrite an existing folder, do not delete it). You then have <code>scripts/heli/main.lua</code>. <b>Radios with an SD card:</b> Ethos loads the scripts either from the internal memory or from the SD card, depending on a setting on the radio. The Suite follows it. By hand: copy to where the other Lua scripts are; if in doubt, to the SD card (<code>SD:/scripts/heli</code>). On an X18RS with Ethos 26.2.0, only the SD card loaded. The radio does not need the file <code>ethos_lua_manifest.json</code>.</div>
+<div class="kasten"><b>Important:</b> The radio must be connected via USB before you click «Install scripts»; otherwise the Suite stops at «Start installing the script …». Do not delete an old <code>heli</code> folder on the radio beforehand: the Suite overwrites it, and it contains the flight list. <b>Without the Suite</b> it also works by hand: unpack <code>Heli-1.20.0.zip</code>, connect the radio as a USB drive and copy the folder <code>heli</code> including its subfolder <code>audio</code> into the radio's <code>scripts</code> folder (overwrite an existing folder, do not delete it). You then have <code>scripts/heli/main.lua</code>. <b>Radios with an SD card:</b> Ethos loads the scripts either from the internal memory or from the SD card, depending on a setting on the radio. The Suite follows it. By hand: copy to where the other Lua scripts are; if in doubt, to the SD card (<code>SD:/scripts/heli</code>). On an X18RS with Ethos 26.2.0, only the SD card loaded. The radio does not need the file <code>ethos_lua_manifest.json</code>.</div>
 
 <h2>3. Setting up the screen</h2>
 <ol>
@@ -121,10 +121,10 @@
 
 <h2 class="neu">5. The display</h2>
 <div class="bild">
-  <img src="../bilder-simulator/Heli - Sim 800x480 04 Normal.png" alt="Display with numbers">
-  <span class="nr" style="left:24%;top:5.5%">1</span>
-  <span class="nr" style="left:41%;top:5.5%">2</span>
-  <span class="nr" style="left:64.5%;top:5.5%">3</span>
+  <img src="../bilder-simulator/Heli - Sim 800x480 12 Englisch.png" alt="Display with numbers">
+  <span class="nr" style="left:21%;top:12.5%">1</span>
+  <span class="nr" style="left:86.9%;top:12.5%">2</span>
+  <span class="nr" style="left:97%;top:12.5%">3</span>
   <span class="nr" style="left:3.6%;top:17.5%">4</span>
   <span class="nr" style="left:28.1%;top:17.5%">5</span>
   <span class="nr" style="left:52.6%;top:17.5%">6</span>
@@ -136,9 +136,9 @@
   <span class="nr" style="left:96.3%;top:82.5%">12</span>
 </div>
 <ul class="legende">
-  <li><span class="n">1</span>Model name (taken automatically from Ethos)</li>
-  <li><span class="n">2</span>Time of day</li>
-  <li><span class="n">3</span>Profile and rate, signal, radio battery</li>
+  <li><span class="n">1</span>Pills of the status bar: state (<b>OK</b>, <b>WARNING</b> or <b>ALARM</b>), governor state and motor (<b>ARMED</b> / <b>SAFE</b>)</li>
+  <li><span class="n">2</span>Fields of the status bar: VFR (share of valid data frames from the receiver in %) and radio battery</li>
+  <li><span class="n">3</span>Page counter «1/2»: a tap switches to the other page (flight list). Which pills and fields are shown is chosen in the menu (chapter 8, section «Header bar»)</li>
   <li><span class="n">4</span>Battery in %, below it number of cells and voltage</li>
   <li><span class="n">5</span>Head speed, below it MAX = highest head speed with this battery</li>
   <li><span class="n">6</span>Current, below it MAX = highest current with this battery</li>
@@ -154,7 +154,7 @@
 <p>The <b>Governor</b> field shows the state of the flybarless governor: <b>OFF</b>, <b>IDLE</b> (grey), <b>SPOOLUP</b>, <b>RECOVERY</b>, <b>BAILOUT</b>, <b>BYPASS</b> (orange), <b>ACTIVE</b> (green), <b>HOLD</b>, <b>AUTOROTATION</b> (grey secondary text) and <b>LOST HEADSPEED</b> (red with a frame, plus one tone, vibration and the announcement «Warning! Headspeed lost», at most every 10 s). «Lost headspeed» is the governor state «Fallback»: the governor has no headspeed signal (e.g. sensor or wire) and runs on the fallback throttle without speed control. The rotor does not necessarily slow down; still, land and check the headspeed sensor. Without governor telemetry it shows «--» and «--». The ARMED / SAFE pill comes from the arming flags of the flybarless system; without them it follows the motor switch (chapter 7).</p>
 <h3>Compact view (layout with top and bottom bars)</h3>
 <div class="bild"><img src="../bilder-simulator/Heli - Sim 784x316 34 Kompakt Englisch.png" alt="Compact view"></div>
-<p>In the layout with bars, Ethos stays visible at the top (model name, radio battery) and at the bottom (clock, menu buttons). The widget then shows a narrow bar at the top with the <b>flight time</b> of the current flight, the ARMED / SAFE pill, profile / rate and the signal bars, below it the four gauges and eight fields: Governor, Cell, Used (tap = reset), BEC, Flight mode, Signal, Power (voltage × current) and Flights (tap = flight list). The widget detects the size by itself, no menu item is needed. The flight list looks the same in both views.</p>
+<p>In the layout with bars, Ethos stays visible at the top (model name, radio battery) and at the bottom (clock, menu buttons). The widget then shows a narrow bar at the top with the <b>flight time</b> of the current flight, the state and ARMED / SAFE pills, the flight mode and on the right the signal in %, below it the four gauges and eight fields: Governor, Cell, Used (tap = reset), BEC, Flight mode, Signal, Power (voltage × current) and Flights (tap = flight list). The widget detects the size by itself, no menu item is needed. The flight list looks the same in both views.</p>
 <div class="kasten blau"><b>Tip:</b> Give the flight modes in Ethos short names (e.g. «Normal», «Idle 1», «Hold»). Then the flight mode is shown large in the field. Long names are automatically written smaller.</div>
 
 <h2 class="neu">6. Warnings, alarms and announcements</h2>
@@ -162,7 +162,7 @@
 <p>Five values are monitored, each with <b>two thresholds</b>:</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Heli - Sim 800x480 05 Warnung.png" alt="Orange"><div class="t"><b>Orange</b> (first threshold): only the display turns orange, i.e. the gauge or the number. No sound, no frame.</div></div>
-  <div><img src="../bilder-simulator/Heli - Sim 800x480 06 Alarm.png" alt="Red"><div class="t"><b>Red</b> (second threshold): display and frame red, the ALARM pill in the status bar flashes, plus warning tone, vibration and announcement. A red message line below the status bar then shows the reason (at the first threshold orange, e.g. «WARNING  CELL VOLT»): «ALARM CELL VOLT», «ALARM ESC TEMP», «ALARM BATTERY», «ALARM BEC OUTPUT» or «ALARM USED CAPACITY»; in the compact view it replaces the pills in the bar. The affected tile has a red frame.</div></div>
+  <div><img src="../bilder-simulator/Heli - Sim 800x480 16 Alarm Englisch.png" alt="Red"><div class="t"><b>Red</b> (second threshold): display and frame red, the ALARM pill in the status bar flashes, plus warning tone, vibration and announcement. A red message line below the status bar then shows the reason (at the first threshold orange, e.g. «WARNING  CELL VOLT»): «ALARM CELL VOLT», «ALARM ESC TEMP», «ALARM BATTERY», «ALARM BEC OUTPUT» or «ALARM USED CAPACITY»; in the compact view it replaces the pills in the bar. The affected tile has a red frame.</div></div>
 </div>
 <p>As long as everything is fine, the monitored displays are <b>green</b>: the gauges for battery and ESC temperature and the numbers for cell, BEC and used capacity. A white number means: this value is not monitored («On» is off). The announcement first says what it is about, then the value, e.g. «ESC temperature, 85 degrees Celsius» or «Battery, 20 percent». It repeats at the set interval as long as the value is in the red range.</p>
 <table>
@@ -267,7 +267,7 @@
   <tr><td>Flight and motor switch</td><td>Motor switch · Motor off position (up, middle, down) · Autorotation every (0=off) · Flight counts after · Without switch: from</td><td>– · up · 3 s · 30 s · 500 rpm</td></tr>
   <tr><td>Flights without touch</td><td>Page · Select flight (0=latest) · Delete selected flight · Finish current flight · Question: just pause · Clear flight list</td><td>Display · 0 · buttons</td></tr>
   <tr><td>RPM callout</td><td>On · Throttle channel · Throttle at or below · Call out every · Only above</td><td>on · – · −25 % · 1 s · 300 rpm</td></tr>
-  <tr><td>Display and flight count</td><td>Sprache / Language · Theme · Flight count</td><td>same as radio · Like radio · 0</td></tr>
+  <tr><td>Display and flight count</td><td>Sprache / Language · Theme · Header pill 1–3 · Header field 1–3 · Flight count</td><td>same as radio · Like radio · State, Governor, Motor (ARMED/SAFE) · VFR, Radio battery, off · 0</td></tr>
 </table>
 <p>The settings are saved with the model and apply only to this model. At the very top of the menu there are also the lines «Find sensors automatically» (chapter 4) and «Studio file» (next section). With a Studio file, its settings and limits apply (see below).</p>
 
@@ -281,10 +281,11 @@
   <li><b>If you change</b> battery, limits or other settings in the menu on the radio, Heli writes this to its own file <code>ID.heli.funke.lua</code>. The Lua-Studio file stays unchanged, and so does the widget storage. Lua-Studio shows the differences and takes them over on request. The sensor assignment stays in the widget.</li>
   <li><b>Menu › Studio file › Reset:</b> the line shows the state (none, loaded, loaded with n errors, broken, too new). With a file, <b>Reset</b> asks «Back to Studio settings?» and after <b>YES, RESET</b> deletes your changes on the radio (the <code>.funke.lua</code>). Without a valid file it asks «Back to defaults?»: factory settings and limits, sensors and flights stay.</li>
   <li><b>Notes:</b> if the file is broken, made for a newer Heli version or contains invalid entries, a dark bar appears at the bottom for 8 seconds («Studio file broken - default», «Studio file too new - update the Lua» or «Studio file: n errors»), then an orange «!» at the top right until the next model change. A broken <code>.funke.lua</code> is discarded («Changes on the radio discarded»); the Studio file still applies. Heli always keeps running, if in doubt with the built-in display. What exactly is wrong is in the log (one line «Heli: Studio-Datei …» per error).</li>
+<p class="kasten"><b>New in 1.20.0:</b> Selectable header bar: menu «Display and flight count» › «Header pill 1–3» and «Header field 1–3» (default State · Governor · Motor | VFR · Radio battery). Existing settings are kept.</p>
 <p class="kasten"><b>New in 1.19.0:</b> Layout type 1 like Glider: status bar at the top with pills (OK/WARNING/ALARM, flight mode, ARMED/SAFE), on the right model name, RSSI and page counter «Page 1/2» (tap = other page); on a warning or alarm a separate message line with the reason below it (orange or red). Compact view with the bar like Glider. Round gauges, bars and tiles stay. The flight list is saved safely (first to a new file, then renamed), an interruption while saving no longer loses data.</p>
 <p class="kasten"><b>New in 1.18.0:</b> Consistent look: colours as in Ethos 26.2, light and dark (no more blue and yellow; accent colour orange-yellow / orange, Max/Min texts and titles grey, black text on green/orange); «LOW» is now «MIN», unit «RPM» is now «rpm»; a space before units; on an alarm the red header shows the reason (e.g. «ALARM CELL VOLT»), the affected tile has a red frame; menu reordered (RPM callout after «Flights without touch», Language before Theme). Saved settings are kept.</p>
 <p class="kasten"><b>New in 1.17.0:</b> Theme light/dark: new setting «Theme» (menu «Display and flight count»): «Like radio» (default) / «Light» / «Dark». «Like radio» follows System › General › Theme of the radio within about 1 s. Dark looks exactly as before; light uses the shared light colour table of all widgets. Stored in the slot of the language (storage format 8), settings from older versions are kept, theme starts at «Like radio». From 1.17.1 light colours from Studio files are darkened in the light theme so they stay readable (white becomes the text colour). Boxes with their own background colour keep their text colours; on a dark own background title and secondary text use the dark colours (from 1.17.2).</p>
-<img src="../bilder-simulator/Heli - Sim 800x480 40 Design Hell.png" style="width:60%">
+<img src="../bilder-simulator/Heli - Sim 800x480 41 Design Hell Englisch.png" style="width:60%">
 <p class="kasten"><b>New in 1.16.0:</b> One layout for all models: <code>Standard.heli.lua</code> (same locations as before) applies to every model without its own file. Order: choice in the widget menu, then <code><ID>.heli.lua</code> of the model, then <code>Standard.heli.lua</code>, then the built-in display. Menu entry «Default (all models)»; «automatic» shows in brackets what applies. Changes on the radio stay per model (<code><ID>.heli.funke.lua</code>). Info file: studioWahl "standard". A model named «Standard» uses the file as its own model file.</p>
 <p class="kasten"><b>From 1.15.0 symbols are removed</b> (decision after the radio test): symbols in the boxes and in the decoration and the bold unit are ignored, the unit is shown small at the value. Lines, frames and texts stay. The rest of this section describes 1.11.0–1.14.4.</p>
   <li><b>Format 2 (new in 1.11.0):</b> Heli reads Studio files in format 1 and 2; format 1 files keep working unchanged. With format 2 a box can show a <b>symbol</b> at the top left in the colour of the value (the title then moves to the right) and the <b>unit in bold</b> at the top left instead of next to the value, or no unit at all. In addition there is <b>decoration</b> per view: freely placed symbols, texts, lines and frames, at most 24 per view. Lua-Studio offered the templates «Current look» and «With symbols» (until 1.14.4) (each for 800 × 480 and 784 × 316). Symbols and decoration do not change any limit, announcement or alarm.</li>
@@ -294,9 +295,12 @@
   <li>For Lua-Studio, Heli writes the file <code>ID.heli.info.json</code> after every model change (model name, radio, sensor list, window sizes). Only Lua-Studio reads it; it is also written without a Studio file.</li>
 </ul>
 
+<h3>Header bar</h3>
+<p>In the menu <b>Display and flight count</b> you choose what the status bar shows: up to three pills on the left (<b>Header pill 1–3</b>) and up to three fields on the right (<b>Header field 1–3</b>). The page counter is always at the far right. Pills: <b>off</b>, <b>State</b>, <b>Flight mode</b>, <b>Motor (ARMED/SAFE)</b> and <b>Governor</b>; fields: <b>off</b>, <b>VFR</b>, <b>RSSI</b>, <b>LQ</b>, <b>Receiver battery</b>, <b>Radio battery</b>, <b>Signal bars</b>, <b>Flight time</b>, <b>Clock</b>, <b>Model name</b> and <b>Flight number</b>. Default: State, Governor, Motor (ARMED/SAFE) and VFR, Radio battery, off. The choice is stored per model. The picture shows the German menu.</p>
+<img src="../bilder-simulator/Heli - Sim 800x480 26 Menue Anzeige Kopfleiste.png" style="width:45%">
 <h3>Theme (light / dark)</h3>
 <p>In the menu <b>Display and flight count › Theme</b>: <b>Like radio</b> (default) follows the radio setting System › General › Theme within about one second. <b>Light</b> and <b>Dark</b> apply regardless of the radio. Dark looks as before. In the light theme, light colours from Studio files are darkened; boxes with their own background colour keep their text colours. The Ethos menu itself always follows the radio.</p>
-<img src="../bilder-simulator/Heli - Sim 800x480 40 Design Hell.png" style="width:60%">
+<img src="../bilder-simulator/Heli - Sim 800x480 41 Design Hell Englisch.png" style="width:45%">
 
 <h2>9. If something does not work</h2>
 <table>

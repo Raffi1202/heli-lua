@@ -41,20 +41,20 @@
 <body>
 
 <h1>Heli</h1>
-<div class="unter">Anzeige für Helis auf FrSky-Sendern mit Ethos · Anleitung · Version 1.19.0 · Stand 30.11.2026</div>
+<div class="unter">Anzeige für Helis auf FrSky-Sendern mit Ethos · Anleitung · Version 1.20.0 · Stand 05.12.2026</div>
 
 <div class="bild" style="width:80%;margin-left:auto;margin-right:auto">
   <img src="../bilder-simulator/Heli - Sim 800x480 04 Normal.png" alt="Heli im Flug">
 </div>
 
-<p><b>Heli</b> ist ein Widget für Ethos. Es zeigt die wichtigsten Werte des Helis auf einem ganzen Bildschirm (Rundinstrumente und Kacheln), oben eine Statusleiste mit Zustand, Flugmodus, SCHARF/SICHER, Empfang und Seitenzähler, darunter bei Warnung oder Alarm eine Meldezeile mit dem Grund. Es überwacht fünf Werte mit je zwei einstellbaren Schwellen (orange und rot mit Ton), sagt in der Autorotation die Drehzahl an und führt auf einer zweiten Seite eine Liste der Flüge. Mit dem PC-Programm Lua-Studio lässt sich die Anzeige je Modell frei gestalten (Kapitel 8). Anzeige, Menü und Ansagen gibt es auf Deutsch und auf Englisch. Was in welcher Version neu ist, steht im Kapitel «Versionen».</p>
+<p><b>Heli</b> ist ein Widget für Ethos. Es zeigt die wichtigsten Werte des Helis auf einem ganzen Bildschirm (Rundinstrumente und Kacheln), oben eine Statusleiste (Kopfleiste) mit wählbaren Pillen und Feldern (ab Werk Zustand, Governor, SCHARF/SICHER, VFR und Senderakku) und dem Seitenzähler, darunter bei Warnung oder Alarm eine Meldezeile mit dem Grund. Es überwacht fünf Werte mit je zwei einstellbaren Schwellen (orange und rot mit Ton), sagt in der Autorotation die Drehzahl an und führt auf einer zweiten Seite eine Liste der Flüge. Mit dem PC-Programm Lua-Studio lässt sich die Anzeige je Modell frei gestalten (Kapitel 8). Anzeige, Menü und Ansagen gibt es auf Deutsch und auf Englisch. Was in welcher Version neu ist, steht im Kapitel «Versionen».</p>
 
 <div class="kasten">
-  <b>Stand der Erprobung (1.19.0):</b>
+  <b>Stand der Erprobung (1.20.0):</b>
   <table><tr><th>Funktion</th><th>Simulator</th><th>Sender X18RS</th></tr>
   <tr><td>Installation, Sensorsuche, Anzeige mit Livewerten</td><td>ja</td><td>ja (20.11.2026)</td></tr>
   <tr><td>Kompaktansicht, Studio-Datei im Vollbild</td><td>ja</td><td>ja (bis 1.14.4)</td></tr>
-  <tr><td>Design hell/dunkel, Alarmgrund in der Meldezeile, Statusleiste (1.17–1.19)</td><td>ja</td><td>offen</td></tr>
+  <tr><td>Design hell/dunkel, Alarmgrund in der Meldezeile, Statusleiste, wählbare Kopfleiste (1.17–1.20)</td><td>ja</td><td>offen</td></tr>
   <tr><td>Sicheres Speichern der Flugliste (1.19.0)</td><td>ja (Mac-Test)</td><td>offen</td></tr>
   <tr><td>Ansagen, jeder Menüpunkt einzeln, andere Sender</td><td>teilweise</td><td>offen</td></tr></table>
   Getestet im Ethos-Simulator 26.2 auf 800 × 480, 640 × 360, 480 × 320, 480 × 272 und in der Kompaktansicht, mit Zufallstest und Lasttest (alle Aufrufe unter 10 000 Befehle).
@@ -69,15 +69,15 @@
 </ul>
 
 <h2>2. Installieren</h2>
-<p>Du hast die Datei <code>Heli-1.19.0-share.zip</code> bekommen. Das Widget kommt mit der FrSky Suite auf den Sender; so landet jede Datei am richtigen Ort.</p>
+<p>Du hast die Datei <code>Heli-1.20.0-share.zip</code> bekommen. Das Widget kommt mit der FrSky Suite auf den Sender; so landet jede Datei am richtigen Ort.</p>
 <ol>
-  <li>Die ZIP zum Teilen entpacken. Darin liegen diese Anleitung, eine Datei <code>LIES MICH.txt</code> und das Paket <code>Heli-1.19.0.zip</code>. <b>Dieses Paket nicht entpacken.</b></li>
+  <li>Die ZIP zum Teilen entpacken. Darin liegen diese Anleitung, eine Datei <code>LIES MICH.txt</code> und das Paket <code>Heli-1.20.0.zip</code>. <b>Dieses Paket nicht entpacken.</b></li>
   <li>Sender einschalten und per USB an den Computer anschliessen. Am Sender <b>Ethos Suite</b> wählen.</li>
   <li>Auf dem Computer die FrSky Suite öffnen und warten, bis sie den Sender anzeigt.</li>
-  <li>In der Suite <b>Lua-Bibliothek</b> öffnen, <b>Von lokaler ZIP installieren</b> wählen, <code>Heli-1.19.0.zip</code> angeben und auf <b>Skripte installieren</b> klicken. Danach steht «Heli» in der Liste der installierten Skripte.</li>
+  <li>In der Suite <b>Lua-Bibliothek</b> öffnen, <b>Von lokaler ZIP installieren</b> wählen, <code>Heli-1.20.0.zip</code> angeben und auf <b>Skripte installieren</b> klicken. Danach steht «Heli» in der Liste der installierten Skripte.</li>
   <li>Sender vom Computer trennen und neu starten.</li>
 </ol>
-<div class="kasten"><b>Wichtig:</b> Der Sender muss per USB verbunden sein, bevor du «Skripte installieren» klickst; sonst bleibt die Suite bei «Beginnen Sie mit der Installation des Skripts …» stehen. Einen alten Ordner <code>heli</code> auf dem Sender nicht vorher löschen: Die Suite überschreibt ihn, und darin liegt die Flugliste. <b>Ohne Suite</b> geht es auch von Hand: <code>Heli-1.19.0.zip</code> entpacken, den Sender als USB-Laufwerk anschliessen und den Ordner <code>heli</code> samt Unterordner <code>audio</code> in den Ordner <code>scripts</code> des Senders kopieren (einen vorhandenen Ordner überschreiben, nicht löschen). Danach gibt es <code>scripts/heli/main.lua</code>. <b>Sender mit SD-Karte:</b> Ethos lädt die Skripte entweder aus dem internen Speicher oder von der SD-Karte, je nach Einstellung am Sender. Die Suite richtet sich danach. Von Hand: dorthin kopieren, wo die übrigen Lua-Skripte liegen; im Zweifel auf die SD-Karte (<code>SD:/scripts/heli</code>). Bei einer X18RS mit Ethos 26.2.0 lud nur die SD-Karte. Die Datei <code>ethos_lua_manifest.json</code> braucht der Sender nicht.</div>
+<div class="kasten"><b>Wichtig:</b> Der Sender muss per USB verbunden sein, bevor du «Skripte installieren» klickst; sonst bleibt die Suite bei «Beginnen Sie mit der Installation des Skripts …» stehen. Einen alten Ordner <code>heli</code> auf dem Sender nicht vorher löschen: Die Suite überschreibt ihn, und darin liegt die Flugliste. <b>Ohne Suite</b> geht es auch von Hand: <code>Heli-1.20.0.zip</code> entpacken, den Sender als USB-Laufwerk anschliessen und den Ordner <code>heli</code> samt Unterordner <code>audio</code> in den Ordner <code>scripts</code> des Senders kopieren (einen vorhandenen Ordner überschreiben, nicht löschen). Danach gibt es <code>scripts/heli/main.lua</code>. <b>Sender mit SD-Karte:</b> Ethos lädt die Skripte entweder aus dem internen Speicher oder von der SD-Karte, je nach Einstellung am Sender. Die Suite richtet sich danach. Von Hand: dorthin kopieren, wo die übrigen Lua-Skripte liegen; im Zweifel auf die SD-Karte (<code>SD:/scripts/heli</code>). Bei einer X18RS mit Ethos 26.2.0 lud nur die SD-Karte. Die Datei <code>ethos_lua_manifest.json</code> braucht der Sender nicht.</div>
 
 <h2>3. Bildschirm einrichten</h2>
 <ol>
@@ -122,9 +122,9 @@
 <h2 class="neu">5. Die Anzeige</h2>
 <div class="bild">
   <img src="../bilder-simulator/Heli - Sim 800x480 04 Normal.png" alt="Anzeige mit Nummern">
-  <span class="nr" style="left:24%;top:5.5%">1</span>
-  <span class="nr" style="left:41%;top:5.5%">2</span>
-  <span class="nr" style="left:64.5%;top:5.5%">3</span>
+  <span class="nr" style="left:21%;top:12.5%">1</span>
+  <span class="nr" style="left:86.9%;top:12.5%">2</span>
+  <span class="nr" style="left:97%;top:12.5%">3</span>
   <span class="nr" style="left:3.6%;top:17.5%">4</span>
   <span class="nr" style="left:28.1%;top:17.5%">5</span>
   <span class="nr" style="left:52.6%;top:17.5%">6</span>
@@ -136,9 +136,9 @@
   <span class="nr" style="left:96.3%;top:82.5%">12</span>
 </div>
 <ul class="legende">
-  <li><span class="n">1</span>Name des Modells (kommt von selbst aus Ethos)</li>
-  <li><span class="n">2</span>Uhrzeit</li>
-  <li><span class="n">3</span>Profil und Rate, Empfang, Senderakku</li>
+  <li><span class="n">1</span>Pillen der Statusleiste: Zustand (<b>OK</b>, <b>WARNUNG</b> oder <b>ALARM</b>), Governor-Zustand und Motor (<b>SCHARF</b> / <b>SICHER</b>)</li>
+  <li><span class="n">2</span>Felder der Statusleiste: VFR (Anteil gültiger Datenpakete vom Empfänger in %) und Senderakku</li>
+  <li><span class="n">3</span>Seitenzähler «1/2»: antippen wechselt auf die andere Seite (Flugliste). Welche Pillen und Felder oben stehen, wählst du im Menü (Kapitel 8, Abschnitt «Kopfleiste»)</li>
   <li><span class="n">4</span>Akku in %, darunter Zellenzahl und Spannung</li>
   <li><span class="n">5</span>Rotordrehzahl, darunter MAX = höchste Drehzahl mit diesem Akku</li>
   <li><span class="n">6</span>Strom, darunter MAX = höchster Strom mit diesem Akku</li>
@@ -154,7 +154,7 @@
 <p>Das Feld <b>Governor</b> zeigt den Zustand des Governors im Flybarless-System: <b>AUS</b>, <b>LEERLAUF</b> (grau), <b>HOCHLAUF</b>, <b>WIEDERANLAUF</b>, <b>BAILOUT</b>, <b>BYPASS</b> (orange), <b>AKTIV</b> (grün), <b>HOLD</b>, <b>AUTOROTATION</b> (graue Nebenschrift) und <b>DREHZAHL VERLOREN</b> (rot mit Rahmen, dazu einmal Ton, Vibration und die Ansage «Achtung! Drehzahl verloren», höchstens alle 10 s). «Drehzahl verloren» ist der Governor-Zustand «Fallback»: Dem Governor fehlt das Drehzahlsignal (z. B. Sensor oder Kabel), er regelt dann ohne Drehzahl mit dem Ersatz-Gas. Das heisst nicht unbedingt, dass der Rotor langsamer wird; trotzdem landen und den Drehzahlsensor prüfen. Ohne Governor-Telemetrie steht dort «--» und «--». Die Pille SCHARF / SICHER kommt aus den Arming-Flags des Flybarless-Systems; ohne sie folgt sie dem Motorschalter (Kapitel 7).</p>
 <h3>Kompaktansicht (Layout mit Kopf- und Fussleiste)</h3>
 <div class="bild"><img src="../bilder-simulator/Heli - Sim 784x316 30 Kompakt.png" alt="Kompaktansicht"></div>
-<p>Im Layout mit Leisten bleibt Ethos oben (Modellname, Senderakku) und unten (Uhr, Menüknöpfe) sichtbar. Das Widget zeigt dann oben eine schmale Leiste mit der <b>Flugzeit</b> des laufenden Flugs, der Pille SCHARF / SICHER, Profil / Rate und den Empfangsbalken, darunter die vier Tachos und acht Felder: Governor, Zelle, Verbraucht (antippen = auf 0), BEC, Flugmodus, Empfang, Leistung (Spannung × Strom) und Flüge (antippen = Flugliste). Das Widget merkt die Grösse selbst, ein Menüpunkt ist nicht nötig. Die Flugliste sieht in beiden Ansichten gleich aus.</p>
+<p>Im Layout mit Leisten bleibt Ethos oben (Modellname, Senderakku) und unten (Uhr, Menüknöpfe) sichtbar. Das Widget zeigt dann oben eine schmale Leiste mit der <b>Flugzeit</b> des laufenden Flugs, den Pillen Zustand und SCHARF / SICHER, dem Flugmodus und rechts dem Empfang in %, darunter die vier Tachos und acht Felder: Governor, Zelle, Verbraucht (antippen = auf 0), BEC, Flugmodus, Empfang, Leistung (Spannung × Strom) und Flüge (antippen = Flugliste). Das Widget merkt die Grösse selbst, ein Menüpunkt ist nicht nötig. Die Flugliste sieht in beiden Ansichten gleich aus.</p>
 <div class="kasten blau"><b>Tipp:</b> Gib den Flugphasen in Ethos kurze Namen (z. B. «Normal», «Idle 1», «Hold»). Dann steht der Flugmodus gross im Feld. Lange Namen werden automatisch kleiner geschrieben.</div>
 
 <h2 class="neu">6. Warnungen, Alarme und Ansagen</h2>
@@ -264,7 +264,7 @@
   <tr><td>Flug und Motorschalter</td><td>Motorschalter · Stellung Motor aus (oben, Mitte, unten) · Autorotation alle (0 = aus) · Flug zählt ab Dauer · Ohne Schalter: ab</td><td>– · oben · 3 s · 30 s · 500 U/min</td></tr>
   <tr><td>Flüge ohne Berührung</td><td>Seite · Flug wählen (0=neuester) · Gewählten Flug löschen · Laufenden Flug beenden · Rückfrage: nur Pause · Flugliste löschen</td><td>Anzeige · 0 · Knöpfe</td></tr>
   <tr><td>Drehzahlansage</td><td>Ein · Gaskanal · Ansagen bei Gas bis · Ansage alle · Nur über Drehzahl</td><td>ein · – · −25 % · 1 s · 300 U/min</td></tr>
-  <tr><td>Anzeige und Flugzähler</td><td>Sprache / Language · Design · Flugzähler</td><td>wie der Sender · Wie Sender · 0</td></tr>
+  <tr><td>Anzeige und Flugzähler</td><td>Sprache / Language · Design · Kopfleiste Pille 1–3 · Kopfleiste Feld 1–3 · Flugzähler</td><td>wie der Sender · Wie Sender · Zustand, Governor, Motor (SCHARF/SICHER) · VFR, Senderakku, aus · 0</td></tr>
 </table>
 <p>Die Einstellungen werden mit dem Modell gespeichert und gelten nur für dieses Modell. Ganz oben im Menü stehen zudem die Zeilen «Sensoren automatisch suchen» (Kapitel 4) und «Studio-Datei» (nächster Abschnitt). Mit Studio-Datei gelten deren Einstellungen und Grenzwerte (siehe unten).</p>
 
@@ -278,6 +278,7 @@
   <li><b>Änderst du an der Funke</b> Akku, Grenzwerte oder andere Einstellungen im Menü, schreibt Heli das in eine eigene Datei <code>Kennung.heli.funke.lua</code>. Die Datei von Lua-Studio bleibt unverändert, der Widget-Speicher auch. Lua-Studio zeigt die Unterschiede und übernimmt sie auf Wunsch. Die Zuordnung der Sensoren bleibt im Widget.</li>
   <li><b>Menü › Studio-Datei › Zurück:</b> Die Zeile zeigt den Zustand (keine, geladen, geladen mit n Fehlern, kaputt, zu neu). Mit Datei fragt <b>Zurück</b> «Zurück auf Studio-Stand?» und löscht nach <b>JA, ZURÜCK</b> deine Änderungen an der Funke (die <code>.funke.lua</code>). Ohne gültige Datei fragt es «Zurück auf Standard?»: Einstellungen und Grenzwerte ab Werk, Sensoren und Flüge bleiben.</li>
   <li><b>Hinweise:</b> Ist die Datei kaputt, für eine neuere Heli-Version gemacht oder enthält sie ungültige Angaben, steht 8 Sekunden lang unten ein dunkles Band («Studio-Datei kaputt - Standard», «Studio-Datei zu neu - Lua aktualisieren» oder «Studio-Datei: n Fehler»), danach oben rechts ein oranges «!» bis zum nächsten Modellwechsel. Eine kaputte <code>.funke.lua</code> wird verworfen («Änderungen an der Funke verworfen»), die Studio-Datei gilt weiter. Heli läuft immer weiter, im Zweifel mit der eingebauten Anzeige. Was genau falsch ist, steht im Log (je Fehler eine Zeile «Heli: Studio-Datei …»).</li>
+<p class="kasten"><b>Neu in 1.20.0:</b> Kopfleiste wählbar: Menü «Anzeige und Flugzähler» › «Kopfleiste Pille 1–3» und «Kopfleiste Feld 1–3» (ab Werk Zustand · Governor · Motor | VFR · Senderakku). Die bisherigen Einstellungen bleiben.</p>
 <p class="kasten"><b>Neu in 1.19.0:</b> Bauart 1 wie Glider: oben eine Statusleiste mit Pillen (OK/WARNUNG/ALARM, Flugmodus, SCHARF/SICHER), rechts Modellname, Empfang und Seitenzähler «Seite 1/2» (antippen = andere Seite); bei Warnung oder Alarm darunter eine eigene Meldezeile mit dem Grund (orange bzw. rot). Kompaktansicht mit der Leiste wie Glider. Rundinstrumente, Balken und Kacheln bleiben. Flugliste wird sicher gespeichert (erst in eine neue Datei, dann umbenannt), ein Abbruch beim Speichern verliert nichts mehr. Menü: «Wie Sender» statt «Wie Funke».</p>
 <p class="kasten"><b>Neu in 1.18.0:</b> Einheitliches Erscheinungsbild: Farben wie Ethos 26.2 in Hell und Dunkel (kein Blau und Gelb mehr, Akzentfarbe orange-gelb bzw. orange, Max/Min-Texte und Überschriften grau, Schrift auf Grün/Orange schwarz); «TIEF» heisst «MIN», «U/MIN» heisst «U/min»; Werte mit Leerzeichen vor der Einheit, Tausendertrennung mit Apostroph ab 10&#39;000; bei Alarm steht im roten Kopf der Grund (z. B. «ALARM ZELLE»), betroffene Kachel rot umrandet; Menü neu geordnet (Drehzahlansage nach «Flüge ohne Berührung», Sprache vor Design). Gespeicherte Einstellungen bleiben.</p>
 <p class="kasten"><b>Neu in 1.17.0:</b> Design hell/dunkel: neue Einstellung «Design» (Menü «Anzeige und Flugzähler»): «Wie Sender» (ab Werk) / «Hell» / «Dunkel». «Wie Sender» folgt System › Allgemein › Design der Funke innert etwa 1 s. Dunkel sieht aus wie bisher, hell nutzt die gemeinsame helle Farbtabelle aller Widgets. Gespeichert im Platz der Sprache (Speicherformat 8), Einstellungen älterer Versionen bleiben, Design steht danach auf «Wie Sender». Ab 1.17.1 werden helle Farben aus Studio-Dateien im hellen Design lesbar abgedunkelt (Weiss wird Textfarbe). Plätze mit eigener Hintergrundfarbe behalten ihre Schriftfarben; auf dunklem eigenem Hintergrund stehen Titel und Nebentext in den dunklen Farben (ab 1.17.2).</p>
@@ -291,9 +292,12 @@
   <li>Für Lua-Studio schreibt Heli nach jedem Modellwechsel die Datei <code>Kennung.heli.info.json</code> (Modellname, Sender, Sensorliste, Fenstergrössen). Nur Lua-Studio liest sie; sie entsteht auch ohne Studio-Datei.</li>
 </ul>
 
+<h3>Kopfleiste</h3>
+<p>Im Menü <b>Anzeige und Flugzähler</b> legst du fest, was in der Statusleiste steht: links bis zu drei Pillen (<b>Kopfleiste Pille 1–3</b>), rechts bis zu drei Felder (<b>Kopfleiste Feld 1–3</b>). Der Seitenzähler steht immer ganz rechts. Für die Pillen gibt es <b>aus</b>, <b>Zustand</b>, <b>Flugmodus</b>, <b>Motor (SCHARF/SICHER)</b> und <b>Governor</b>; für die Felder <b>aus</b>, <b>VFR</b>, <b>RSSI</b>, <b>LQ</b>, <b>Empfängerakku</b>, <b>Senderakku</b>, <b>Empfangsbalken</b>, <b>Flugzeit</b>, <b>Uhrzeit</b>, <b>Modellname</b> und <b>Flugnummer</b>. Ab Werk: Zustand, Governor, Motor (SCHARF/SICHER) und VFR, Senderakku, aus. Die Wahl wird je Modell gespeichert.</p>
+<img src="../bilder-simulator/Heli - Sim 800x480 26 Menue Anzeige Kopfleiste.png" style="width:45%">
 <h3>Design (hell / dunkel)</h3>
 <p>Im Menü <b>Anzeige und Flugzähler › Design</b>: <b>Wie Sender</b> (ab Werk) folgt der Einstellung der Funke unter System › Allgemein › Design, innert etwa einer Sekunde. <b>Hell</b> und <b>Dunkel</b> gelten unabhängig von der Funke. Dunkel sieht aus wie bisher. Im hellen Design werden helle Farben aus Studio-Dateien abgedunkelt; Plätze mit eigener Hintergrundfarbe behalten ihre Schriftfarben. Das Ethos-Menü selbst folgt immer der Funke.</p>
-<img src="../bilder-simulator/Heli - Sim 800x480 40 Design Hell.png" style="width:60%">
+<img src="../bilder-simulator/Heli - Sim 800x480 40 Design Hell.png" style="width:45%">
 
 <h2>9. Wenn etwas nicht geht</h2>
 <table>

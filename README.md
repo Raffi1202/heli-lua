@@ -14,9 +14,15 @@ telemetry, or FrSky sensors). It shows battery %, head speed, current, ESC tempe
 values with two thresholds each (orange display, red with tone, vibration and voice), announces head speed and
 «Autorotation», and keeps a flight list. Display, menu and voice alerts are in English or German.
 
-**Version 1.20.0** · pre-release (public beta) · License GPL-3.0. Tested on a real radio only on the **X18RS**
+**Version 1.20.0** · stable release · License GPL-3.0. Tested on a real radio only on the **X18RS**
 (Ethos 26.2.0); all other radios only in the Ethos simulator. Not yet flown. The alarms are an aid and do not replace
 your own checks.
+
+![Heli on 800 × 480, dark theme](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2012%20Englisch.png)
+
+![Heli, light theme](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2041%20Design%20Hell%20Englisch.png)
+
+![Heli during an alarm](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2016%20Alarm%20Englisch.png)
 
 ## Quick start
 

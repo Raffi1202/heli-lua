@@ -6,6 +6,7 @@ Full details: [CHANGELOG.md](../../CHANGELOG.md) (German).
 
 | Version | Main changes |
 |---|---|
+| 1.20.0 | Selectable header bar: menu «Display and flight count» › «Header pill 1–3» and «Header field 1–3» (default State · Governor · Motor \| VFR · Radio battery). Settings are kept. |
 | 1.19.0 | Layout type 1 like Glider: status bar at the top with pills (OK/WARNING/ALARM, flight mode, ARMED/SAFE), on the right model name, RSSI and page counter «Page 1/2» (tap = other page); on a warning or alarm a separate message line with the reason below it (orange or red). Compact view with the bar like Glider. Round gauges, bars and tiles stay. The flight list is saved safely (first to a new file, then renamed), an interruption while saving no longer loses data. |
 | 1.18.0 | Consistent look: colours as in Ethos 26.2, light and dark (no more blue and yellow; accent colour orange-yellow / orange, Max/Min texts and titles grey, black text on green/orange); «LOW» is now «MIN», unit «RPM» is now «rpm»; a space before units; on an alarm the red header shows the reason (e.g. «ALARM CELL VOLT»), the affected tile has a red frame; menu reordered (RPM callout after «Flights without touch», Language before Theme). Saved settings are kept. |
 | 1.17.4 | Light theme: small labels and secondary text (flight details, list header, «n total», dialog line) use the new role «secondary» R(84,94,108) instead of grey (better contrast); grey now only means «no value». Accent stripe light R(84,94,108). Dark theme byte-identical. Manual: own section «Theme». |

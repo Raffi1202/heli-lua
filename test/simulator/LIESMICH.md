@@ -42,7 +42,8 @@ Erprobt mit Ethos 26.2.0, X18RS. Vier Schritte:
    cp test/simulator/telemetrie.lua sim/macros/
    node <plugin>/run_wasm.js --radio X18RS-EU --release 26.2.0 --root-directory sim --serve --port 8861
    ```
-2. Modell vorbereiten: HF-Modul ein (ohne Modul keine Telemetrie), Widget als Vollbild auf Seite 1,
+2. Modell vorbereiten: HF-Modul ein (ohne Modul keine Telemetrie), Widget im echten Vollbild ohne Ethos-Leisten
+   auf Seite 1 (`--layout full_screen` gibt die Ansicht mit Ethos-Leisten, bei vielen Widgets die Kompaktansicht),
    Start-Checkliste aus:
    ```
    python3 test/simulator/modell-vorbereiten.py --port 8861 --widget <KEY> --ohne-checkliste
@@ -65,6 +66,13 @@ Hinweise:
 - Ein laufendes Makro sperrt die anderen Befehle (Antwort «busy»). Lange Abläufe deshalb in mehrere Makros teilen.
 - Signalverlust: einfach keine Rahmen mehr senden (Makro mit `simulator.sleep(...)`); Löschen: `T.alleLoeschen()`.
 - Schalter und Knüppel: Befehle `setSwitch I V` und `setAnalog I V`, Tasten mit `press`, Tippen mit `touch X Y`.
+- Nachkommastellen: `T.sensor(name, phys, app, einheit, höchst, dezimalen)` setzt `decimals` und `protocolDecimals`
+  (Rohwert 1260 mit 2 Dezimalen = 12,60). `protocolDecimals` geht beim Neuladen des Modells verloren.
+- `reload SCRIPTS` lässt ein laufendes Widget im Simulator stehen (keine Aktualisierung mehr). Danach das Modell neu
+  laden: `loadModel model01.bin`.
+- Grundstand gibt es nur für X18RS. Auf X20RS (`--radio X20RS-EU`) kommen beim ersten Start Sprachfrage,
+  «Speicherfehler, Standard wiederhergestellt» und die Checkliste: von Hand bestätigen, dann Schritt 2.
+- Lua-Tests laufen mit Lua 5.4 und 5.5.
 - Sensorsuche des Luas: Das Lua findet die mit `T.sensor` angelegten Sensoren; die Suche läuft in Schritten,
   einzelne Felder können einige Sekunden später erscheinen.
 

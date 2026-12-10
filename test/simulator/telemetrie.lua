@@ -16,6 +16,8 @@ end
 function T.RSSI(prozent) return { 0x18, 0xF101, prozent } end          -- Empfänger-RSSI (dB-Wert)
 function T.VFR(prozent) return { 0x1A, 0xF010, prozent } end           -- VFR in % (an den DIY-Sensor aus T.sensor)
 function T.RXVFR(prozent) return { 0x1A, 0xF011, prozent } end         -- RX VFR in %
+-- protocolDecimals geht beim Neuladen des Modells verloren: T.sensor in jedem Makro aufrufen (legt nichts doppelt an,
+-- setzt die Dezimalen aber nur bei Neuanlage; nach dem Neuladen also Sensor löschen und neu anlegen).
 -- DIY-Sensor anlegen, falls es noch keinen mit diesem Namen gibt; gibt den Sensor zurück (oder nil, wenn vorhanden)
 function T.sensor(name, phys, app, einheit, hoechst, dezimalen)
   for _, q in ipairs(system.getSources(CATEGORY_TELEMETRY_SENSOR)) do
@@ -24,7 +26,10 @@ function T.sensor(name, phys, app, einheit, hoechst, dezimalen)
   local s = model.createSensor({ type = SENSOR_TYPE_DIY })
   s:name(name) s:physId(phys) s:appId(app)
   if einheit then s:unit(einheit) end
-  if dezimalen then s:decimals(dezimalen) end
+  if dezimalen then                       -- Rohwert 1260 mit 2 Dezimalen = 12,60; beides nötig (gemessen 26.2.0)
+    s:decimals(dezimalen)
+    if s.protocolDecimals then s:protocolDecimals(dezimalen) end
+  end
   if hoechst then s:maximum(hoechst) end
   return s
 end

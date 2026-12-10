@@ -21,7 +21,7 @@ Die Einstellungen des Widgets öffnest du über Bildschirme › Bildschirm wähl
 | BEC-Spannung | BEC bzw. Empfängerversorgung |
 | Zellenspannung | je Zelle; ein Zellensensor (FLVSS) geht auch; leer geht, wenn *Zellen* eingestellt ist |
 | Verbrauch mAh | verbrauchte Kapazität |
-| RSSI | Empfangsbalken |
+| Empfang (VFR) | Empfang: VFR in % (die Suche nimmt zuerst VFR 0xF010, dann RX VFR 0xF011, sonst RSSI in dB). Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt Heli selbst auf VFR; eine von Hand gewählte Quelle bleibt |
 | PID-Profil, Raten-Profil | nicht nötig |
 
 ## Weitere Gruppen

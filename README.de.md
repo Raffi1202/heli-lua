@@ -57,6 +57,14 @@ Alles Weitere: **Anleitung** [`docs/Heli - Anleitung.pdf`](docs/Heli%20-%20Anlei
 [`docs/Heli - Manual.pdf`](docs/Heli%20-%20Manual.pdf)).
 Fehler und Wünsche: **Issues › New issue** (Vorlagen «Fehler / Bug» und «Wunsch / Idee»).
 
+**Installation aus dem Quellcode:** Ordner `src/heli` aus diesem Repository auf die SD-Karte der Funke nach `scripts/heli` kopieren, Funke neu starten und das Widget **Heli** wählen.
+
+**Empfang:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB (das Menüfeld heisst «Empfang (VFR)»). Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt Heli selbst auf VFR (auch bei «Suchen»). Eine von Hand im Menü gewählte Quelle bleibt immer.
+
+## Tests
+
+Tests, Simulator-Treiber und Aufrufe: [test/LIESMICH.md](test/LIESMICH.md).
+
 ## Sender
 
 | Display | Sender |

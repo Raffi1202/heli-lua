@@ -31,6 +31,14 @@ values with two thresholds each (orange display, red with tone, vibration and vo
 5. In the widget menu tap **Search** («Find sensors automatically»), check the sensors, set cells, capacity and battery type.
 
 Manual: `docs/Heli - Manual.pdf` (German: `docs/Heli - Anleitung.pdf`).
+
+**Installing from source:** copy the folder `src/heli` from this repository to the radio's SD card as `scripts/heli`, restart the radio and choose the widget **Heli**.
+
+**Reception:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB (the menu field is called «Signal (VFR)»). If the search entered RSSI and VFR shows up later, Heli switches to VFR by itself (also on «Search»). A source chosen by hand in the menu always stays.
+
+## Tests
+
+Tests, the simulator driver and how to run them: [test/LIESMICH.md](test/LIESMICH.md).
 Report bugs with the issue template «Fehler / Bug» (English is fine).
 
 ## What's new

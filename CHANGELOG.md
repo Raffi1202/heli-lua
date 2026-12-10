@@ -1,10 +1,18 @@
-# Versionen von Heli RF
+# Versionen von Heli
 
 Die Versionsnummer steht in `src/heli/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im Paket für
 die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suite als Versionshinweis. Die Stände vor 1.5.0
 sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stammen vom 17.11.2026.
 
 *Older entries (1.12.0 and before) in German.*
+
+## Unveröffentlicht
+
+- Empfang: Hat die Suche RSSI eingetragen, weil VFR noch fehlte, merkt sich Heli das (Format 9, steckt im Platz von `sprache`). Erscheint später VFR (0xF010, sonst 0xF011), ersetzt Heli das RSSI selbst, bei der automatischen Suche und bei «Suchen». Eine von Hand gewählte Quelle bleibt.
+- Anzeige: Bei VFR «VFR 97 %», sonst «RSSI 80 dB» in Kachel, Kompaktleiste und Kopfleiste (Feld VFR zeigt ohne VFR den RSSI); Studio-Wert «rssi» nimmt die Einheit der Quelle.
+- Suche: Die Meldung «Suche: 0 neu zugewiesen» erscheint nicht mehr; die automatische Suche läuft nach Läufen ohne Fund seltener (3 s, 10 s, 30 s) und endet, wenn alle Felder belegt sind. Nach «Sensoren löschen» und neuem Entdecken nimmt «Suchen» die neuen Sensoren für gespeicherte Felder.
+- Tests: Simulator-Treiber, Grundstand und Testmodell liegen jetzt in `test/simulator/`, die Testdateien zum Format 2 in `test/format2-testdateien/`; neu `test/empfang_sim.py`, `test/LIESMICH.md`.
+- Docs: Installation aus dem Quellcode und Empfangsregel in README und Wiki.
 
 ## 1.20.0 (30.11.2026)
 

@@ -12,7 +12,7 @@ local MAX_FLUEGE = 20            -- so viele Flüge bleiben in der Liste
 local QUELLEN = {
   { "qProz", "Akku %", "Battery %" }, { "qVolt", "Akkuspannung", "Battery voltage" }, { "qRpm", "Drehzahl", "Head speed" },
   { "qStrom", "Strom", "Current" }, { "qTemp", "Reglertemperatur", "ESC temperature" }, { "qBec", "BEC-Spannung", "BEC voltage" },
-  { "qZelle", "Zellenspannung", "Cell voltage" }, { "qMah", "Verbrauch mAh", "Used capacity mAh" }, { "qRssi", "RSSI", "RSSI" },
+  { "qZelle", "Zellenspannung", "Cell voltage" }, { "qMah", "Verbrauch mAh", "Used capacity mAh" }, { "qRssi", "Empfang (VFR)", "Signal (VFR)" },
   { "qGas", "Gaskanal", "Throttle channel" }, { "qPid", "PID-Profil", "PID profile" }, { "qRate", "Raten-Profil", "Rate profile" },
   { "qAkkuProfil", "Akku-Profil", "Battery profile" },   -- nicht mehr benutzt (seit 1.4.1); nur noch zum Lesen der Formate 1–4, ab Format 5 nicht gespeichert
   { "qMotor", "Motorschalter", "Motor switch" },     -- ab Format 3
@@ -667,6 +667,11 @@ local function lesen(w, now)
   local function s(q) if tele then return zahl(q) end return nil end
   v.volt, v.rpm, v.strom, v.temp = s(c.qVolt), s(c.qRpm), s(c.qStrom), s(c.qTemp)
   v.bec, v.mahRoh, v.rssi = s(c.qBec), s(c.qMah), s(c.qRssi)
+  if c.qRssi ~= w.rssiQ then                       -- 1.20.1: Einheit des Empfangssensors (VFR in %, RSSI in dB), nur bei Wechsel
+    w.rssiQ = c.qRssi
+    local okU, u = pcall(function() return c.qRssi:unit() end)
+    w.rssiEh = (okU and UNIT_PERCENT ~= nil and u == UNIT_PERCENT) and "%" or "dB"
+  end
   -- Verbrauch ab dem Nullpunkt. Zählt der Sensor selbst wieder von vorn (neuer Akku, erst nach 2 s am Stück
   -- geglaubt), gilt wieder sein Wert, und Akku % und Tiefstwerte beginnen neu.
   local roh = v.mahRoh
@@ -1605,7 +1610,7 @@ end
 -- Empfang), darunter die vier Ringe und acht Felder.
 -- 1.19.0 (Vorschau Bauart 1): Kopf, Meldezeile und Seitenzähler aus zeichnen.lua (wörtlich wie Glider)
 local KT = {
-  { ok = "OK", warnung = "WARNING", alarm = "ALARM", empfang = "RSSI", seite1 = "Page", seite2 = "Page",
+  { ok = "OK", warnung = "WARNING", alarm = "ALARM", empfang = "Signal", seite1 = "Page", seite2 = "Page",
     motorLaeuft = "ARMED", motorAus = "SAFE", motorEin = "ON", motorLaeuftK = "ARMED", motorAusK = "SAFE", motorEinK = "ON" },
   { ok = "OK", warnung = "WARNUNG", alarm = "ALARM", empfang = "Empfang", seite1 = "Seite", seite2 = "Seite",
     motorLaeuft = "SCHARF", motorAus = "SICHER", motorEin = "EIN", motorLaeuftK = "SCHARF", motorAusK = "SICHER", motorEinK = "EIN" },
@@ -1717,7 +1722,7 @@ local function kompaktLeiste(w, W, H, T)
   local zt = Z.zeit(q.flug.t)
   Z.text(L, x, sb / 2, zt, 22, C.text, LEFT)
   x = x + Z.breite(L, zt, 22) + 12 * s
-  local rt = v.rssi and ((L.klein and "" or (TT.empfang .. " ")) .. string.format("%.0f %%", v.rssi)) or nil
+  local rt = v.rssi and ((L.klein and "" or (TT.empfang .. " ")) .. string.format("%.0f %s", v.rssi, w.rssiEh or "dB")) or nil
   local rb = 0
   if rt then
     rb = Z.breite(L, rt, 16)
@@ -1789,7 +1794,7 @@ local function kompakt(w, W, H, T, f)
   feld(3, 0, T.bec, f(v.bec, 1, "  V"), v.becTief and (T.tief .. " " .. f(v.becTief, 1, " V")) or nil,
     stufenFarbe(v.st.bec, nil), nil, v.al.bec)
   feld(0, 1, T.modus, v.modus or "--", nil, C.gruen, C.gruen)
-  feld(1, 1, T.empfang, v.rssi and f(v.rssi, 0, "  dB") or "--", nil, nil, nil)
+  feld(1, 1, T.empfang, v.rssi and f(v.rssi, 0, "  " .. (w.rssiEh or "dB")) or "--", nil, nil, nil)
   feld(2, 1, T.leistung, (v.volt and v.strom) and f(v.volt * v.strom, 0, "  W") or "--", nil, nil, nil)
   local fx, fy = feld(3, 1, T.fluegeK, ganz(w.fluege), w.akt and (w.akt.pause and T.pause or T.laeuft) or nil, nil, nil)
   ziel(fx, fy, b4, hf, "seite2")

@@ -29,7 +29,7 @@ return function(w, KEN, gut)
     qRpm = { "rpm", "esc_rpm" },
     qProz = { "kraftstoff" },
     qMah = { "esc_mah", "rb_bat1_mah" },
-    qRssi = { "rssi", "rx_rssi1", "d_rssi" },
+    qRssi = { "vfr", "rx_vfr", "rssi", "rx_rssi1", "d_rssi" },   -- 1.20.1: VFR vor RSSI
   }
   local REIHE = { "qRpm", "qVolt", "qZelle", "qStrom", "qTemp", "qBec", "qProz", "qMah", "qRssi" }
   -- Standard-Physical-ID je Gerät (Tabelle, Ethos-Handbuch 26.2): Vorsilbe des Schlüssels -> ID
@@ -131,7 +131,7 @@ return function(w, KEN, gut)
     end },
     { "qPid", function(nm) return hat(nm, "pid prof", "pid_prof", "pidprof") end },
     { "qRate", function(nm) return hat(nm, "rate prof", "rate_prof", "rateprof", "rates prof") end },
-    { "qRssi", function(nm) return hat(nm, "rssi") end },
+    { "qRssi", function(nm) return hat(nm, "vfr", "rssi") end },
     { "qBec", function(nm, u)
       return hat(nm, "bec") and not hat(nm, "temp", "tmp", "curr", "strom") and (UNIT_VOLT == nil or u == nil or u == UNIT_VOLT)
     end },

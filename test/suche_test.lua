@@ -159,6 +159,17 @@ do
   pruef("ohne Kennung: Akkuspannung, Strom, mAh über Name/Einheit", w.cfg.qVolt == vb and w.cfg.qStrom == cu and w.cfg.qMah == cap,
     nm(w.cfg.qVolt) .. " " .. nm(w.cfg.qStrom) .. " " .. nm(w.cfg.qMah))
 end
+-- 1.20.1 Empfang: VFR 0xF010 vor RSSI 0xF101; ohne VFR RX VFR 0xF011, sonst RSSI
+do
+  local vfr, rxvfr, rssi = S("VFR 2.4G", 0xF010, 0, 0x1A, UNIT_PERCENT, 99), S("RX VFR", 0xF011, 0, 0x1A, UNIT_PERCENT, 97),
+    S("RSSI 2.4G", 0xF101, 0, 0x18, UNIT_DB, 80)
+  local w = lauf({ rssi, vfr })
+  pruef("Empfang: VFR vor RSSI", w.cfg.qRssi == vfr, nm(w.cfg.qRssi))
+  w = lauf({ rssi, rxvfr })
+  pruef("Empfang: RX VFR vor RSSI", w.cfg.qRssi == rxvfr, nm(w.cfg.qRssi))
+  w = lauf({ rssi })
+  pruef("Empfang: ohne VFR RSSI", w.cfg.qRssi == rssi, nm(w.cfg.qRssi))
+end
 print("höchste Befehlszahl je Aufruf: " .. MAXBEFEHLE)
 pruef("Befehle je Aufruf unter 10 000", MAXBEFEHLE < 10000)
 print(fehler == 0 and "ALLE FÄLLE BESTANDEN" or (fehler .. " FEHLER"))

@@ -22,9 +22,9 @@ local gut = function(v) if type(v) == "number" and v == v then return v end retu
 local suche = dofile(DIR .. "suche.lua")
 MAXBEFEHLE = 0
 local fehler = 0
-local function lauf(liste, cfg)
+local function lauf(liste, cfg, ersetzen)
   LISTE = liste
-  local w = { cfg = cfg or {} }
+  local w = { cfg = cfg or {}, sucheErsetzen = ersetzen }   -- ersetzen = true: wie «Suchen» im Menü
   -- wie am Sender: Laden + Index ist ein Aufruf, danach je Weckruf ein Schritt; Befehle je Aufruf zählen
   local function gezaehlt(f)
     local z = 0
@@ -170,36 +170,49 @@ do
   w = lauf({ rssi })
   pruef("Empfang: ohne VFR RSSI", w.cfg.qRssi == rssi, nm(w.cfg.qRssi))
 end
--- Empfang automatisch auf VFR: RSSI vom Suchlauf bekommt den Merker rssiAuto und weicht später VFR
+-- Empfang (Korrektur 3): Im Betrieb wechselt die Quelle nie. RSSI vom Suchlauf bekommt den Merker rssiAuto; VFR ersetzt es
+-- nur beim Druck auf «Suchen». Die automatische Suche füllt nur leere Felder.
 do
   local vfr, rssi = S("VFR 2.4G", 0xF010, 0, 0x1A, UNIT_PERCENT, 99), S("RSSI 2.4G", 0xF101, 0, 0x18, UNIT_DB, 80)
   local w, n = lauf({ rssi })
-  pruef("Auto-VFR: RSSI zuerst, Merker gesetzt", w.cfg.qRssi == rssi and w.cfg.rssiAuto == 1 and n == 1, nm(w.cfg.qRssi))
-  w, n = lauf({ rssi, vfr }, w.cfg)
-  pruef("Auto-VFR: VFR erscheint später, ersetzt RSSI, Merker gelöscht", w.cfg.qRssi == vfr and w.cfg.rssiAuto == 0 and n == 1, nm(w.cfg.qRssi))
-  w, n = lauf({ rssi, vfr }, w.cfg)
-  pruef("Auto-VFR: VFR bleibt bei weiterer Suche", w.cfg.qRssi == vfr and n == 0, nm(w.cfg.qRssi))
-  -- von Hand gewähltes RSSI (kein Merker) bleibt, auch wenn VFR da ist
+  pruef("Empfang: RSSI zuerst, Merker gesetzt", w.cfg.qRssi == rssi and w.cfg.rssiAuto == 1 and n == 1, nm(w.cfg.qRssi))
+  -- Hintergrundsuche (periodisch, ohne «Suchen»): VFR erscheint, das Feld bleibt RSSI mit Merker
+  local cfg = w.cfg
+  for i = 1, 5 do w, n = lauf({ rssi, vfr }, cfg) end
+  pruef("Empfang: Hintergrundsuche ersetzt RSSI nicht (Merker bleibt)", cfg.qRssi == rssi and cfg.rssiAuto == 1 and n == 0, nm(cfg.qRssi))
+  -- «Suchen»: Feld wird VFR, Merker gelöscht
+  w, n = lauf({ rssi, vfr }, cfg, true)
+  pruef("Empfang: «Suchen» ersetzt RSSI durch VFR, Merker gelöscht", cfg.qRssi == vfr and cfg.rssiAuto == 0 and n == 1, nm(cfg.qRssi))
+  w, n = lauf({ rssi, vfr }, cfg, true)
+  pruef("Empfang: VFR bleibt bei weiterem «Suchen»", cfg.qRssi == vfr and n == 0, nm(cfg.qRssi))
+  -- Handwahl bleibt, auch bei «Suchen»
+  w, n = lauf({ rssi, vfr }, { qRssi = rssi, rssiAuto = 0 }, true)
+  pruef("Empfang: Wahl von Hand bleibt bei «Suchen»", w.cfg.qRssi == rssi and n == 0, nm(w.cfg.qRssi))
   w, n = lauf({ rssi, vfr }, { qRssi = rssi, rssiAuto = 0 })
-  pruef("Auto-VFR: Wahl von Hand bleibt", w.cfg.qRssi == rssi and n == 0, nm(w.cfg.qRssi))
-  w = lauf({ rssi, vfr }, { qRssi = rssi })
-  pruef("Auto-VFR: Feld ohne Merker bleibt", w.cfg.qRssi == rssi, nm(w.cfg.qRssi))
-  -- VFR schon beim ersten Lauf da: kein Merker; ohne VFR RX VFR vor RSSI auch beim Tausch
+  pruef("Empfang: Wahl von Hand bleibt bei Hintergrundsuche", w.cfg.qRssi == rssi and n == 0, nm(w.cfg.qRssi))
+  w = lauf({ rssi, vfr }, { qRssi = rssi }, true)
+  pruef("Empfang: Feld ohne Merker bleibt bei «Suchen»", w.cfg.qRssi == rssi, nm(w.cfg.qRssi))
+  -- VFR schon beim ersten Lauf da: kein Merker
   w = lauf({ rssi, vfr })
-  pruef("Auto-VFR: VFR gleich beim ersten Lauf, kein Merker", w.cfg.qRssi == vfr and w.cfg.rssiAuto == 0)
+  pruef("Empfang: VFR gleich beim ersten Lauf, kein Merker", w.cfg.qRssi == vfr and w.cfg.rssiAuto == 0)
+  -- RX VFR ersetzt bei «Suchen» das RSSI, wenn VFR fehlt; die Hintergrundsuche nicht
   local rx = S("RX VFR", 0xF011, 0, 0x1A, UNIT_PERCENT, 97)
   w = lauf({ rssi })
   w = lauf({ rssi, rx }, w.cfg)
-  pruef("Auto-VFR: RX VFR ersetzt RSSI, wenn VFR fehlt", w.cfg.qRssi == rx and w.cfg.rssiAuto == 0, nm(w.cfg.qRssi))
+  pruef("Empfang: RX VFR ersetzt RSSI nicht in der Hintergrundsuche", w.cfg.qRssi == rssi and w.cfg.rssiAuto == 1, nm(w.cfg.qRssi))
+  w = lauf({ rssi, rx }, w.cfg, true)
+  pruef("Empfang: RX VFR ersetzt RSSI bei «Suchen»", w.cfg.qRssi == rx and w.cfg.rssiAuto == 0, nm(w.cfg.qRssi))
 end
--- nach «Sensoren löschen» und neuem Entdecken: gespeicherte Quelle zeigt auf ein altes Objekt, die Suche nimmt das neue
+-- «Füllen» bleibt erlaubt: ein geleertes Feld füllt die Hintergrundsuche wieder (jedes Feld, nicht nur Empfang)
 do
-  local alt = S("ESC Spannung", 0x0B50, 0, 0x0A, UNIT_VOLT, 0)
-  local neu = S("ESC Spannung", 0x0B50, 0, 0x0A, UNIT_VOLT, 22)
-  local w = lauf({ neu }, { qVolt = alt })
-  pruef("Neu entdeckt: altes Sensorobjekt durch das neue ersetzt", w.cfg.qVolt == neu, nm(w.cfg.qVolt))
-  w = lauf({ neu }, { qVolt = neu })
-  pruef("Neu entdeckt: gleiches Objekt bleibt", w.cfg.qVolt == neu)
+  local u, rssi = S("ESC Spannung", 0x0B50, 0, 0x0A, UNIT_VOLT, 22), S("RSSI 2.4G", 0xF101, 0, 0x18, UNIT_DB, 80)
+  local w, n = lauf({ u, rssi }, { qVolt = nil, qRssi = nil })
+  pruef("Füllen: leere Felder werden von der Hintergrundsuche gefüllt", w.cfg.qVolt == u and w.cfg.qRssi == rssi and n == 2)
+  -- belegtes Feld wird nie ersetzt, auch wenn ein besserer Sensor da ist
+  local u2 = S("ESC Spannung", 0x0B51, 0, 0x0B, UNIT_VOLT, 23)
+  local alt = S("Eigene Spannung", 0x5000, nil, 0, UNIT_VOLT, 1)
+  w, n = lauf({ u, u2, rssi }, { qVolt = alt })
+  pruef("Füllen: belegte Quelle wird nie ersetzt", w.cfg.qVolt == alt, nm(w.cfg.qVolt))
 end
 print("höchste Befehlszahl je Aufruf: " .. MAXBEFEHLE)
 pruef("Befehle je Aufruf unter 10 000", MAXBEFEHLE < 10000)

@@ -59,7 +59,7 @@ Fehler und Wünsche: **Issues › New issue** (Vorlagen «Fehler / Bug» und «W
 
 **Installation aus dem Quellcode:** Ordner `src/heli` aus diesem Repository auf die SD-Karte der Funke nach `scripts/heli` kopieren, Funke neu starten und das Widget **Heli** wählen.
 
-**Empfang:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB (das Menüfeld heisst «Empfang (VFR)»). Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt Heli selbst auf VFR (auch bei «Suchen»). Eine von Hand im Menü gewählte Quelle bleibt immer.
+**Empfang:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB (das Menüfeld heisst «Empfang (VFR)»). Beim Einrichten und bei «Suchen» nimmt Heli VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie (die automatische Suche füllt nur leere Felder). Eine von Hand im Menü gewählte Quelle bleibt immer. Wird ein Sensor in Ethos gelöscht, leert Heli das Feld (Anzeige `--`, Menü «---»); «Suchen» oder die Suche füllt es wieder.
 
 ## Tests
 

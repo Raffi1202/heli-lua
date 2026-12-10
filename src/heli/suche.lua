@@ -13,9 +13,10 @@
 -- ab («Max instructions count reached», X18RS 26.2, 20.11.2026). kennung.lua wird einmal nach Bereich (16 AppIDs)
 -- in einen Index umgebaut, je Sensor zählen nur die Einträge seines Bereichs.
 -- w.hinweise[feld] = { anzahl, name } bei Mehrdeutigkeit.
--- Empfang: Trägt die Suche RSSI ein (weil noch kein VFR da ist), merkt sie sich das in c.rssiAuto = 1. Ein späterer Lauf
--- ersetzt dieses RSSI durch VFR (0xF010, sonst 0xF011) und löscht den Merker. Von Hand gewählte Quellen haben den Merker
--- nicht (das Menü löscht ihn) und bleiben immer.
+-- Empfang: Trägt die Suche RSSI ein (weil noch kein VFR da ist), merkt sie sich das in c.rssiAuto = 1. Nur wenn der Nutzer
+-- im Menü «Suchen» drückt (w.sucheErsetzen), ersetzt der Lauf dieses RSSI durch VFR (0xF010, sonst 0xF011) und löscht den
+-- Merker. Die automatische Suche (auch die periodische) füllt nur leere Felder und ersetzt nie eine belegte Quelle.
+-- Von Hand gewählte Quellen haben den Merker nicht (das Menü löscht ihn) und bleiben immer. Im Betrieb wechselt die Quelle nie.
 local SCHUB = 10
 return function(w, KEN, gut)
   local c = w.cfg
@@ -208,23 +209,7 @@ return function(w, KEN, gut)
       end
       return false, n
     elseif phase == 4 then                           -- Stufe 1: Kennung (nur Nachschlagen, wenige Befehle)
-      -- Nach «Sensoren löschen» und neuem Entdecken zeigen gespeicherte Quellen auf alte Sensorobjekte (Anzeige 0 statt «--»):
-      -- steht ein Feld auf einem Sensor, der nicht mehr in der Liste ist, gilt der neue Sensor mit gleicher AppID,
-      -- Physical ID und gleichem Namen.
-      for _, feld in ipairs(REIHE) do
-        local alt = c[feld]
-        if alt ~= nil then
-          local da = false
-          for _, s in ipairs(S) do if s.q == alt then da = true break end end
-          if not da then
-            local a, p, nm = rufe(alt, "appId"), rufe(alt, "physId"), rufe(alt, "name")
-            for _, s in ipairs(S) do
-              if s.id == a and s.phys == p and s.roh == nm and s.id ~= nil then c[feld] = s.q s.vergeben = true n = n + 1 break end
-            end
-          end
-        end
-      end
-      if c.rssiAuto == 1 and c.qRssi ~= nil then       -- automatisch gesetztes RSSI durch VFR ersetzen
+      if w.sucheErsetzen and c.rssiAuto == 1 and c.qRssi ~= nil then   -- nur bei «Suchen»: von der Suche gesetztes RSSI durch VFR ersetzen
         local neu = nil
         for _, k in ipairs({ "vfr", "rx_vfr" }) do
           for _, s in ipairs(nachSchluessel[k] or {}) do

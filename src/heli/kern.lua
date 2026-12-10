@@ -534,7 +534,7 @@ local function sucheSchritt(w)
   if not w.lauf then return nil end
   local ok, fertig, n = pcall(w.lauf)
   if ok and not fertig then return nil end
-  w.lauf = nil
+  w.lauf, w.sucheErsetzen = nil, nil
   collectgarbage()
   if not ok then error(fertig, 0) end
   if (n or 0) > 0 and model and model.dirty then pcall(model.dirty) end
@@ -1296,14 +1296,8 @@ function K.wecke(w)
     end
     if VFRF and VFRF(w, now) then schwer = true end
   end
-  -- Empfang: hat der Suchlauf RSSI eingetragen (Merker rssiAuto) und ist jetzt VFR da, tritt VFR an die Stelle des RSSI.
-  -- Von Hand gewählte Quellen haben keinen Merker und bleiben.
-  if w.qVfr and w.cfg.rssiAuto == 1 and w.cfg.qRssi ~= w.qVfr then
-    w.cfg.qRssi, w.cfg.rssiAuto = w.qVfr, 0
-    if w.hinweise then w.hinweise.qRssi = nil end
-    if model and model.dirty then pcall(model.dirty) end
-    print("Heli: Empfang: VFR statt RSSI")
-  end
+  -- Empfang: Im Betrieb wechselt die Quelle nie. VFR ersetzt ein von der Suche gesetztes RSSI nur beim Druck auf «Suchen»
+  -- (w.sucheErsetzen, siehe suche.lua); die automatische Suche füllt nur leere Felder.
   -- Plätze der sichtbaren Studio-Ansicht vorbereiten (paint zeichnet nur), je Aufruf höchstens 4
   if not schwer and w.studio and ANSICHT and ZS and w.seite ~= 2 then
     local a = ansichtFuer(w, w.fensterJetzt)
@@ -2304,6 +2298,7 @@ function K.menue(w)
 
   local kopfzeile = form.addLine(tr("Sensoren automatisch suchen", "Find sensors automatically"))
   form.addButton(kopfzeile, nil, { text = tr("Suchen", "Search"), press = function()
+    w.sucheErsetzen = true                              -- nur «Suchen» darf ein von der Suche gesetztes RSSI durch VFR ersetzen
     local ok, e = pcall(sucheStart, w)
     if not ok then print("Heli: Suche: Fehler " .. tostring(e)) return end
     -- Die Suche läuft in Schritten; der Dialog treibt sie an (auch der Weckruf des Widgets) und schliesst sich am Ende.

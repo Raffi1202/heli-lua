@@ -21,7 +21,7 @@ Open the widget's settings via Screens › choose the screen › tap into the wi
 | BEC voltage | BEC or receiver supply |
 | Cell voltage | per cell; a cell sensor (FLVSS) works too; empty works if *Cells* is set |
 | Used capacity mAh | capacity used |
-| Signal (VFR) | reception: VFR in % (search takes VFR 0xF010, then RX VFR 0xF011, otherwise RSSI in dB). If the search entered RSSI and VFR shows up later, Heli switches to VFR by itself; a source chosen by hand stays |
+| Signal (VFR) | reception: VFR in % (search takes VFR 0xF010, then RX VFR 0xF011, otherwise RSSI in dB). When setting up and on «Search», Heli takes VFR instead of an RSSI set by the search; during operation the source never changes; a source chosen by hand stays |
 | PID profile, Rate profile | optional |
 
 ## Other groups

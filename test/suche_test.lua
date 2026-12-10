@@ -170,6 +170,37 @@ do
   w = lauf({ rssi })
   pruef("Empfang: ohne VFR RSSI", w.cfg.qRssi == rssi, nm(w.cfg.qRssi))
 end
+-- Empfang automatisch auf VFR: RSSI vom Suchlauf bekommt den Merker rssiAuto und weicht später VFR
+do
+  local vfr, rssi = S("VFR 2.4G", 0xF010, 0, 0x1A, UNIT_PERCENT, 99), S("RSSI 2.4G", 0xF101, 0, 0x18, UNIT_DB, 80)
+  local w, n = lauf({ rssi })
+  pruef("Auto-VFR: RSSI zuerst, Merker gesetzt", w.cfg.qRssi == rssi and w.cfg.rssiAuto == 1 and n == 1, nm(w.cfg.qRssi))
+  w, n = lauf({ rssi, vfr }, w.cfg)
+  pruef("Auto-VFR: VFR erscheint später, ersetzt RSSI, Merker gelöscht", w.cfg.qRssi == vfr and w.cfg.rssiAuto == 0 and n == 1, nm(w.cfg.qRssi))
+  w, n = lauf({ rssi, vfr }, w.cfg)
+  pruef("Auto-VFR: VFR bleibt bei weiterer Suche", w.cfg.qRssi == vfr and n == 0, nm(w.cfg.qRssi))
+  -- von Hand gewähltes RSSI (kein Merker) bleibt, auch wenn VFR da ist
+  w, n = lauf({ rssi, vfr }, { qRssi = rssi, rssiAuto = 0 })
+  pruef("Auto-VFR: Wahl von Hand bleibt", w.cfg.qRssi == rssi and n == 0, nm(w.cfg.qRssi))
+  w = lauf({ rssi, vfr }, { qRssi = rssi })
+  pruef("Auto-VFR: Feld ohne Merker bleibt", w.cfg.qRssi == rssi, nm(w.cfg.qRssi))
+  -- VFR schon beim ersten Lauf da: kein Merker; ohne VFR RX VFR vor RSSI auch beim Tausch
+  w = lauf({ rssi, vfr })
+  pruef("Auto-VFR: VFR gleich beim ersten Lauf, kein Merker", w.cfg.qRssi == vfr and w.cfg.rssiAuto == 0)
+  local rx = S("RX VFR", 0xF011, 0, 0x1A, UNIT_PERCENT, 97)
+  w = lauf({ rssi })
+  w = lauf({ rssi, rx }, w.cfg)
+  pruef("Auto-VFR: RX VFR ersetzt RSSI, wenn VFR fehlt", w.cfg.qRssi == rx and w.cfg.rssiAuto == 0, nm(w.cfg.qRssi))
+end
+-- nach «Sensoren löschen» und neuem Entdecken: gespeicherte Quelle zeigt auf ein altes Objekt, die Suche nimmt das neue
+do
+  local alt = S("ESC Spannung", 0x0B50, 0, 0x0A, UNIT_VOLT, 0)
+  local neu = S("ESC Spannung", 0x0B50, 0, 0x0A, UNIT_VOLT, 22)
+  local w = lauf({ neu }, { qVolt = alt })
+  pruef("Neu entdeckt: altes Sensorobjekt durch das neue ersetzt", w.cfg.qVolt == neu, nm(w.cfg.qVolt))
+  w = lauf({ neu }, { qVolt = neu })
+  pruef("Neu entdeckt: gleiches Objekt bleibt", w.cfg.qVolt == neu)
+end
 print("höchste Befehlszahl je Aufruf: " .. MAXBEFEHLE)
 pruef("Befehle je Aufruf unter 10 000", MAXBEFEHLE < 10000)
 print(fehler == 0 and "ALLE FÄLLE BESTANDEN" or (fehler .. " FEHLER"))

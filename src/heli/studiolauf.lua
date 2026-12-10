@@ -90,6 +90,7 @@ function L.wert(w, key, art, s, sp)
     else x = v[f] end
     if type(x) ~= "number" then x = nil end
     eh, dez, name = d[2], d[3], d[sp == 2 and 7 or 8]
+    if s == "rssi" and w.rssiEh then eh = w.rssiEh end       -- VFR in %, RSSI in dB
   elseif art == "sensor" or art == "kanal" then
     local Q = S.quellen[key]
     if Q then

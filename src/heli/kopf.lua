@@ -11,7 +11,7 @@
 --   w.zustand ("ok"/"warnung"/"alarm"), w.stufe (2 = Alarm), w.blink   Pille Zustand (Alarm blinkt)
 --   w.phaseAnz (Text)                                                Pille Flugphase / Modus
 --   w.v.motor ("aus"/"ein"/"laeuft")                                 Pille Motor
---   w.v.vfr, w.v.rssi, w.v.lq (%), w.v.rx (V), w.v.sender (V)        Felder
+--   w.v.vfr, w.v.rssi (+ w.v.rssiEh), w.v.ersatz (Text «80 dB», wenn kein VFR da ist), w.v.lq (%), w.v.rx (V), w.v.sender (V)   Felder
 --   w.kopfZeit (s), w.kopfNr (Zahl), w.modell                        Felder Flugzeit, Flugnummer, Modellname
 --   w.seite, w.seiten                                                Seitenzähler
 local M = {}
@@ -35,8 +35,8 @@ local KURZ = { [1] = "VFR", [2] = "RSSI", [3] = "LQ", [4] = "RX", [7] = "", [10]
 -- Feldtext ohne Zeichen: Beschriftung (klein, Nebentext) und Wert; nil-Wert = Strich
 local function feldText(w, code, punkt)
   local v = w.v
-  if code == 1 then return v.vfr and string.format("%.0f %%", v.vfr)
-  elseif code == 2 then return v.rssi and string.format("%.0f %%", v.rssi)
+  if code == 1 then return v.vfr and string.format("%.0f %%", v.vfr) or v.ersatz   -- ohne VFR: RSSI mit Einheit (v.ersatz)
+  elseif code == 2 then return v.rssi and string.format("%.0f %s", v.rssi, v.rssiEh or "%")
   elseif code == 3 then return v.lq and string.format("%.0f %%", v.lq)
   elseif code == 4 then return v.rx and (string.format("%.1f", v.rx):gsub("%.", punkt and "." or ",") .. " V")
   elseif code == 7 then
@@ -142,6 +142,7 @@ function M.zeichne(w, L, Z)
         else bw = Z.strich(L, x, mitte, 16, C.grau, RIGHT) end
         x = x - bw
         local k = KURZ[code]
+        if code == 1 and not v.vfr and v.ersatz then k = "RSSI" end
         if k and k ~= "" then x = x - 4 * s - Z.text(L, x - 4 * s, mitte, k, 12, C.dim, RIGHT) end
         x = x - 16 * s
       end

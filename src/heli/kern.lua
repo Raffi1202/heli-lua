@@ -3,7 +3,7 @@
 local K = {}
 local floor, max, min = math.floor, math.max, math.min
 
-local FORMAT = 8                 -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen)
+local FORMAT = 9                 -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen)
 local HELL, farben, CD, SF = false, nil, nil, {}   -- Design (1.17.0): hell an? / Farbtabelle bauen (unten definiert)
 local DT_BILD = 0.2              -- Bild höchstens alle 0,2 s neu zeichnen
 local MAX_FLUEGE = 20            -- so viele Flüge bleiben in der Liste
@@ -19,7 +19,7 @@ local QUELLEN = {
 }
 
 -- Zahlen: Name, ab Werk, kleinster, grösster Wert (Reihenfolge = Reihenfolge im Speicher, Neues nur ans Ende)
-local OHNE_PLATZ = { mAus = true, akkutyp = true, design = true }   -- ab Format 7/8 ohne eigenen Platz im storage
+local OHNE_PLATZ = { mAus = true, akkutyp = true, design = true, rssiAuto = true }   -- ab Format 7/8/9 ohne eigenen Platz im storage
 local ZAHLEN = {
   { "zellen", 0, 0, 14 }, { "kapaz", 0, 0, 30000 },
   { "rpmMax", 2400, 500, 6000 }, { "aMax", 250, 10, 500 }, { "tMax", 100, 50, 150 },
@@ -49,6 +49,10 @@ local ZAHLEN = {
   { "studio", 0, 0, 16777215 },
   -- ab Format 8: Design 0 wie Funke, 1 hell, 2 dunkel; steckt im Platz von sprache (sprache + 3 × design), kein eigener Platz
   { "design", 0, 0, 2 },
+  -- ab Format 9: Merker «Empfang vom Suchlauf auf RSSI gesetzt» (1 = ja: erscheint später VFR, ersetzt es das RSSI;
+  -- eine Wahl von Hand im Menü löscht den Merker). Als letztes Feld, aber ohne eigenen Platz (die Reserve von einem Wert
+  -- bleibt): steckt im Platz von sprache (sprache + 3 × design + 9 × rssiAuto).
+  { "rssiAuto", 0, 0, 1 },
 }
 -- Ältere Speicherformate werden weiter gelesen: Zahl der Quellen und Zahlen je Format
 -- Zellen-Alarm ab Werk je Akkutyp in 1/100 V: { orange, rot }. LiPo und LiHV 3,60 / 3,50 V, Li-Ion 3,10 / 3,00 V.
@@ -417,8 +421,8 @@ function K.lies(w)
   end
   local fmt = hol("fmt")
   local nq, nz
-  if fmt == 7 or fmt == FORMAT then
-    nq, nz = #quellenSpeicher(fmt), #ZAHLEN - 3          -- mAus, akkutyp und design ohne eigenen Platz
+  if fmt == 7 or fmt == 8 or fmt == FORMAT then
+    nq, nz = #quellenSpeicher(fmt), #ZAHLEN - 4          -- mAus, akkutyp, design und rssiAuto ohne eigenen Platz
   elseif fmt ~= nil and ALT[fmt] then
     nq, nz = ALT[fmt][1], ALT[fmt][2]
   else
@@ -441,9 +445,9 @@ function K.lies(w)
       local roh = floor(c.autoSek + 0.5)
       c.autoSek, c.akkutyp = roh % 32, 1 + roh // 32
     end
-    if fmt >= 8 and c.sprache then                      -- sprache + 3 × design zerlegen
+    if fmt >= 8 and c.sprache then                      -- sprache + 3 × design + 9 × rssiAuto zerlegen
       local roh = floor(c.sprache + 0.5)
-      c.sprache, c.design = roh % 3, roh // 3
+      c.sprache, c.design, c.rssiAuto = roh % 3, (roh // 3) % 3, roh // 9
     end
   else
     for i, f in ipairs(ZAHLEN) do
@@ -486,7 +490,7 @@ function K.schreibe(w)
     local x = e[f[1]] or f[2]
     if f[1] == "swAus" then x = x + 4 * (31 - (e.mAus or 31)) end   -- mAus im selben Platz
     if f[1] == "autoSek" then x = x + 32 * ((e.akkutyp or 1) - 1) end   -- akkutyp im selben Platz
-    if f[1] == "sprache" then x = x + 3 * (e.design or 0) end           -- design im selben Platz (ab Format 8)
+    if f[1] == "sprache" then x = x + 3 * (e.design or 0) + 9 * (c.rssiAuto or 0) end   -- design (ab Format 8) und Empfangs-Merker (ab Format 9) im selben Platz
     if f[1] == "studio" then x = c.studio or 0 end      -- Wahl der Studio-Datei gilt immer aus dem Widget
     if not OHNE_PLATZ[f[1]] then pcall(storage.write, "z" .. i, x) end
   end
@@ -515,6 +519,15 @@ local function sucheStart(w)
   local f2, e2 = loadfile("suche.lua")
   if not f2 then error(tostring(e2), 0) end
   w.lauf = f2()(w, ken, gut)
+end
+
+-- alle Sensorfelder belegt: die Suche hat nichts mehr zu tun
+local function alleBelegt(c)
+  for _, f in ipairs(QUELLEN) do
+    local n = f[1]
+    if n ~= "qGas" and n ~= "qMotor" and n ~= "qAkkuProfil" and c[n] == nil then return false end
+  end
+  return true
 end
 
 local function sucheSchritt(w)
@@ -671,6 +684,9 @@ local function lesen(w, now)
     w.rssiQ = c.qRssi
     local okU, u = pcall(function() return c.qRssi:unit() end)
     w.rssiEh = (okU and UNIT_PERCENT ~= nil and u == UNIT_PERCENT) and "%" or "dB"
+    -- Name vor dem Wert: «VFR» bei VFR (AppID 0xF010 / 0xF011), sonst «RSSI»
+    local okI, id = pcall(function() return c.qRssi:appId() end)
+    w.rssiNm = (okI and (id == 0xF010 or id == 0xF011)) and "VFR" or "RSSI"
   end
   -- Verbrauch ab dem Nullpunkt. Zählt der Sensor selbst wieder von vorn (neuer Akku, erst nach 2 s am Stück
   -- geglaubt), gilt wieder sein Wert, und Akku % und Tiefstwerte beginnen neu.
@@ -1280,6 +1296,14 @@ function K.wecke(w)
     end
     if VFRF and VFRF(w, now) then schwer = true end
   end
+  -- Empfang: hat der Suchlauf RSSI eingetragen (Merker rssiAuto) und ist jetzt VFR da, tritt VFR an die Stelle des RSSI.
+  -- Von Hand gewählte Quellen haben keinen Merker und bleiben.
+  if w.qVfr and w.cfg.rssiAuto == 1 and w.cfg.qRssi ~= w.qVfr then
+    w.cfg.qRssi, w.cfg.rssiAuto = w.qVfr, 0
+    if w.hinweise then w.hinweise.qRssi = nil end
+    if model and model.dirty then pcall(model.dirty) end
+    print("Heli: Empfang: VFR statt RSSI")
+  end
   -- Plätze der sichtbaren Studio-Ansicht vorbereiten (paint zeichnet nur), je Aufruf höchstens 4
   if not schwer and w.studio and ANSICHT and ZS and w.seite ~= 2 then
     local a = ansichtFuer(w, w.fensterJetzt)
@@ -1320,14 +1344,16 @@ function K.wecke(w)
     local okS, nS = pcall(sucheSchritt, w)
     if not okS or nS then
       w.tSuche = now
-      print("Heli: Suche: " .. (okS and (tostring(nS) .. " neu zugewiesen") or ("Fehler " .. tostring(nS))))
+      if nS ~= 0 then print("Heli: Suche: " .. (okS and (tostring(nS) .. " neu zugewiesen") or ("Fehler " .. tostring(nS)))) end
+      w.nLeer = (okS and nS == 0) and (w.nLeer or 0) + 1 or 0
     end
   elseif w.sucheKen then                                 -- zweiter Teil des Starts (sucheStart)
     if not pcall(sucheStart, w) then w.sucheKen = nil end
-  elseif w.autoOffen and w.v.tele and now - w.tSuche >= 3 then
+  elseif w.autoOffen and w.v.tele and now - w.tSuche >= ((w.nLeer or 0) < 2 and 3 or ((w.nLeer or 0) < 4 and 10 or 30)) then
+    -- Je Fund 3 s, nach 2 Läufen ohne neue Zuweisung 10 s, nach 4 Läufen 30 s Pause; Ende bei 10 Läufen oder wenn alle Felder belegt sind
     w.tSuche = now
     w.nSuche = w.nSuche + 1
-    if w.nSuche > 10 or (w.cfg.qRpm and w.cfg.qTemp) then w.autoOffen = false else pcall(sucheStart, w) end
+    if w.nSuche > 10 or (w.cfg.qRpm and w.cfg.qTemp) or alleBelegt(w.cfg) then w.autoOffen = false else pcall(sucheStart, w) end
   end
   if lcd.isVisible and not lcd.isVisible() then return end
   if now - w.tB >= DT_BILD then
@@ -1618,7 +1644,7 @@ local KT = {
 local ZK, ZL, KOPF = nil, nil, nil
 -- 1.20.0: Kopfleiste wählbar (kopf.lua wörtlich aus Glider). Werkseinstellung Heli: Zustand · Governor · Motor | VFR ·
 -- Senderakku. Codes wie in kopf.lua, nie umnummerieren. Gespeichert in der Datei des Modells (Zeile «kopf=»), nicht im
--- Widget-Speicher: FORMAT bleibt 8, eine Vorversion überliest die Zeile.
+-- Widget-Speicher: nichts davon steht dort, eine Vorversion überliest die Zeile.
 K.KOPF_WERK = { kp1 = 1, kp2 = 4, kp3 = 3, kf1 = 1, kf2 = 5, kf3 = 0 }
 K.KOPF_NAMEN = { "kp1", "kp2", "kp3", "kf1", "kf2", "kf3" }
 local GOV_KF = { grau = "grau", orange = "orange", gruen = "gruen", rot = "rot", neben = "dim" }
@@ -1658,7 +1684,11 @@ function K.kopfWerte(w, now)
   local r = v.rssi
   if r and r < 0 then r = r + 120 end                  -- dBm auf 0 … 100 (wie die Empfangsbalken bisher)
   p.v.rssi = r
-  p.v.vfr = w.qVfr and v.tele and zahl(w.qVfr) or nil
+  -- Quelle VFR (gewählt oder selbst gefunden): VFR in %; sonst RSSI mit Einheit als Ersatz (Code 1 zeigt dann «RSSI 80 dB»)
+  p.v.rssiEh = w.rssiEh
+  if w.rssiNm == "VFR" and r then p.v.vfr = v.rssi
+  else p.v.vfr = w.qVfr and v.tele and zahl(w.qVfr) or nil end
+  p.v.ersatz = (not p.v.vfr and v.rssi) and string.format("%.0f %s", v.rssi, w.rssiEh or "dB") or nil
   p.v.rx = v.bec                                        -- Empfängerakku = BEC-Spannung
   p.v.sender = v.sender
   p.gov = v.gov
@@ -1722,7 +1752,7 @@ local function kompaktLeiste(w, W, H, T)
   local zt = Z.zeit(q.flug.t)
   Z.text(L, x, sb / 2, zt, 22, C.text, LEFT)
   x = x + Z.breite(L, zt, 22) + 12 * s
-  local rt = v.rssi and ((L.klein and "" or (TT.empfang .. " ")) .. string.format("%.0f %s", v.rssi, w.rssiEh or "dB")) or nil
+  local rt = v.rssi and string.format("%s %.0f %s", w.rssiNm or "RSSI", v.rssi, w.rssiEh or "dB") or nil
   local rb = 0
   if rt then
     rb = Z.breite(L, rt, 16)
@@ -1794,7 +1824,7 @@ local function kompakt(w, W, H, T, f)
   feld(3, 0, T.bec, f(v.bec, 1, "  V"), v.becTief and (T.tief .. " " .. f(v.becTief, 1, " V")) or nil,
     stufenFarbe(v.st.bec, nil), nil, v.al.bec)
   feld(0, 1, T.modus, v.modus or "--", nil, C.gruen, C.gruen)
-  feld(1, 1, T.empfang, v.rssi and f(v.rssi, 0, "  " .. (w.rssiEh or "dB")) or "--", nil, nil, nil)
+  feld(1, 1, T.empfang, v.rssi and ((w.rssiNm or "RSSI") .. " " .. f(v.rssi, 0, "  " .. (w.rssiEh or "dB"))) or "--", nil, nil, nil)
   feld(2, 1, T.leistung, (v.volt and v.strom) and f(v.volt * v.strom, 0, "  W") or "--", nil, nil, nil)
   local fx, fy = feld(3, 1, T.fluegeK, ganz(w.fluege), w.akt and (w.akt.pause and T.pause or T.laeuft) or nil, nil, nil)
   ziel(fx, fy, b4, hf, "seite2")
@@ -2215,6 +2245,7 @@ function K.menue(w)
     end
     form.addSourceField(form.addLine(titel .. zusatz, panel), nil, function() return c[name] end, function(x)
       c[name] = istQuelle(x) and x or nil
+      if name == "qRssi" then c.rssiAuto = 0 end        -- Wahl von Hand bleibt, der Suchlauf tauscht sie nie aus
       if w.hinweise then w.hinweise[name] = nil end
       fertig()
     end)
@@ -2286,7 +2317,7 @@ function K.menue(w)
             if not pcall(sucheStart, w) then w.sucheKen = nil end
           elseif w.lauf then
             local okS, nS = pcall(sucheSchritt, w)
-            if not okS or nS then print("Heli: Suche: " .. (okS and (tostring(nS) .. " neu zugewiesen") or ("Fehler " .. tostring(nS)))) end
+            if not okS or (nS and nS ~= 0) then print("Heli: Suche: " .. (okS and (tostring(nS) .. " neu zugewiesen") or ("Fehler " .. tostring(nS)))) end
           end
           if not w.lauf and d then pcall(d.close, d) d = nil end
         end,

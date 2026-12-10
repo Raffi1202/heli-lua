@@ -49,6 +49,24 @@ for _, fall in ipairs({ { 1, 31 }, { 2, 0 }, { 3, 21 }, { 3, 0 }, { 1, 30 } }) d
   print(string.format("neu -> neu: swAus %d mAus %2d: %d Werte (Reserve %d), gelesen swAus %s mAus %s %s", fall[1], fall[2], n,
     GRENZE - n, tostring(w2.cfg.swAus), tostring(w2.cfg.mAus), ok and "ok" or "FEHLER"))
 end
+-- Format 9: Merker «Empfang vom Suchlauf auf RSSI gesetzt» (steckt im Platz von sprache), mit Sprache und Design
+for _, fall in ipairs({ { 0, 0, 0 }, { 2, 2, 1 }, { 1, 1, 1 }, { 2, 0, 1 }, { 1, 2, 0 } }) do
+  werte, pos = {}, 0
+  local w = { cfg = {} }
+  neuK.lies(w)
+  w.cfg.sprache, w.cfg.design, w.cfg.rssiAuto, w.cfg.qRssi = fall[1], fall[2], fall[3], q("RSSI")
+  neuK.schreibe(w)
+  local n = #werte
+  pos = 0
+  local w2 = { cfg = {} }
+  neuK.lies(w2)
+  local d = w2.cfg
+  local ok = d.sprache == fall[1] and d.design == fall[2] and d.rssiAuto == fall[3] and d.qRssi and d.qRssi:name() == "RSSI"
+    and n <= GRENZE - 1
+  if not ok then fehler = fehler + 1 end
+  print(string.format("neu -> neu: sprache %d design %d rssiAuto %d: %d Werte, gelesen %s/%s/%s %s", fall[1], fall[2], fall[3], n,
+    tostring(d.sprache), tostring(d.design), tostring(d.rssiAuto), ok and "ok" or "FEHLER"))
+end
 -- 1.13.0: Flugdaten von «Heli RF» (scripts/helirf/daten/) werden gelesen, wenn scripts/heli/daten/ nichts hat
 do
   local io_open, gelesen = io.open, {}

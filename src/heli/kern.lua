@@ -140,7 +140,14 @@ local function zahl(q, opt)
   -- (gemessen, Simulator 26.1.2), q:value({ options = OPTION_… }) den gewünschten Wert.
   if opt ~= nil then ok, v = pcall(q.value, q, { options = opt }) else ok, v = pcall(q.value, q) end
   if not ok then return nil end
-  return gut(v)
+  v = gut(v)
+  -- Gelöschter Sensor (Ethos 26.2): value() 0 und name() "---". Gilt sofort als «kein Wert», auch bevor die gedrosselte
+  -- Löschprüfung das Feld leert (sonst «Akku 0 %» und Falschalarm). Die Namensprüfung kostet nur bei Wert 0 einen Befehl.
+  if v == 0 and q.name then
+    local okN, n = pcall(q.name, q)
+    if okN and n == "---" then return nil end
+  end
+  return v
 end
 
 -- Zellenspannung: ein Zellensensor (FLVSS, in Ethos «LiPo») liefert mit q:value() die Summe seiner Zellen. Dann
@@ -549,6 +556,12 @@ local function geloeschtPruefen(w, now)
     c[f] = nil
     if f == "qRssi" then c.rssiAuto = 0 end
     if w.hinweise then w.hinweise[f] = nil end
+    -- Höchst-/Tiefstwerte und Zählerstände des geleerten Feldes zurücksetzen
+    local v = w.v
+    if f == "qRpm" then v.rpmHoch = nil elseif f == "qStrom" then v.stromHoch = nil elseif f == "qTemp" then v.tempHoch = nil
+    elseif f == "qBec" then v.becTief = nil elseif f == "qZelle" then v.zelleTief = nil
+    elseif f == "qMah" then w.mahHoch, w.tFall, w.mahNull = nil, nil, 0
+    elseif f == "qProz" then w.anker, w.tRuhe, w.prozRuhe = nil, nil, nil end
     if model and model.dirty then pcall(model.dirty) end
     w.tSchreib = now + 2
     w.autoOffen, w.nSuche, w.nLeer = true, 0, 0       -- die automatische Suche darf das leere Feld wieder füllen
@@ -708,12 +721,15 @@ local function lesen(w, now)
   v.bec, v.mahRoh, v.rssi = s(c.qBec), s(c.qMah), s(c.qRssi)
   if c.qRssi ~= w.rssiQ then                       -- 1.20.1: Einheit des Empfangssensors (VFR in %, RSSI in dB), nur bei Wechsel
     w.rssiQ = c.qRssi
-    local okU, u = pcall(function() return c.qRssi:unit() end)
-    w.rssiEh = (okU and UNIT_PERCENT ~= nil and u == UNIT_PERCENT) and "%" or "dB"
     -- Name vor dem Wert: «VFR» bei VFR (AppID 0xF010 / 0xF011), sonst «RSSI»
     local okI, id = pcall(function() return c.qRssi:appId() end)
     w.rssiNm = (okI and (id == 0xF010 or id == 0xF011)) and "VFR" or "RSSI"
+    -- Einheit: VFR ist immer ein Prozentwert (auch wenn der Sensor keine Einheit % trägt, sonst «VFR 3 dB»)
+    local okU, u = pcall(function() return c.qRssi:unit() end)
+    w.rssiEh = ((okU and UNIT_PERCENT ~= nil and u == UNIT_PERCENT) or w.rssiNm == "VFR") and "%" or "dB"
   end
+  -- VFR liegt in 0 … 100 %; Werte ausserhalb (z. B. -1 bei fehlender Verbindung) sind kein Wert (Strich)
+  if v.rssi and w.rssiNm == "VFR" and (v.rssi < 0 or v.rssi > 100) then v.rssi = nil end
   -- Verbrauch ab dem Nullpunkt. Zählt der Sensor selbst wieder von vorn (neuer Akku, erst nach 2 s am Stück
   -- geglaubt), gilt wieder sein Wert, und Akku % und Tiefstwerte beginnen neu.
   local roh = v.mahRoh
@@ -1710,7 +1726,10 @@ function K.kopfWerte(w, now)
   -- Quelle VFR (gewählt oder selbst gefunden): VFR in %; sonst RSSI mit Einheit als Ersatz (Code 1 zeigt dann «RSSI 80 dB»)
   p.v.rssiEh = w.rssiEh
   if w.rssiNm == "VFR" and r then p.v.vfr = v.rssi
-  else p.v.vfr = w.qVfr and v.tele and zahl(w.qVfr) or nil end
+  else
+    local x = w.qVfr and v.tele and zahl(w.qVfr) or nil
+    p.v.vfr = (x and x >= 0 and x <= 100) and x or nil          -- ausserhalb 0 … 100 % kein Wert (Strich)
+  end
   p.v.ersatz = (not p.v.vfr and v.rssi) and string.format("%.0f %s", v.rssi, w.rssiEh or "dB") or nil
   p.v.rx = v.bec                                        -- Empfängerakku = BEC-Spannung
   p.v.sender = v.sender

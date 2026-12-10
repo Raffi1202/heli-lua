@@ -9,7 +9,7 @@ Alle Lua-Skripte auf dem Sender teilen sich einen Lua-Speicher, an der **X18RS r
 | Was du siehst | Was hilft |
 |---|---|
 | überall `--` | Heli an, Telemetrie da? Sensoren zuweisen ([Einrichten](Einrichten.md)). |
-| Feld `--`, im Menü «---», nachdem Sensoren in Ethos gelöscht oder neu gesucht wurden | Heli leert das Feld, wenn sein Sensor gelöscht ist (Telemetrieverlust im Flug leert nie ein Feld). Im Menü «Suchen» drücken; die Suche füllt leere Felder wieder, sobald der Sensor da ist. |
+| Feld `--`, im Menü «---», nachdem Sensoren in Ethos gelöscht oder neu gesucht wurden | Heli leert das Feld, wenn sein Sensor gelöscht ist (Telemetrieverlust im Flug leert nie ein Feld). Ein gelöschter Sensor gilt sofort als «kein Wert» (kein Alarm, keine Ansage). Im Menü «Suchen» drücken; die automatische Suche gibt nach einigen Minuten auf, «Suchen» füllt leere Felder wieder, sobald der Sensor da ist. |
 | ein Wert `--` oder unsinnig | Feld unter Sensoren von Hand setzen. |
 | «ZELLEN?» / Zellenspannung `--` | Unter Akku die Zellen einstellen. |
 | Akku % `--` oder falsch | Zellen und Kapazität einstellen; Feld «Akku %» leeren, wenn ein %-Sensor Falsches zeigt. |

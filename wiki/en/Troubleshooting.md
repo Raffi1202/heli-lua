@@ -9,7 +9,7 @@ All Lua scripts on the radio share one Lua memory, about **2048 KB on the X18RS*
 | Symptom | Help |
 |---|---|
 | `--` everywhere | Heli on, telemetry present? Assign the sensors ([Setup](Setup.md)). |
-| Field `--`, menu «---», after sensors were deleted or rediscovered in Ethos | Heli empties a field when its sensor is deleted (losing telemetry in flight never empties a field). Press «Search» in the menu; the search fills empty fields again as soon as the sensor exists. |
+| Field `--`, menu «---», after sensors were deleted or rediscovered in Ethos | Heli empties a field when its sensor is deleted (losing telemetry in flight never empties a field). A deleted sensor counts as «no value» at once (no alarm, no announcement). Press «Search» in the menu; the automatic search gives up after a few minutes, «Search» fills empty fields again as soon as the sensor exists. |
 | One value `--` or nonsense | Set the field under Sensors by hand. |
 | «SET CELLS» / cell voltage `--` | Set Cells under Battery. |
 | Battery % `--` or wrong | Set Cells and Capacity; clear «Battery %» if a % sensor shows wrong values. |

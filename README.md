@@ -34,7 +34,7 @@ Manual: `docs/Heli - Manual.pdf` (German: `docs/Heli - Anleitung.pdf`).
 
 **Installing from source:** copy the folder `src/heli` from this repository to the radio's SD card as `scripts/heli`, restart the radio and choose the widget **Heli**.
 
-**Reception:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB (the menu field is called «Signal (VFR)»). When setting up and on «Search», Heli takes VFR instead of an RSSI set by the search; during operation the source never changes (the automatic search only fills empty fields). A source chosen by hand in the menu always stays. If a sensor is deleted in Ethos, Heli empties the field (display `--`, menu «---»); «Search» or the search fills it again.
+**Reception:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB (the menu field is called «Signal (VFR)»). When setting up and on «Search», Heli takes VFR instead of an RSSI set by the search; during operation the source never changes (the automatic search only fills empty fields). A source chosen by hand in the menu always stays. If a sensor is deleted in Ethos, it counts as «no value» at once (no alarm, no announcement) and Heli empties the field (display `--`, menu «---», MAX/MIN reset); «Search» or the search fills it again. The automatic search runs for a few minutes only, after that press «Search». A receiver sensor with AppID 0xF010/0xF011 always shows «VFR … %»; values outside 0 … 100 % appear as a dash.
 
 ## Tests
 

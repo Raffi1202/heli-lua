@@ -141,6 +141,49 @@ do
   laufen(w, 30)
   pruef("Kopfleiste VFR: gelöschter Sensor verworfen, neu gesucht", w.qVfr ~= v1.q and (w.qVfr == nil or w.qVfr == v2.q), tostring(w.qVfr))
 end
+
+-- 7. G1: Ein gelöschter Sensor (Wert 0, Name «---») gilt sofort als «kein Wert»: keine Anzeige 0, kein Alarm, keine Ansage,
+-- auch nicht, bevor die gedrosselte Löschprüfung das Feld leert. Höchst-/Tiefstwerte des geleerten Feldes werden zurückgesetzt.
+do
+  local w, S = aufbau()
+  w.cfg.aProzEin, w.cfg.aBecEin, w.cfg.mAus = 1, 1, 31
+  S.qProz.q.value = function() return S.qProz.zustand == "geloescht" and 0 or 80 end
+  S.qTemp.q.value = function() return S.qTemp.zustand == "geloescht" and 0 or 60 end
+  S.qBec.q.value = function() return S.qBec.zustand == "geloescht" and 0 or 7.4 end
+  laufen(w, 5)
+  pruef("G1: vorher Akku % und Tiefstwert BEC gelesen", w.v.proz == 80 and w.v.becTief ~= nil and w.v.tempHoch == 60)
+  local t0, z0, v0 = E.toene, E.zahlen, E.vib
+  S.qProz.zustand, S.qTemp.zustand, S.qBec.zustand = "geloescht", "geloescht", "geloescht"
+  w.tGel = E.T + 100                                   -- Löschprüfung zunächst ausgesetzt: nur der Wert 0 mit Name «---» zählt
+  laufen(w, 4)
+  pruef("G1: gelöschter Akku-%-Sensor liefert sofort keinen Wert (Feld noch belegt)", w.cfg.qProz ~= nil and w.v.proz == nil and w.v.bec == nil and w.v.temp == nil)
+  pruef("G1: kein Alarm, kein Ton, keine Ansage, keine Haptik", E.toene == t0 and E.zahlen == z0 and E.vib == v0 and not w.v.al.proz,
+    tostring(E.toene - t0) .. "/" .. tostring(E.zahlen - z0))
+  w.tGel = nil
+  laufen(w, 8)
+  pruef("G1: danach Feld leer, Höchst- und Tiefstwerte zurückgesetzt",
+    w.cfg.qProz == nil and w.cfg.qBec == nil and w.v.becTief == nil and w.v.tempHoch == nil, tostring(w.v.tempHoch))
+end
+
+-- 8. G4: Empfangssensor mit AppID 0xF010 heisst «VFR» und zeigt % (auch ohne Einheit %); ausserhalb 0 … 100 kein Wert
+do
+  local w, S = aufbau()
+  S.qRssi.q.unit = function() return nil end           -- Sensor ohne Einheit %
+  local wert = 97
+  S.qRssi.q.value = function() return wert end
+  laufen(w, 3)
+  pruef("G4: VFR ohne Einheit % zeigt Namen VFR und Einheit %", w.rssiNm == "VFR" and w.rssiEh == "%" and w.v.rssi == 97,
+    tostring(w.rssiNm) .. " " .. tostring(w.rssiEh))
+  wert = -1
+  laufen(w, 2)
+  pruef("G4: VFR -1 ist kein Wert (Feld und Kopfleiste Strich)", w.v.rssi == nil and w.kp.v.vfr == nil and w.kp.v.ersatz == nil and w.kp.v.rssi == nil)
+  wert = 101
+  laufen(w, 2)
+  pruef("G4: VFR über 100 ist kein Wert", w.v.rssi == nil and w.kp.v.vfr == nil)
+  wert = 0
+  laufen(w, 2)
+  pruef("G4: VFR 0 % bleibt ein Wert", w.v.rssi == 0 and w.kp.v.vfr == 0)
+end
 os.execute("rm -rf '" .. tmp .. "'")
 print(fehler == 0 and "GELÖSCHT-TEST BESTANDEN" or (fehler .. " FEHLER"))
 os.exit(fehler == 0 and 0 or 1)

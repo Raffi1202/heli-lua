@@ -59,7 +59,7 @@ Fehler und Wünsche: **Issues › New issue** (Vorlagen «Fehler / Bug» und «W
 
 **Installation aus dem Quellcode:** Ordner `src/heli` aus diesem Repository auf die SD-Karte der Funke nach `scripts/heli` kopieren, Funke neu starten und das Widget **Heli** wählen.
 
-**Empfang:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB (das Menüfeld heisst «Empfang (VFR)»). Beim Einrichten und bei «Suchen» nimmt Heli VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie (die automatische Suche füllt nur leere Felder). Eine von Hand im Menü gewählte Quelle bleibt immer. Wird ein Sensor in Ethos gelöscht, leert Heli das Feld (Anzeige `--`, Menü «---»); «Suchen» oder die Suche füllt es wieder.
+**Empfang:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB (das Menüfeld heisst «Empfang (VFR)»). Beim Einrichten und bei «Suchen» nimmt Heli VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie (die automatische Suche füllt nur leere Felder). Eine von Hand im Menü gewählte Quelle bleibt immer. Wird ein Sensor in Ethos gelöscht, gilt er sofort als «kein Wert» (kein Alarm, keine Ansage) und Heli leert das Feld (Anzeige `--`, Menü «---», MAX/MIN zurückgesetzt); «Suchen» oder die Suche füllt es wieder. Die automatische Suche läuft nur einige Minuten, danach hilft «Suchen». Ein Empfangssensor mit AppID 0xF010/0xF011 zeigt immer «VFR … %»; Werte ausserhalb 0 … 100 % erscheinen als Strich.
 
 ## Tests
 

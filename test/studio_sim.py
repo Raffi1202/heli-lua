@@ -7,11 +7,11 @@ Aufruf (aus dem Repo-Ordner):
   python3 test/studio_sim.py --port 8803 gueltig_800 grenzen_aus     nur diese Fälle
   python3 test/studio_sim.py --liste                  Fälle auflisten
 
-Optionen:  --port N (8801–8805; 8765/8766 sind tabu)
+Optionen:  --port N (freier Port)
            --basis DIR   Arbeitsordner für das Simulator-Dateisystem (Standard: neuer Temp-Ordner; nur eigener Ordner)
            --bilder DIR  Ablage der Bilder (Standard: <basis>/bilder)
 
-Je Fall: eigenes Dateisystem aus modell-leer.json (Hilfswerkzeuge, ETHOS_LUA_WERKZEUGE), Heli aus src/heli (bzw. Tag v1.9.1),
+Je Fall: eigenes Dateisystem aus test/simulator/grundstand-X18RS, Heli aus src/heli (bzw. Tag v1.9.1),
 Studio-Datei direkt in den Root-Ordner nach scripts/studio/<Kennung>.heli.lua (nicht über writeFile des Plugins,
 das kleine Dateien falsch schreibt), Modell «Heli Studio» (Kennung Heli_Studio) mit Heli als einzigem Widget
 (800 × 480 = full_screen_borderless, 784 × 316 = full_screen). Danach: Lua-Log ohne Fehler, Zustand aus
@@ -36,7 +36,7 @@ def umgebung(name, was):
     return os.path.expanduser(p)
 
 
-LEER = os.path.join(umgebung("ETHOS_LUA_WERKZEUGE", "Ordner der Hilfswerkzeuge (modell-leer.json, sim.cjs, paket.py)"), "modell-leer.json")
+GRUNDSTAND = os.path.join(HIER, "simulator", "grundstand-X18RS")   # leere Funke mit einem leeren Modell (im Repo)
 PLUGIN = umgebung("ETHOS_PLUGIN", "Ordner des ethos-tools-Plugins (darin <Version>/run_wasm.js)")
 
 
@@ -166,11 +166,7 @@ class Sim:
 
 def grundstand(root, quelle):
     shutil.rmtree(root, ignore_errors=True)
-    leer = json.load(open(LEER))
-    for p, inhalt in leer.items():
-        z = os.path.join(root, p.split("/", 3)[3])
-        os.makedirs(os.path.dirname(z), exist_ok=True)
-        open(z, "wb").write(base64.b64decode(inhalt))
+    shutil.copytree(GRUNDSTAND, root)
     ziel = os.path.join(root, "scripts", "heli")
     if quelle == "src":
         shutil.copytree(SKRIPT, ziel, ignore=shutil.ignore_patterns(".*", "*.luac"))
@@ -546,8 +542,8 @@ def main():
             return v
         return d
     port = int(opt("--port", "0"))
-    if not 8801 <= port <= 8805:
-        sys.exit("--port 8801 bis 8805 angeben (8765/8766 sind tabu)")
+    if not 1024 <= port <= 65535:
+        sys.exit("--port N angeben (freier Port, z. B. 8803)")
     basis = os.path.abspath(opt("--basis") or tempfile.mkdtemp(prefix="heli-studio-"))
     bilder = os.path.abspath(opt("--bilder") or os.path.join(basis, "bilder"))
     os.makedirs(bilder, exist_ok=True)

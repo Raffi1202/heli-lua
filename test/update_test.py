@@ -4,11 +4,11 @@ schreiben und die aktuelle (src/heli/kern.lua) sie lesen. Nichts darf verloren g
 
 Aufruf:  python3 test/update_test.py
 """
-import re, os, subprocess, sys, tempfile
+import shutil, re, os, subprocess, sys, tempfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
-LUA = "/opt/homebrew/opt/lua@5.4/bin/lua"
+LUA = os.environ.get("LUA") or shutil.which("lua5.4") or shutil.which("lua") or "/opt/homebrew/opt/lua@5.4/bin/lua"
 
 tags = subprocess.run(["git", "-C", REPO, "tag", "--list", "v*"], capture_output=True, text=True).stdout.split()
 def nummer(t):                                   # Zahlenvergleich: als Text wäre "v1.10.0" < "v1.5.0"

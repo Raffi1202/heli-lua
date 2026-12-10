@@ -30,16 +30,14 @@ Dateien:
                                 In diesen Dateien stehen Texte kurz (nur «:» als Escape \058), damit sie unter 15 KB
                                 und 1100 Elementen bleiben.
 """
-import json, os, re, subprocess, sys
+import shutil, json, os, re, subprocess, sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 ZIEL = os.path.join(HIER, "studio")
-LUA = "/opt/homebrew/opt/lua@5.4/bin/lua"
-# Referenz: STUDIO_REF, sonst FORMAT2_ORDNER, sonst die Kopie in test/referenz/
-REFERENZ = os.environ.get("STUDIO_REF") or os.path.join(
-    os.path.expanduser(os.environ.get("FORMAT2_ORDNER", "")) or os.path.join(HIER, "referenz"),
-    "Lua-Studio-Format v1 - Referenz studio_laden.lua")
+LUA = os.environ.get("LUA") or shutil.which("lua5.4") or shutil.which("lua") or "/opt/homebrew/opt/lua@5.4/bin/lua"
+# Referenz: STUDIO_REF, sonst die Kopie in test/referenz/
+REFERENZ = os.environ.get("STUDIO_REF") or os.path.join(HIER, "referenz", "Lua-Studio-Format v1 - Referenz studio_laden.lua")
 BESCHREIBUNG = os.path.join(REPO, "studio", "beschreibung.json")
 
 GRENZE_BYTE, GRENZE_ELEMENTE, GRENZE_TABELLEN = 15 * 1024, 1100, 220   # Grenzen des Studios (Abschnitt 4)

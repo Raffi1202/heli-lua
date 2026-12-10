@@ -10,7 +10,7 @@
 -- Rundlauf: Datendatei wird gespeichert und wieder gelesen (gleiche Liste), keine «.neu»-Datei bleibt liegen.
 -- Ziel: jeder Aufruf < 10 000 Befehle (Entscheid 30.11.2026); Exit-Code 1 ab 10 000 oder bei einem Fehler im Widget.
 -- Aufruf im Skriptordner:  cd src/heli && /opt/homebrew/opt/lua@5.4/bin/lua ../../test/last-test.lua
--- (auch aus dem Repo-Ordner: lua test/last-test.lua). Referenzen: FORMAT2_ORDNER, sonst test/referenz/.
+-- (auch aus dem Repo-Ordner: lua test/last-test.lua). Referenzen: test/referenz/, Symbole: test/format2-testdateien/.
 local GRENZE = 10000
 local repo = arg[0]:gsub("test/last%-test%.lua$", "")
 if repo == "" then repo = "./" end
@@ -23,9 +23,8 @@ local function lies(p)
 end
 -- Skriptordner: aktueller Ordner, wenn dort main.lua und kern.lua liegen, sonst src/heli im Repo
 local SRC = (lies("main.lua") and lies("kern.lua")) and "." or (repo .. "src/heli")
-local KOORD = os.getenv("FORMAT2_ORDNER")
-if not KOORD or KOORD == "" then KOORD = repo .. "test/referenz" end
-local SYMBOLE = KOORD .. "/Lua-Studio-Format 2 - Testdateien/symbole"
+local KOORD = repo .. "test/referenz"
+local SYMBOLE = repo .. "test/format2-testdateien/symbole"
 local P12 = repo .. "test/format2/p12_voll.heli.lua"
 local f2text = lies(repo .. "test/format2_test.lua")
 local ETHOS = f2text and f2text:match("local ETHOS = %[==%[\n(.-)%]==%]")

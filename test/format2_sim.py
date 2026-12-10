@@ -7,7 +7,7 @@ Aufruf (aus dem Repo-Ordner):
   python3 test/format2_sim.py --port 8803 t01_05_15 t13            nur diese Fälle
   python3 test/format2_sim.py --liste                              Fälle auflisten
 
-Optionen:  --port N (8803–8805; 8765/8766 sind tabu)   --basis DIR (Arbeitsordner, Standard: neuer Temp-Ordner)
+Optionen:  --port N (freier Port)   --basis DIR (Arbeitsordner, Standard: neuer Temp-Ordner)
            --bilder DIR (Ablage der Bilder, Standard: <basis>/bilder)   --koord DIR (Ordner mit den Format-Testdateien)
 
 Je Fall ein eigenes Dateisystem (wie test/studio_sim.py): Heli aus src/heli, die Symbole aus «Lua-Studio-Format 2 -
@@ -26,8 +26,8 @@ sys.path.insert(0, HIER)
 import studio_sim as ss  # noqa: E402  (Sim, grundstand, schreibe, studio_pfad, FEHLER_LOG, MODELL, KENNUNG …)
 
 F2 = os.path.join(HIER, "format2")
-# Ordner mit «Lua-Studio-Format 2 - Testdateien»: zuerst FORMAT2_ORDNER, sonst die Kopie in test/referenz/
-KOORD = os.path.expanduser(os.environ.get("FORMAT2_ORDNER", "")) or os.path.join(HIER, "referenz")
+# Ordner mit den Testdateien zum Lua-Studio-Format 2 (liegt im Repo, keine Umgebungsvariable nötig)
+KOORD = os.path.join(HIER, "format2-testdateien")
 
 # Fall: Datei, Fenster, erwartete Zähler (geladen, fehlend, verworfen), Pflichttests
 F = {
@@ -73,7 +73,7 @@ def messzusatz(root):
 
 def symbole(root, koord):
     """Symbole direkt in den Root-Ordner kopieren und nachlesen."""
-    quelle = os.path.join(koord, "Lua-Studio-Format 2 - Testdateien", "symbole")
+    quelle = os.path.join(koord, "symbole")
     ziel = os.path.join(root, "scripts", "studio", "symbole")
     os.makedirs(ziel, exist_ok=True)
     for n in sorted(os.listdir(quelle)):
@@ -241,8 +241,8 @@ def main():
             return v
         return d
     port = int(opt("--port", "0"))
-    if not 8803 <= port <= 8805:
-        sys.exit("--port 8803 bis 8805 angeben (8765/8766 sind tabu)")
+    if not 1024 <= port <= 65535:
+        sys.exit("--port N angeben (freier Port, z. B. 8803)")
     koord = opt("--koord", KOORD)
     basis = os.path.abspath(opt("--basis") or tempfile.mkdtemp(prefix="heli-format2-"))
     bilder = os.path.abspath(opt("--bilder") or os.path.join(basis, "bilder"))

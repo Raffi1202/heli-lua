@@ -14,6 +14,8 @@ src/*/daten/
 # Modelle und Daten von der Funke gehören nicht ins Repo
 test/testmodell.json
 *.bin
+!test/simulator/grundstand-X18RS/radio.bin
+!test/simulator/grundstand-X18RS/models/*.bin
 
 # local working notes
 STAND.md

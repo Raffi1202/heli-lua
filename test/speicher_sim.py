@@ -121,8 +121,8 @@ def main():
             return v
         return d
     port = int(opt("--port", "0"))
-    if not 8801 <= port <= 8805:
-        sys.exit("--port 8801 bis 8805 angeben (8765/8766 sind tabu)")
+    if not 1024 <= port <= 65535:
+        sys.exit("--port N angeben (freier Port, z. B. 8803)")
     quelle = opt("--quelle", "src")
     koord = opt("--koord", f2.KOORD)
     basis = opt("--basis") or tempfile.mkdtemp(prefix="heli-speicher-")

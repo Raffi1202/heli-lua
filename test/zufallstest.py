@@ -4,7 +4,8 @@
 Aufruf:  python3 test/zufallstest.py [klein] [abbild]
   klein   wechselt bei jedem Zeichnen zwischen 640 x 360, 480 x 320, 480 x 272, einem Mini-Feld und den Kompaktgrössen
           784 x 316, 630 x 258, 472 x 210 (Layout mit Leisten), sonst 800 x 480
-  abbild  lädt alle Skripte der Funke dazu (Speicher wie am Sender, dauert rund 2 min)
+  abbild  lädt den Ordner aus der Umgebungsvariablen ETHOS_SIM_ABBILD dazu (Inhalt einer ganzen Funke, Speicher wie am
+          Sender, dauert rund 2 min); ohne die Variable bricht der Lauf ab
 
 Der Haken (zufallstest-haken.lua) gibt allen Werten Zufalls- und Extremwerte und tippt und wischt zufällig.
 Bestanden: kein Fehler, kein Ereignis-Fehler.
@@ -21,7 +22,7 @@ if "klein" in sys.argv:
                        "  local W, H = 480, 320\n"
                        "  if FZ then local g = { { 640, 360 }, { 480, 320 }, { 480, 272 }, { 120, 40 }, { 784, 316 }, { 630, 258 }, { 472, 210 } } W, H = g[FZ % 7 + 1][1], g[FZ % 7 + 1][2] end\n"
                        "  local s = min(W / 800, H / 480)"])
-aus = lauf(plan(ersetze, [{"t": 5800, "wisch": [700, 250, 100, 250]}, {"t": 40000, "ende": True}], "abbild" in sys.argv))
+aus = lauf(plan(ersetze, [{"t": 5800, "wisch": [700, 250, 100, 250]}, {"t": 40000, "ende": True}], os.environ["ETHOS_SIM_ABBILD"] if "abbild" in sys.argv else None))
 zeilen = [z for z in aus.splitlines() if "Heli" in z or "FEHLER" in z or "ERSETZE" in z]
 print("\n".join(z[:200] for z in zeilen[-6:]))
 gut = any("FUZZ" in z for z in zeilen) and not any(("Fehler in" in z) or ("FEHLER" in z) or ("ERSETZE" in z) for z in zeilen) \

@@ -8,6 +8,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 ## Unveröffentlicht
 
+- Kopfleiste VFR: Die gefundene VFR-Quelle bleibt im Betrieb. Nur wenn der Sensor in Ethos gelöscht ist (Name «---»), wird sie verworfen und neu gesucht (Test `test/vfr-leiste-test.lua`).
 - Empfang: Hat die Suche RSSI eingetragen, weil VFR noch fehlte, merkt sich Heli das (Format 9, steckt im Platz von `sprache`). Beim Einrichten und bei «Suchen» nimmt Heli VFR (0xF010, sonst 0xF011) statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Die automatische Hintergrundsuche, auch die periodische, füllt nur leere Felder und ersetzt nie eine belegte Quelle. Eine von Hand gewählte Quelle bleibt.
 - Anzeige: Bei VFR «VFR 97 %», sonst «RSSI 80 dB» in Kachel, Kompaktleiste und Kopfleiste (Feld VFR zeigt ohne VFR den RSSI); Studio-Wert «rssi» nimmt die Einheit der Quelle.
 - Suche: Die Meldung «Suche: 0 neu zugewiesen» erscheint nicht mehr; die automatische Suche läuft nach Läufen ohne Fund seltener (3 s, 10 s, 30 s) und endet, wenn alle Felder belegt sind.

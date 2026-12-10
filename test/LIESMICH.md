@@ -10,6 +10,7 @@ im Repo unter `test/simulator/`, das Testmodell enthält keine persönlichen Dat
 | Test | Zweck | Aufruf | Braucht |
 |---|---|---|---|
 | `suche_test.lua` | Sensorzuordnung (suche.lua + kennung.lua), Empfang VFR vor RSSI, Hintergrundsuche ersetzt nie eine belegte Quelle, «Suchen» ersetzt RSSI durch VFR, Wahl von Hand bleibt, Befehle je Aufruf unter 10 000 | `lua test/suche_test.lua` | nur Lua |
+| `vfr-leiste-test.lua` | VFR-Quelle der Kopfleiste: gefundene Quelle bleibt im Betrieb, ein gelöschter Sensor («---») wird verworfen und neu gesucht | `lua test/vfr-leiste-test.lua` | Lua |
 | `geloescht_test.lua` | gelöschte Telemetriesensoren (Quelle meldet «---»): Feld wird leer, Merker gelöscht, gedrosselt; Telemetrieverlust, Schalter und Geber leeren nie ein Feld | `lua test/geloescht_test.lua` | nur Lua (Ethos-Nachbildung aus `format2_test.lua`) |
 | `update_test.py` mit `update_test.lua` | Update-Test: jede alte Version (Tags ab v1.5.0) schreibt Einstellungen, die aktuelle liest sie; Format 9 (Merker Empfang), Speicher höchstens 50 Werte | `python3 test/update_test.py` | **voller Git-Clone mit allen Tags** (`git tag` zeigt v1.5.0 …), Python 3 |
 | `studio_test.lua` | Lua-Studio-Dateien (test/studio/) laden: geladen / kaputt / zu neu, nie ein Absturz | `lua test/studio_test.lua` | nur Lua |

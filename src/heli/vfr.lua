@@ -2,6 +2,8 @@
 -- Andere Luas übernehmen diese Datei WÖRTLICH. Die Quelle wird nicht gespeichert (Widget-Speicher und FORMAT bleiben),
 -- sondern je Modell im wakeup gesucht: Sensorliste in Schritten zu 10 Sensoren (Befehlsgrenze), zuerst VFR (0xF010),
 -- sonst RX VFR (0xF011). Nichts gefunden: nach 10 s neu versuchen (Sensoren erscheinen erst mit der Telemetrie).
+-- Unveröffentlicht: Eine gefundene Quelle bleibt (im Betrieb kein Wechsel). Nur wenn der Sensor in Ethos gelöscht ist
+-- (name() == "---"), wird sie verworfen und neu gesucht.
 -- X18RS (Ethos 26.2): nur system.getSources(Zahl) liefert Sensoren; Tabellenfilter und getSource{appId} taugen nicht.
 --
 -- Aufruf im wakeup (nicht im selben Aufruf wie andere schwere Schritte):  VFR(w, now)
@@ -14,7 +16,12 @@ local VFR_ID, RXVFR_ID = 0xF010, 0xF011
 local JE_AUFRUF = 10
 
 return function(w, now)
-  if w.qVfr then return false end
+  local q0 = w.qVfr
+  if q0 then                                       -- einmal gefunden: festhalten (im Betrieb wechselt die Quelle nie)
+    local ok, n = pcall(q0.name, q0)
+    if not (ok and n == "---") then return false end
+    w.qVfr, w.vfrJob, w.tVfr = nil, nil, now        -- Sensor in Ethos gelöscht: Leiste leer, dann neu suchen
+  end
   local J = w.vfrJob
   if J == false then
     if now - (w.tVfr or 0) < 10 then return false end

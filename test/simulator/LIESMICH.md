@@ -30,19 +30,61 @@ Für die Bedienung von Hand (Bildschirmfotos, Tippen, Schalter) eignet sich auch
 `node run_wasm.js --radio X20RS-EU --release 26.2.0 --root-directory <ordner> --serve --port <N>` aus dem Plugin
 (Beschreibung in dessen `run_wasm.md`). Mehrere Simulatoren laufen parallel, wenn jeder einen eigenen Port hat.
 
+## Live-Test mit Telemetrie (Widget mit echten Werten)
+
+Erprobt mit Ethos 26.2.0, X18RS. Vier Schritte:
+
+1. Simulator mit eigenem Ordner starten, darin Grundstand, Skript und Makro-Bibliothek:
+   ```
+   mkdir -p sim/scripts sim/macros sim/documents
+   cp -R test/simulator/grundstand-X18RS/* sim/
+   cp -R src/<skript> sim/scripts/
+   cp test/simulator/telemetrie.lua sim/macros/
+   node <plugin>/run_wasm.js --radio X18RS-EU --release 26.2.0 --root-directory sim --serve --port 8861
+   ```
+2. Modell vorbereiten: HF-Modul ein (ohne Modul keine Telemetrie), Widget als Vollbild auf Seite 1,
+   Start-Checkliste aus:
+   ```
+   python3 test/simulator/modell-vorbereiten.py --port 8861 --widget <KEY> --ohne-checkliste
+   ```
+   `<KEY>` ist der Widget-Schlüssel in `src/<skript>/main.lua` (`local KEY = ...` oder `key = ...`).
+3. Makro schreiben (z. B. `sim/macros/test.lua`): Sensoren anlegen, Telemetrie senden, Bild machen:
+   ```lua
+   local T = dofile("/macros/telemetrie.lua")
+   T.sensor("VFR", 0x1A, 0xF010, UNIT_PERCENT, 100)
+   T.sensor("RPM", 0x1B, 0x0500, UNIT_RPM, 300000)
+   T.senden({ T.RSSI(80), T.VFR(97), { 0x1B, 0x0500, 95000 } }, 20)
+   simulator.screenshot("/documents/test.png")
+   ```
+4. Makro starten und Bild ansehen (liegt danach in `sim/documents/`):
+   ```
+   node <plugin>/run_wasm.js startMacro /macros/test.lua 60000 --port 8861
+   ```
+
+Hinweise:
+- Ein laufendes Makro sperrt die anderen Befehle (Antwort «busy»). Lange Abläufe deshalb in mehrere Makros teilen.
+- Signalverlust: einfach keine Rahmen mehr senden (Makro mit `simulator.sleep(...)`); Löschen: `T.alleLoeschen()`.
+- Schalter und Knüppel: Befehle `setSwitch I V` und `setAnalog I V`, Tasten mit `press`, Tippen mit `touch X Y`.
+- Sensorsuche des Luas: Das Lua findet die mit `T.sensor` angelegten Sensoren; die Suche läuft in Schritten,
+  einzelne Felder können einige Sekunden später erscheinen.
+
 ## Telemetrie einspielen: `telemetrie.lua`
 
 Makro-Bibliothek für `simulator.injectSPortFrame`. Nach `/macros/telemetrie.lua` im Simulator kopieren, dann im Makro:
 
 ```lua
 local T = dofile("/macros/telemetrie.lua")
-T.senden({ T.RSSI(80), T.VFR(97), { 0x10, 0x0210, 1260 } }, 5)   -- 5 s lang: RSSI, VFR 97 %, Spannung 12,60 V
+T.senden({ T.RSSI(80), T.VFR(97), { 0x10, 0x0210, 1260 } }, 5)   -- 5 s lang: RSSI, VFR 97 %, Spannung 1260 (Rohwert)
 ```
 
 Wichtig (gemessen mit Ethos 26.2.0):
 - Ethos meldet die Telemetrie erst als aktiv, wenn laufend RSSI-Rahmen (AppID 0xF101) kommen: `T.RSSI(...)` immer mitsenden.
-- VFR (0xF010) und RX VFR (0xF011) sind Verlustzähler: Ethos zeigt **100 minus Rohwert**. `T.VFR(97)` rechnet das um.
-- Neue Sensoren erscheinen erst nach «Sensoren suchen» in Ethos oder durch die Sensorsuche des Luas.
+- Telemetrie läuft nur mit eingeschaltetem HF-Modul (Schritt 2 oben).
+- Ethos legt im Simulator keine Sensoren von selbst an: `T.sensor(name, physId, appId, einheit, höchstwert)`.
+  Ohne Höchstwert begrenzt Ethos DIY-Sensoren auf 10000.
+- Ein DIY-Sensor zeigt den Rohwert unverändert, auch mit der AppID von VFR: `T.VFR(97)` sendet 97.
+  (Ein von Ethos selbst erkannter VFR-Sensor ist ein Verlustzähler und zeigt 100 minus Rohwert.)
+- Keinen Sensor mit AppID 0xF101 (RSSI) anlegen, sonst meldet Ethos «Telemetrie nicht aktiv».
 
 ## Gelöschte Sensoren
 

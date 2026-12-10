@@ -9,7 +9,8 @@ im Repo unter `test/simulator/`, das Testmodell enthält keine persönlichen Dat
 
 | Test | Zweck | Aufruf | Braucht |
 |---|---|---|---|
-| `suche_test.lua` | Sensorzuordnung (suche.lua + kennung.lua), Empfang VFR vor RSSI, Tausch RSSI → VFR, Wahl von Hand bleibt, neu entdeckte Sensoren, Befehle je Aufruf unter 10 000 | `lua test/suche_test.lua` | nur Lua |
+| `suche_test.lua` | Sensorzuordnung (suche.lua + kennung.lua), Empfang VFR vor RSSI, Hintergrundsuche ersetzt nie eine belegte Quelle, «Suchen» ersetzt RSSI durch VFR, Wahl von Hand bleibt, Befehle je Aufruf unter 10 000 | `lua test/suche_test.lua` | nur Lua |
+| `geloescht_test.lua` | gelöschte Telemetriesensoren (Quelle meldet «---»): Feld wird leer, Merker gelöscht, gedrosselt; Telemetrieverlust, Schalter und Geber leeren nie ein Feld | `lua test/geloescht_test.lua` | nur Lua (Ethos-Nachbildung aus `format2_test.lua`) |
 | `update_test.py` mit `update_test.lua` | Update-Test: jede alte Version (Tags ab v1.5.0) schreibt Einstellungen, die aktuelle liest sie; Format 9 (Merker Empfang), Speicher höchstens 50 Werte | `python3 test/update_test.py` | **voller Git-Clone mit allen Tags** (`git tag` zeigt v1.5.0 …), Python 3 |
 | `studio_test.lua` | Lua-Studio-Dateien (test/studio/) laden: geladen / kaputt / zu neu, nie ein Absturz | `lua test/studio_test.lua` | nur Lua |
 | `studio_dateien.py` | erzeugt die Studio-Testdateien in `test/studio/` neu | `python3 test/studio_dateien.py` | Python 3, Lua |
@@ -23,7 +24,8 @@ Jeder Lauf startet den Simulator selbst (kein Port nötig), ausser `studio_sim.p
 
 | Test | Zweck | Aufruf | Braucht |
 |---|---|---|---|
-| `empfang_sim.py` | Empfang: erst RSSI (Merker), später VFR ersetzt es selbst; keine Meldung «0 neu zugewiesen». Dauer rund 1 Minute | `python3 test/empfang_sim.py` | Node.js, Simulator |
+| `empfang_sim.py` | Empfang: erst RSSI (Merker), VFR erscheint, im Betrieb bleibt RSSI; erst «Suchen» setzt VFR; keine Meldung «0 neu zugewiesen». Dauer rund 1,5 Minuten | `python3 test/empfang_sim.py` | Node.js, Simulator |
+| `loeschen_sim.py` | gelöschter Sensor im Simulator (`model.createSensor`, `sensor:drop()`): Feld wird leer, RSSI bleibt. Dauer rund 1,5 Minuten | `python3 test/loeschen_sim.py` | Node.js, Simulator |
 | `zufallstest.py` | Zufalls- und Extremwerte, zufälliges Tippen und Wischen; Bestanden = kein Fehler. Dauer rund 1 Minute | `python3 test/zufallstest.py [klein] [abbild]` (`abbild` braucht `ETHOS_SIM_ABBILD` = Ordner mit einer ganzen Funke) | Node.js, Simulator |
 | `bilder.py` | erzeugt die Bilder der Anleitung (Zustände, Grössen, Menüs) | `python3 test/bilder.py [Nummern]`; Umgebungsvariablen `HELI_ZIEL` (Ordner der Bilder), `HELI_HELL=<Ordner>` (helles Design) | Node.js, Simulator |
 | `sim_hilfe.py` | gemeinsame Hilfen der drei Tests oben (kein eigener Aufruf) | – | – |
@@ -31,15 +33,15 @@ Jeder Lauf startet den Simulator selbst (kein Port nötig), ausser `studio_sim.p
 | `format2_sim.py` | Pflichttests Format 2 im Simulator. **Seit 1.15.0 veraltet:** Symbole sind entfernt, die Zähler und der Hinweis «Symbole fehlen» treffen nicht mehr zu (Lauf gemeldet: Befund bei t01_05_15) | `lua test/format2_dateien.lua`, dann `python3 test/format2_sim.py --port 8803 [Fälle]` | wie `studio_sim.py` |
 | `speicher_sim.py` | Speicherverbrauch bei Modellwechsel mit Format-2-Dateien. **Seit 1.15.0 veraltet**, bricht bei p12 mit «Datei nicht gefunden» ab | `python3 test/speicher_sim.py --port 8803` | wie `studio_sim.py` |
 
-Hilfsdateien: `governor_makro.lua`, `suche_makro.lua`, `empfang_makro.lua` (Makros im Simulator), `zufallstest-haken.lua`
+Hilfsdateien: `governor_makro.lua`, `suche_makro.lua`, `empfang_makro.lua`, `loeschen_makro.lua` (Makros im Simulator), `zufallstest-haken.lua`
 (Haken für den Zufallstest), `format2_dateien.lua`, `studio/` und `format2/` (erzeugte Testdateien), `format2-testdateien/`
 (Originale zum Lua-Studio-Format 2), `referenz/` (Referenzdateien des Formats), `studio-messen/` (Angriffsdateien).
 
 ## English summary
 
-All commands run from the repository root. Lua-only tests need Lua 5.4 (`suche_test.lua`, `studio_test.lua`,
+All commands run from the repository root. Lua-only tests need Lua 5.4 (`suche_test.lua`, `geloescht_test.lua`, `studio_test.lua`,
 `format2_test.lua`, `last-test.lua`, which takes about 10 minutes and should be started in the background). `update_test.py`
-needs a full git clone with all version tags. The simulator tests (`empfang_sim.py`, `zufallstest.py`, `bilder.py`) need
+needs a full git clone with all version tags. The simulator tests (`empfang_sim.py`, `loeschen_sim.py`, `zufallstest.py`, `bilder.py`) need
 Node.js and the Ethos simulator as described in `test/simulator/LIESMICH.md`; the driver, an empty radio and a test model are
 in `test/simulator/`. `studio_sim.py`, `format2_sim.py` and `speicher_sim.py` additionally need the `ethos-tools` plugin
 (`ETHOS_PLUGIN`) and a free port.

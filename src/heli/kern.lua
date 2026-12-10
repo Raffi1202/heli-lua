@@ -530,6 +530,32 @@ local function alleBelegt(c)
   return true
 end
 
+-- Gelöschter Telemetriesensor (Ethos 26.2, gemessen mit model.createSensor und sensor:drop()): die gemerkte Quelle meldet
+-- name() == "---" (appId() nil, value() 0), auch wenn später ein gleichnamiger Sensor neu angelegt wird. Dann wird das
+-- Feld leer (die Anzeige zeigt «--», das Menü «---»). Fehlt nur das Signal, bleibt name() erhalten: Telemetrieverlust
+-- leert nie ein Feld. Gedrosselt: alle 0,5 s ein Feld (alle Felder in rund 6 s). Schalter, Geber und Kanäle (qGas, qMotor) bleiben unberührt.
+local TELE_FELDER = { "qProz", "qVolt", "qRpm", "qStrom", "qTemp", "qBec", "qZelle", "qMah", "qRssi", "qPid", "qRate" }
+local function geloeschtPruefen(w, now)
+  if w.tGel and now - w.tGel < 0.5 then return end
+  w.tGel = now
+  local i = ((w.iGel or 0) % #TELE_FELDER) + 1
+  w.iGel = i
+  local f = TELE_FELDER[i]
+  local c = w.cfg
+  local q = c[f]
+  if q == nil then return end
+  local ok, n = pcall(q.name, q)
+  if ok and n == "---" then
+    c[f] = nil
+    if f == "qRssi" then c.rssiAuto = 0 end
+    if w.hinweise then w.hinweise[f] = nil end
+    if model and model.dirty then pcall(model.dirty) end
+    w.tSchreib = now + 2
+    w.autoOffen, w.nSuche, w.nLeer = true, 0, 0       -- die automatische Suche darf das leere Feld wieder füllen
+    print("Heli: Sensor gelöscht, Feld leer: " .. f)
+  end
+end
+
 local function sucheSchritt(w)
   if not w.lauf then return nil end
   local ok, fertig, n = pcall(w.lauf)
@@ -1298,6 +1324,8 @@ function K.wecke(w)
   end
   -- Empfang: Im Betrieb wechselt die Quelle nie. VFR ersetzt ein von der Suche gesetztes RSSI nur beim Druck auf «Suchen»
   -- (w.sucheErsetzen, siehe suche.lua); die automatische Suche füllt nur leere Felder.
+  -- Gelöschter Telemetriesensor (Ethos liefert name() == «---»): Feld leeren (geloeschtPruefen).
+  if not schwer then geloeschtPruefen(w, now) end
   -- Plätze der sichtbaren Studio-Ansicht vorbereiten (paint zeichnet nur), je Aufruf höchstens 4
   if not schwer and w.studio and ANSICHT and ZS and w.seite ~= 2 then
     local a = ansichtFuer(w, w.fensterJetzt)

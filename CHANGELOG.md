@@ -8,10 +8,11 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 ## Unveröffentlicht
 
-- Empfang: Hat die Suche RSSI eingetragen, weil VFR noch fehlte, merkt sich Heli das (Format 9, steckt im Platz von `sprache`). Erscheint später VFR (0xF010, sonst 0xF011), ersetzt Heli das RSSI selbst, bei der automatischen Suche und bei «Suchen». Eine von Hand gewählte Quelle bleibt.
+- Empfang: Hat die Suche RSSI eingetragen, weil VFR noch fehlte, merkt sich Heli das (Format 9, steckt im Platz von `sprache`). Beim Einrichten und bei «Suchen» nimmt Heli VFR (0xF010, sonst 0xF011) statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Die automatische Hintergrundsuche, auch die periodische, füllt nur leere Felder und ersetzt nie eine belegte Quelle. Eine von Hand gewählte Quelle bleibt.
 - Anzeige: Bei VFR «VFR 97 %», sonst «RSSI 80 dB» in Kachel, Kompaktleiste und Kopfleiste (Feld VFR zeigt ohne VFR den RSSI); Studio-Wert «rssi» nimmt die Einheit der Quelle.
-- Suche: Die Meldung «Suche: 0 neu zugewiesen» erscheint nicht mehr; die automatische Suche läuft nach Läufen ohne Fund seltener (3 s, 10 s, 30 s) und endet, wenn alle Felder belegt sind. Nach «Sensoren löschen» und neuem Entdecken nimmt «Suchen» die neuen Sensoren für gespeicherte Felder.
-- Tests: Simulator-Treiber, Grundstand und Testmodell liegen jetzt in `test/simulator/`, die Testdateien zum Format 2 in `test/format2-testdateien/`; neu `test/empfang_sim.py`, `test/LIESMICH.md`.
+- Suche: Die Meldung «Suche: 0 neu zugewiesen» erscheint nicht mehr; die automatische Suche läuft nach Läufen ohne Fund seltener (3 s, 10 s, 30 s) und endet, wenn alle Felder belegt sind.
+- Gelöschte Sensoren: Ist der Telemetriesensor eines Feldes in Ethos gelöscht (die Quelle meldet «---»), leert Heli das Feld (Anzeige `--`, Menü «---») und speichert es; bei RSSI/VFR wird auch der Merker gelöscht. Geprüft gedrosselt, alle 0,5 s ein Feld. Schalter, Geber und Kanäle bleiben unberührt, Telemetrieverlust im Flug leert nie ein Feld. «Suchen» bzw. die Suche füllt leere Felder wieder.
+- Tests: Simulator-Treiber, Grundstand und Testmodell liegen jetzt in `test/simulator/`, die Testdateien zum Format 2 in `test/format2-testdateien/`; neu `test/empfang_sim.py`, `test/loeschen_sim.py`, `test/geloescht_test.lua`, `test/LIESMICH.md`.
 - Docs: Installation aus dem Quellcode und Empfangsregel in README und Wiki.
 
 ## 1.20.0 (30.11.2026)

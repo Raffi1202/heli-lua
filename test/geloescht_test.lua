@@ -127,6 +127,20 @@ do
   laufen(w, 10)
   pruef("alle gelöschten Telemetriefelder werden leer", leer(w) == "qBec,qMah,qPid,qProz,qRate,qRpm,qRssi,qStrom,qTemp,qVolt,qZelle", leer(w))
 end
+-- 6. Kopfleiste VFR (vfr.lua über kern.lua): gefundene Quelle bleibt, ein gelöschter VFR-Sensor wird verworfen
+do
+  local w, S = aufbau()
+  local v1 = S.qRssi                                   -- der Empfangssensor (0xF010) ist die erste VFR-Quelle der Liste
+  laufen(w, 30)
+  pruef("Kopfleiste VFR: Quelle gefunden", w.qVfr == v1.q, tostring(w.qVfr))
+  local v2 = sensor("VFR 2", 0xF010, 90)
+  E.sensoren[#E.sensoren + 1] = v2.q
+  laufen(w, 30)
+  pruef("Kopfleiste VFR: im Betrieb kein Wechsel", w.qVfr == v1.q)
+  v1.zustand = "geloescht"
+  laufen(w, 30)
+  pruef("Kopfleiste VFR: gelöschter Sensor verworfen, neu gesucht", w.qVfr ~= v1.q and (w.qVfr == nil or w.qVfr == v2.q), tostring(w.qVfr))
+end
 os.execute("rm -rf '" .. tmp .. "'")
 print(fehler == 0 and "GELÖSCHT-TEST BESTANDEN" or (fehler .. " FEHLER"))
 os.exit(fehler == 0 and 0 or 1)

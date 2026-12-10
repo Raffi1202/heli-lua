@@ -1314,8 +1314,9 @@ function K.wecke(w)
   -- Plätze für den nächsten Aufruf (Befehlsgrenze). Alarme und Töne oben laufen in jedem Aufruf.
   local schwer = false
   if not w.studioFertig or w.studio or w.infoOffen or STUDIO then schwer = studioWecke(w, now) end
-  -- 1.20.0: VFR-Quelle selbst suchen (vfr.lua wörtlich aus Jet), nur mit Telemetrie und nicht neben schweren Schritten
-  if not schwer and w.v.tele and not w.qVfr then
+  -- 1.20.0: VFR-Quelle selbst suchen (vfr.lua wörtlich aus Jet), nur mit Telemetrie und nicht neben schweren Schritten.
+  -- Unveröffentlicht: auch mit gefundener Quelle aufrufen (kostet dann nur name()), damit ein gelöschter Sensor erkannt wird.
+  if not schwer and w.v.tele then
     if VFRF == nil then
       local f = loadfile("vfr.lua")
       VFRF = f and f() or false

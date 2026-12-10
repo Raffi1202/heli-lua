@@ -44,7 +44,7 @@ return function(w, now)
     if q ~= nil and type(q.appId) == "function" then
       local ok, id = pcall(q.appId, q)
       if ok and id == VFR_ID then
-        w.qVfr, w.vfrJob = q, false
+        w.qVfr, w.vfrJob, w.tVfr = q, false, now
         return true
       elseif ok and id == RXVFR_ID and not J.rx then
         J.rx = q

@@ -147,6 +147,31 @@ do
   pruef("Merker Empfang: gelöscht, nach dem Schreiben auch in der Datei weg", w3.cfg.rssiAuto == 0, tostring(w3.cfg.rssiAuto))
 end
 
+-- 4d. Nachprüfung 3: Merker nur im alten Platz von sprache (unveröffentlichter Stand 10.12., + 9), Datei ohne «ra=»:
+--     beim ersten Lauf wandert er in die Datei und bleibt nach dem nächsten Speichern und Neustart erhalten
+do
+  local w = neu()
+  w.cfg.sprache, w.cfg.design, w.cfg.rssiAuto = 1, 1, 0
+  def.write(w)
+  local vorher = {}
+  for k, x in pairs(E.store) do vorher[k] = x end
+  w.cfg.sprache = 2
+  def.write(w)
+  local platz
+  for k, x in pairs(E.store) do if type(x) == "number" and vorher[k] == x - 1 then platz = k end end
+  pruef("alter Platz von sprache gefunden (" .. tostring(platz) .. ")", platz ~= nil)
+  if platz then
+    E.store[platz] = E.store[platz] + 9                 -- so schrieb der Stand vom 10.12. den Merker
+    os.execute("rm -f '" .. tmp .. "/heli/daten/'*")
+    local w2 = neu()
+    pruef("alter Platz: Merker gelesen", w2.cfg.rssiAuto == 1)
+    laufen(w2, 5)
+    def.write(w2)
+    local w3 = neu()
+    pruef("alter Platz: Merker nach Speichern und Neustart erhalten (über die Datei)", w3.cfg.rssiAuto == 1, tostring(w3.cfg.rssiAuto))
+  end
+end
+
 -- 5. Drosselung: höchstens ein Feld je 0,5 s
 do
   local w, S = aufbau()

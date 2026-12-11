@@ -488,7 +488,7 @@ function K.lies(w)
     c.aZelleOrange, c.aZelleGrenze = ZELLE_WERK[3][1], ZELLE_WERK[3][2]
   end
   if w.raDatei ~= nil then c.rssiAuto = w.raDatei end   -- Merker Empfang aus der Datei des Modells (Zeile «ra=»)
-  w.raGespeichert = c.rssiAuto or 0
+  w.raGespeichert = w.raDatei or 0                   -- Merker nur im alten Platz (Stand 10.12.): beim ersten Lauf in die Datei
   begrenze(c)
   w.autoOffen = false
 end

@@ -130,6 +130,23 @@ do
     tostring(w.cfg.qRssi and w.cfg.qRssi:name()))
 end
 
+-- 4c. Nachprüfung 11.12.: Merker Empfang steht in der Datei des Modells (Zeile «ra=1»), ein neues Widget liest ihn
+do
+  local w = aufbau()
+  w.cfg.rssiAuto, w.raGespeichert = 1, 0
+  laufen(w, 5)
+  local h = io_open(tmp .. "/heli/daten/" .. (assert(io.popen("ls '" .. tmp .. "/heli/daten/'")):read("l") or ""), "r")
+  local t = h and h:read("a") or ""
+  if h then h:close() end
+  pruef("Merker Empfang: Datei des Modells enthält «ra=1»", t:find("\nra=1") ~= nil)
+  local w2 = neu()
+  pruef("Merker Empfang: neues Widget liest ihn aus der Datei", w2.cfg.rssiAuto == 1, tostring(w2.cfg.rssiAuto))
+  w2.cfg.rssiAuto = 0
+  laufen(w2, 5)
+  local w3 = neu()
+  pruef("Merker Empfang: gelöscht, nach dem Schreiben auch in der Datei weg", w3.cfg.rssiAuto == 0, tostring(w3.cfg.rssiAuto))
+end
+
 -- 5. Drosselung: höchstens ein Feld je 0,5 s
 do
   local w, S = aufbau()

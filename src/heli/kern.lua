@@ -52,7 +52,8 @@ local ZAHLEN = {
   { "design", 0, 0, 2 },
   -- Merker «Empfang vom Suchlauf auf RSSI gesetzt» (Format 8, keine neue Kennung) (1 = ja: erscheint später VFR, ersetzt es das RSSI;
   -- eine Wahl von Hand im Menü löscht den Merker). Als letztes Feld, aber ohne eigenen Platz (die Reserve von einem Wert
-  -- bleibt): steckt im Platz von sprache (sprache + 3 × design + 9 × rssiAuto).
+  -- bleibt): gespeichert in der Datei des Modells als Zeile «ra=1» (eine Vorversion überliest sie; der Widget-Speicher
+  -- ist mit 50 von 51 Werten voll, und im Platz von sprache zeigte 1.20.0 das falsche Design).
   { "rssiAuto", 0, 0, 1 },
 }
 -- Ältere Speicherformate werden weiter gelesen: Zahl der Quellen und Zahlen je Format
@@ -337,7 +338,8 @@ local function liesDaten()
     end
     if i == 6 then kopf = kw end
   end
-  return floor(n), floor(m), liste, offen, kopf       -- «symbole=» von 1.14.4 wird still überlesen
+  local ra = text:match("\nra=([01])")                  -- Merker Empfang (Nachprüfung 11.12.); fehlt: nil
+  return floor(n), floor(m), liste, offen, kopf, ra and tonumber(ra) or nil   -- «symbole=» von 1.14.4 wird still überlesen
 end
 
 local FORM = { "%.0f", "%.0f", "%.0f", "%.0f", "%.0f", "%.0f", "%.2f", "%.1f", "%.0f" }
@@ -362,6 +364,8 @@ local function schreibeDaten(w)
     for i, nm in ipairs(K.KOPF_NAMEN) do e[i] = ganz(kp[nm] or K.KOPF_WERK[nm]) end
     z[#z + 1] = "kopf=" .. table.concat(e, ",")
   end
+  if w.cfg and w.cfg.rssiAuto == 1 then z[#z + 1] = "ra=1" end   -- Merker Empfang (eine Vorversion überliest die Zeile)
+  w.raDatei = (w.cfg and w.cfg.rssiAuto == 1) and 1 or 0
   -- 1.19.0 sicheres Speichern (wie Glider 0.9.2): erst <datei>.neu, dann altes Ziel löschen und umbenennen
   -- (os.rename überschreibt am X18RS nicht). Erfolg = Ziel lässt sich öffnen (Rückgabe von rename ist unsicher).
   local ziel = datei()
@@ -386,7 +390,7 @@ function K.neu()
     cfg = standard(), v = {}, tB = 0, tRpm = -1000, seite = 1, liste = {}, ziele = {}, nZiele = 0,
     tStill = nil, tTeleWeg = nil, al = {}, tAlarmFrei = -1000, nSuche = 0, tSuche = -1000, fluege = 0, mahNull = 0, version = K.VERSION, autoOffen = true,
   }
-  w.fluege, w.mahNull, w.liste, w.akt, w.kopf = liesDaten()
+  w.fluege, w.mahNull, w.liste, w.akt, w.kopf, w.raDatei = liesDaten()
   if not w.kopf then
     w.kopf = {}
     for k, x in pairs(K.KOPF_WERK) do w.kopf[k] = x end
@@ -418,6 +422,8 @@ local symFrei                    -- unten bei der Studio-Datei
 function K.lies(w)
   local c = standard()
   w.cfg = c
+  c.rssiAuto = w.raDatei or 0                           -- Merker Empfang aus der Datei des Modells (Zeile «ra=»)
+  w.raGespeichert = c.rssiAuto
   -- Die Studio-Datei gilt über den gelesenen Einstellungen: nach jedem Lesen neu anwenden
   w.studio, w.studioFertig, w.studioJob, w.cfgWidget, w.gs, w.funkeOffen = nil, false, nil, nil, nil, false
   symFrei(w)
@@ -453,9 +459,9 @@ function K.lies(w)
       local roh = floor(c.autoSek + 0.5)
       c.autoSek, c.akkutyp = roh % 32, 1 + roh // 32
     end
-    if fmt >= 8 and c.sprache then                      -- sprache + 3 × design + 9 × rssiAuto zerlegen
-      local roh = floor(c.sprache + 0.5)
-      c.sprache, c.design, c.rssiAuto = roh % 3, (roh // 3) % 3, roh // 9
+    if fmt >= 8 and c.sprache then                      -- sprache + 3 × design zerlegen (+ 9 × rssiAuto nur im
+      local roh = floor(c.sprache + 0.5)                -- unveröffentlichten Stand vom 10.12.)
+      c.sprache, c.design, c.rssiAuto = roh % 3, (roh // 3) % 3, (roh // 9 == 1) and 1 or 0
     end
   else
     for i, f in ipairs(ZAHLEN) do
@@ -481,6 +487,8 @@ function K.lies(w)
   if c.akkutyp == 3 and c.aZelleOrange == ZELLE_WERK[1][1] and c.aZelleGrenze == ZELLE_WERK[1][2] then
     c.aZelleOrange, c.aZelleGrenze = ZELLE_WERK[3][1], ZELLE_WERK[3][2]
   end
+  if w.raDatei ~= nil then c.rssiAuto = w.raDatei end   -- Merker Empfang aus der Datei des Modells (Zeile «ra=»)
+  w.raGespeichert = c.rssiAuto or 0
   begrenze(c)
   w.autoOffen = false
 end
@@ -498,7 +506,7 @@ function K.schreibe(w)
     local x = e[f[1]] or f[2]
     if f[1] == "swAus" then x = x + 4 * (31 - (e.mAus or 31)) end   -- mAus im selben Platz
     if f[1] == "autoSek" then x = x + 32 * ((e.akkutyp or 1) - 1) end   -- akkutyp im selben Platz
-    if f[1] == "sprache" then x = x + 3 * (e.design or 0) + 9 * (c.rssiAuto or 0) end   -- design (ab Format 8) und Empfangs-Merker im selben Platz
+    if f[1] == "sprache" then x = x + 3 * (e.design or 0) end           -- design im selben Platz (ab Format 8)
     if f[1] == "studio" then x = c.studio or 0 end      -- Wahl der Studio-Datei gilt immer aus dem Widget
     if not OHNE_PLATZ[f[1]] then pcall(storage.write, "z" .. i, x) end
   end
@@ -1376,6 +1384,10 @@ function K.wecke(w)
     if w.sNurKurz then w.sAusruf, w.sNurKurz = w.sFest ~= nil, nil end   -- «angepasst»: danach nichts mehr
   end
   if not schwer and w.studio and w.fensterJetzt then studioUmrechnen(w, now) end
+  if (w.cfg.rssiAuto or 0) ~= (w.raGespeichert or 0) then   -- Merker Empfang geändert: 2 s später in die Datei
+    w.raGespeichert = w.cfg.rssiAuto or 0
+    w.tSchreib = w.tSchreib or (now + 2)
+  end
   if w.tSchreib and now >= w.tSchreib then
     w.tSchreib = nil
     schreibeDaten(w)

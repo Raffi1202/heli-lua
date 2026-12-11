@@ -165,10 +165,13 @@ do
   local ok5, w5 = pcall(neuK.neu)
   raGel = raGel and ok5 and w5.raDatei == nil
   if letzt then
-    inhalt = GRUND .. "kopf=2,0,3,6,8,9\nra=1\n"
     local A = dofile(arg[1] .. "/kern_" .. letzt .. ".lua")
-    local ok6, w6 = pcall(A.neu)
-    raGel = raGel and ok6 and w6.fluege == 42 and #w6.liste == 1
+    for _, ra in ipairs({ "1", "0" }) do              -- Vorversion liest Flüge und Kopfleiste auch mit Zeile ra= dahinter
+      inhalt = GRUND .. "kopf=2,0,3,6,8,9\nra=" .. ra .. "\n"
+      local ok6, w6 = pcall(A.neu)
+      local k6 = ok6 and w6.kopf or {}
+      raGel = raGel and ok6 and w6.fluege == 42 and #w6.liste == 1 and k6.kp1 == 2 and k6.kf3 == 9
+    end
   end
   print("Merker Empfang in der Modelldatei: gelesen, ohne Zeile nil, Vorversion liest die Datei: " .. (raGel and "ok" or "FEHLER"))
   if not raGel then fehler = fehler + 1 end

@@ -169,6 +169,12 @@ do
     def.write(w2)
     local w3 = neu()
     pruef("alter Platz: Merker nach Speichern und Neustart erhalten (über die Datei)", w3.cfg.rssiAuto == 1, tostring(w3.cfg.rssiAuto))
+    -- Merker danach gelöscht, Neustart OHNE neues Schreiben des Widget-Speichers (alter Platz hat noch + 9)
+    E.store[platz] = (E.store[platz] % 9) + 9
+    w3.cfg.rssiAuto = 0
+    laufen(w3, 5)
+    local w4 = neu()
+    pruef("alter Platz: gelöschter Merker kommt nach dem Neustart nicht zurück", w4.cfg.rssiAuto == 0, tostring(w4.cfg.rssiAuto))
   end
 end
 

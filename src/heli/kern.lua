@@ -364,7 +364,9 @@ local function schreibeDaten(w)
     for i, nm in ipairs(K.KOPF_NAMEN) do e[i] = ganz(kp[nm] or K.KOPF_WERK[nm]) end
     z[#z + 1] = "kopf=" .. table.concat(e, ",")
   end
-  if w.cfg and w.cfg.rssiAuto == 1 then z[#z + 1] = "ra=1" end   -- Merker Empfang (eine Vorversion überliest die Zeile)
+  -- Merker Empfang immer schreiben, auch 0 (sonst käme ein gelöschter Merker aus dem alten Platz von sprache zurück);
+  -- eine Vorversion überliest die Zeile
+  z[#z + 1] = "ra=" .. ((w.cfg and w.cfg.rssiAuto == 1) and 1 or 0)
   w.raDatei = (w.cfg and w.cfg.rssiAuto == 1) and 1 or 0
   -- 1.19.0 sicheres Speichern (wie Glider 0.9.2): erst <datei>.neu, dann altes Ziel löschen und umbenennen
   -- (os.rename überschreibt am X18RS nicht). Erfolg = Ziel lässt sich öffnen (Rückgabe von rename ist unsicher).

@@ -49,7 +49,7 @@ for _, fall in ipairs({ { 1, 31 }, { 2, 0 }, { 3, 21 }, { 3, 0 }, { 1, 30 } }) d
   print(string.format("neu -> neu: swAus %d mAus %2d: %d Werte (Reserve %d), gelesen swAus %s mAus %s %s", fall[1], fall[2], n,
     GRENZE - n, tostring(w2.cfg.swAus), tostring(w2.cfg.mAus), ok and "ok" or "FEHLER"))
 end
--- Format 9: Merker «Empfang vom Suchlauf auf RSSI gesetzt» (steckt im Platz von sprache), mit Sprache und Design
+-- Format 8 mit Merker «Empfang vom Suchlauf auf RSSI gesetzt» (steckt im Platz von sprache), mit Sprache und Design
 for _, fall in ipairs({ { 0, 0, 0 }, { 2, 2, 1 }, { 1, 1, 1 }, { 2, 0, 1 }, { 1, 2, 0 } }) do
   werte, pos = {}, 0
   local w = { cfg = {} }

@@ -6,18 +6,18 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 
 *Older entries (1.12.0 and before) in German.*
 
-## Unveröffentlicht
+## Unreleased
 
-- Kopfleiste VFR: Die gefundene VFR-Quelle bleibt im Betrieb. Nur wenn der Sensor in Ethos gelöscht ist (Name «---»), wird sie verworfen und neu gesucht (Test `test/vfr-leiste-test.lua`).
-- Empfang: Hat die Suche RSSI eingetragen, weil VFR noch fehlte, merkt sich Heli das (Format 9, steckt im Platz von `sprache`). Beim Einrichten und bei «Suchen» nimmt Heli VFR (0xF010, sonst 0xF011) statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Die automatische Hintergrundsuche, auch die periodische, füllt nur leere Felder und ersetzt nie eine belegte Quelle. Eine von Hand gewählte Quelle bleibt.
-- Anzeige: Bei VFR «VFR 97 %», sonst «RSSI 80 dB» in Kachel, Kompaktleiste und Kopfleiste (Feld VFR zeigt ohne VFR den RSSI); Studio-Wert «rssi» nimmt die Einheit der Quelle.
-- Suche: Die Meldung «Suche: 0 neu zugewiesen» erscheint nicht mehr; die automatische Suche läuft nach Läufen ohne Fund seltener (3 s, 10 s, 30 s) und endet, wenn alle Felder belegt sind.
-- Gelöschte Sensoren: Ist der Telemetriesensor eines Feldes in Ethos gelöscht (die Quelle meldet «---»), leert Heli das Feld (Anzeige `--`, Menü «---») und speichert es; bei RSSI/VFR wird auch der Merker gelöscht. Geprüft gedrosselt, alle 0,5 s ein Feld. Schalter, Geber und Kanäle bleiben unberührt, Telemetrieverlust im Flug leert nie ein Feld. «Suchen» bzw. die Suche füllt leere Felder wieder.
-- Gelöschte Sensoren, sofort: Eine gelöschte Quelle (Wert 0, Name «---») gilt sofort als «kein Wert», nicht erst nach der gedrosselten Löschprüfung. Keine Anzeige «0 %», kein Akku-/Reglertemperatur-/BEC-Alarm, keine Ansage und keine Haptik beim Löschen. Beim Leeren eines Feldes werden dessen Höchst- und Tiefstwerte (MAX/MIN) und der Verbrauchsnullpunkt zurückgesetzt.
-- Empfang: Ein Sensor mit AppID 0xF010/0xF011 heisst «VFR» und zeigt «%», auch wenn er keine Einheit % hat (nicht «VFR 3 dB»). VFR ausserhalb 0 … 100 % (z. B. -1) zeigt in Feld, Kompaktleiste und Kopfleiste einen Strich.
-- Tests: `test/geloescht_test.lua` prüft beides; `test/loeschen_sim.py` prüft jetzt die Zeit zwischen Löschen und Neuanlage (die Mitte aller Zeilen lag hinter der Neuanlage und meldete fälschlich «NICHT BESTANDEN»).
-- Tests: Simulator-Treiber, Grundstand und Testmodell liegen jetzt in `test/simulator/`, die Testdateien zum Format 2 in `test/format2-testdateien/`; neu `test/empfang_sim.py`, `test/loeschen_sim.py`, `test/geloescht_test.lua`, `test/LIESMICH.md`.
-- Docs: Installation aus dem Quellcode und Empfangsregel in README und Wiki.
+- Header bar VFR: the VFR source found stays in operation. Only if the sensor is deleted in Ethos (name «---») it is dropped and searched again (test `test/vfr-leiste-test.lua`).
+- Reception: if the search entered RSSI because VFR was still missing, Heli remembers that (stored in the slot of `sprache`, storage format stays 8, so 1.20.0 still reads the settings). When setting up and on «Search» Heli takes VFR (0xF010, else 0xF011) instead of an RSSI set by the search; in operation the source never changes. The automatic background search, also the periodic one, only fills empty fields and never replaces an assigned source. A source chosen by hand stays.
+- Display: with VFR «VFR 97 %», otherwise «RSSI 80 dB» in tile, compact bar and header bar (the field VFR shows the RSSI without VFR); the Studio value «rssi» takes the unit of the source.
+- Search: the message «Search: 0 newly assigned» no longer appears; after runs without a find the automatic search runs less often (3 s, 10 s, 30 s). It ends when RPM and temperature are assigned or all fields are assigned; after a deleted sensor it ends only when all fields are assigned (or after 10 runs), so it fills the emptied field again (e.g. a re-created VFR sensor).
+- Deleted sensors: if the telemetry sensor of a field is deleted in Ethos (the source reports «---»), Heli empties the field (display `--`, menu «---») and saves it; for RSSI/VFR the marker is cleared too. Checked throttled, one field every 0.5 s. Switches, sticks and channels are not touched, losing telemetry in flight never empties a field. «Search» or the automatic search fills empty fields again.
+- Deleted sensors, immediately: a deleted source (value 0, name «---») counts as «no value» at once, not only after the throttled check. No «0 %» display, no battery/ESC temperature/BEC alarm, no announcement and no haptics when deleting. Emptying a field resets its maximum/minimum (MAX/MIN) and the consumption zero point.
+- Reception: a sensor with AppID 0xF010/0xF011 is called «VFR» and shows «%», even without the unit % (not «VFR 3 dB»). VFR outside 0 … 100 % (e.g. -1) shows a dash in field, compact bar and header bar.
+- Tests: `test/geloescht_test.lua` checks both; `test/loeschen_sim.py` now checks the time between deleting and re-creating (the middle of all lines was after the re-creation and wrongly reported «NOT PASSED»).
+- Tests: simulator driver, base state and test model are now in `test/simulator/`, the format 2 test files in `test/format2-testdateien/`; new `test/empfang_sim.py`, `test/loeschen_sim.py`, `test/geloescht_test.lua`, `test/LIESMICH.md`.
+- Docs: installation from source and reception rule in README and wiki.
 
 ## 1.20.0 (30.11.2026)
 

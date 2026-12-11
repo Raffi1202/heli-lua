@@ -116,6 +116,20 @@ do
     w.cfg.qTemp ~= S.qTemp.q and (w.cfg.qTemp == nil or w.cfg.qTemp == neuTemp.q))
 end
 
+-- 4b. Nachprüfung 11.12.: nur VFR gelöscht (Drehzahl und Temperatur belegt), dann neu angelegt: die automatische Suche
+--     füllt das leere Feld Empfang wieder (vorher endete sie sofort, weil qRpm und qTemp belegt waren)
+do
+  local w, S = aufbau()
+  S.qRssi.zustand = "geloescht"
+  laufen(w, 30)
+  pruef("nur VFR gelöscht: Feld Empfang leer", w.cfg.qRssi == nil)
+  local neuVfr = sensor("VFR", 0xF010, 97)
+  E.sensoren[#E.sensoren + 1] = neuVfr.q
+  laufen(w, 45)
+  pruef("neu angelegter VFR: automatische Suche füllt das Feld Empfang wieder", w.cfg.qRssi == neuVfr.q,
+    tostring(w.cfg.qRssi and w.cfg.qRssi:name()))
+end
+
 -- 5. Drosselung: höchstens ein Feld je 0,5 s
 do
   local w, S = aufbau()

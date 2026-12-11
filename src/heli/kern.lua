@@ -3,7 +3,8 @@
 local K = {}
 local floor, max, min = math.floor, math.max, math.min
 
-local FORMAT = 9                 -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen)
+local FORMAT = 8                 -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen; der Merker rssiAuto
+                                 -- ändert die Reihenfolge nicht, darum bleibt 8: 1.20.0 liest den Speicher weiter)
 local HELL, farben, CD, SF = false, nil, nil, {}   -- Design (1.17.0): hell an? / Farbtabelle bauen (unten definiert)
 local DT_BILD = 0.2              -- Bild höchstens alle 0,2 s neu zeichnen
 local MAX_FLUEGE = 20            -- so viele Flüge bleiben in der Liste
@@ -49,7 +50,7 @@ local ZAHLEN = {
   { "studio", 0, 0, 16777215 },
   -- ab Format 8: Design 0 wie Funke, 1 hell, 2 dunkel; steckt im Platz von sprache (sprache + 3 × design), kein eigener Platz
   { "design", 0, 0, 2 },
-  -- ab Format 9: Merker «Empfang vom Suchlauf auf RSSI gesetzt» (1 = ja: erscheint später VFR, ersetzt es das RSSI;
+  -- Merker «Empfang vom Suchlauf auf RSSI gesetzt» (Format 8, keine neue Kennung) (1 = ja: erscheint später VFR, ersetzt es das RSSI;
   -- eine Wahl von Hand im Menü löscht den Merker). Als letztes Feld, aber ohne eigenen Platz (die Reserve von einem Wert
   -- bleibt): steckt im Platz von sprache (sprache + 3 × design + 9 × rssiAuto).
   { "rssiAuto", 0, 0, 1 },
@@ -428,7 +429,7 @@ function K.lies(w)
   end
   local fmt = hol("fmt")
   local nq, nz
-  if fmt == 7 or fmt == 8 or fmt == FORMAT then
+  if fmt == 7 or fmt == FORMAT or fmt == 9 then          -- 9: nur unveröffentlichter Entwicklungsstand (10.12.2026)
     nq, nz = #quellenSpeicher(fmt), #ZAHLEN - 4          -- mAus, akkutyp, design und rssiAuto ohne eigenen Platz
   elseif fmt ~= nil and ALT[fmt] then
     nq, nz = ALT[fmt][1], ALT[fmt][2]
@@ -497,7 +498,7 @@ function K.schreibe(w)
     local x = e[f[1]] or f[2]
     if f[1] == "swAus" then x = x + 4 * (31 - (e.mAus or 31)) end   -- mAus im selben Platz
     if f[1] == "autoSek" then x = x + 32 * ((e.akkutyp or 1) - 1) end   -- akkutyp im selben Platz
-    if f[1] == "sprache" then x = x + 3 * (e.design or 0) + 9 * (c.rssiAuto or 0) end   -- design (ab Format 8) und Empfangs-Merker (ab Format 9) im selben Platz
+    if f[1] == "sprache" then x = x + 3 * (e.design or 0) + 9 * (c.rssiAuto or 0) end   -- design (ab Format 8) und Empfangs-Merker im selben Platz
     if f[1] == "studio" then x = c.studio or 0 end      -- Wahl der Studio-Datei gilt immer aus dem Widget
     if not OHNE_PLATZ[f[1]] then pcall(storage.write, "z" .. i, x) end
   end
@@ -565,6 +566,7 @@ local function geloeschtPruefen(w, now)
     if model and model.dirty then pcall(model.dirty) end
     w.tSchreib = now + 2
     w.autoOffen, w.nSuche, w.nLeer = true, 0, 0       -- die automatische Suche darf das leere Feld wieder füllen
+    w.nachLoeschen = true                              -- dann endet sie erst, wenn alle Felder belegt sind (nicht schon bei Drehzahl+Temperatur)
     print("Heli: Sensor gelöscht, Feld leer: " .. f)
   end
 end
@@ -1392,7 +1394,11 @@ function K.wecke(w)
     -- Je Fund 3 s, nach 2 Läufen ohne neue Zuweisung 10 s, nach 4 Läufen 30 s Pause; Ende bei 10 Läufen oder wenn alle Felder belegt sind
     w.tSuche = now
     w.nSuche = w.nSuche + 1
-    if w.nSuche > 10 or (w.cfg.qRpm and w.cfg.qTemp) or alleBelegt(w.cfg) then w.autoOffen = false else pcall(sucheStart, w) end
+    if w.nSuche > 10 or (not w.nachLoeschen and w.cfg.qRpm and w.cfg.qTemp) or alleBelegt(w.cfg) then
+      w.autoOffen, w.nachLoeschen = false, nil
+    else
+      pcall(sucheStart, w)
+    end
   end
   if lcd.isVisible and not lcd.isVisible() then return end
   if now - w.tB >= DT_BILD then

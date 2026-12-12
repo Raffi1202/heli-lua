@@ -1735,8 +1735,9 @@ function K.kopfWerte(w, now)
   local T = TEXT[sp]
   p.T = KT[sp]
   p.punkt = sp == 1
-  p.zustand = (v.warn and "alarm") or (st >= 1 and "warnung") or "ok"
-  p.stufe = v.warn and 2 or (st >= 1 and 1 or 0)
+  local govAlarm = v.gov == 6                          -- Governor «Drehzahl verloren»: Statusleiste ALARM, solange er anhält
+  p.zustand = ((v.warn or govAlarm) and "alarm") or (st >= 1 and "warnung") or "ok"
+  p.stufe = (v.warn or govAlarm) and 2 or (st >= 1 and 1 or 0)
   p.blink = floor((now or os.clock()) * 2) % 2 == 0
   p.phaseAnz = v.modus
   p.v.motor = (v.scharf == true and "laeuft") or (v.scharf == false and "aus") or nil

@@ -178,6 +178,38 @@ do
   end
 end
 
+-- 4e. Governor «Drehzahl verloren» (Zustand 6, AppID 0x5125): Statusleiste ALARM, solange er anhält; danach wieder OK
+do
+  local gov = 4
+  local rahmen = 0
+  G.sport = { getSensor = function() return { popFrame = function()
+    if rahmen >= 1 then rahmen = 0 return nil end
+    rahmen = rahmen + 1
+    return { appId = function() return 0x5125 end, value = function() return gov end }
+  end } end }
+  local w = aufbau()
+  local GUT = { qProz = 80, qVolt = 24, qRpm = 1800, qStrom = 20, qTemp = 40, qBec = 8, qZelle = 4, qMah = 100, qRssi = 97,
+    qPid = 0, qRate = 0 }
+  E.sensoren = {}
+  for f, app in pairs(FELDER) do
+    local sn = sensor(f, app, GUT[f])
+    w.cfg[f] = sn.q
+    E.sensoren[#E.sensoren + 1] = sn.q
+  end
+  laufen(w, 8)
+  local z1 = w.kp and w.kp.zustand
+  gov = 6
+  laufen(w, 3)
+  local z2, s2 = w.kp and w.kp.zustand, w.kp and w.kp.stufe
+  gov = 4
+  laufen(w, 3)
+  local z3 = w.kp and w.kp.zustand
+  pruef("Governor AKTIV: Statusleiste nicht ALARM (" .. tostring(z1) .. ")", z1 ~= nil and z1 ~= "alarm")
+  pruef("Governor DREHZAHL VERLOREN: Statusleiste ALARM, Stufe 2 (" .. tostring(z2) .. ", " .. tostring(s2) .. ")", z2 == "alarm" and s2 == 2)
+  pruef("Governor wieder AKTIV: Statusleiste nicht mehr ALARM (" .. tostring(z3) .. ")", z3 ~= nil and z3 ~= "alarm")
+  G.sport = nil
+end
+
 -- 5. Drosselung: höchstens ein Feld je 0,5 s
 do
   local w, S = aufbau()

@@ -1767,8 +1767,9 @@ function K.kopfWerte(w, now)
   if not v.warn and st >= 1 then
     for _, a in ipairs(ALARME) do if v.st[a[1]] == 1 then wk = a[1] break end end
   end
-  p.nAktiv = (v.warn or wk) and 1 or 0
+  p.nAktiv = (v.warn or govAlarm or wk) and 1 or 0
   p.meldText = (v.warn and v.warnK) and (T.alarm .. "  " .. T[AK[v.warnK]])
+    or (govAlarm and (T.alarm .. "  " .. T.govN[6]))   -- Governor «Drehzahl verloren»: rote Zeile mit Grund
     or (wk and (p.T.warnung .. "  " .. T[AK[wk]])) or nil
   p.hinweis = w.sHinweis or w.sFest
   p.flug.t = w.akt and w.akt.dauer or 0

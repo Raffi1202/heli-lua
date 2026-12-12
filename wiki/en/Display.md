@@ -6,7 +6,7 @@
 
 Full screen: at the top the status bar with selectable pills and fields (default state, governor, ARMED/SAFE, on the right VFR, radio battery) and the page counter, below it on a warning or alarm the message line with the reason; gauges for battery %, head speed, current and ESC temperature (each with MAX = highest value with this battery); fields for Governor with ARMED/SAFE and flight count (tap = flight list), flight mode, BEC voltage and cell voltage (MIN = lowest value) and used mAh with **RESET**. `--` means: no telemetry or no sensor assigned.
 
-**Governor (if the flybarless system sends it as telemetry):** OFF, IDLE, SPOOLUP, RECOVERY, BAILOUT, BYPASS, ACTIVE, HOLD, AUTOROTATION, LOST HEADSPEED (red, tone, vibration, announcement; the status bar shows ALARM as long as the state lasts). Without governor telemetry it shows «--» and «--». ARMED/SAFE comes from the arming flags, otherwise from the motor switch.
+**Governor (if the flybarless system sends it as telemetry):** OFF, IDLE, SPOOLUP, RECOVERY, BAILOUT, BYPASS, ACTIVE, HOLD, AUTOROTATION, LOST HEADSPEED (red, tone, vibration, announcement; the status bar shows ALARM and below it the red line «ALARM  LOST HEADSPEED» as long as the state lasts). Without governor telemetry it shows «--» and «--». ARMED/SAFE comes from the arming flags, otherwise from the motor switch.
 
 ## Compact view
 In the layout with bars the widget draws a narrow top bar (flight time, state, ARMED/SAFE, flight mode, signal), four gauges and eight fields: Governor, Cell, Used (tap = reset), BEC, Flight mode, Signal, Power and Flights. The size is detected automatically.

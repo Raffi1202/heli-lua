@@ -18,7 +18,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 - Tests: `test/geloescht_test.lua` checks both; `test/loeschen_sim.py` now checks the time between deleting and re-creating (the middle of all lines was after the re-creation and wrongly reported «NOT PASSED»).
 - Tests: simulator driver, base state and test model are now in `test/simulator/`, the format 2 test files in `test/format2-testdateien/`; new `test/empfang_sim.py`, `test/loeschen_sim.py`, `test/geloescht_test.lua`, `test/LIESMICH.md`.
 - Docs: installation from source and reception rule in README and wiki.
-- Governor «LOST HEADSPEED»: the status bar shows ALARM (red, blinking) as long as the state lasts; before it stayed «OK».
+- Governor «LOST HEADSPEED»: the status bar shows ALARM (red, blinking) and the red message line «ALARM  LOST HEADSPEED» as long as the state lasts; before it stayed «OK».
 
 ## 1.20.0 (30.11.2026)
 

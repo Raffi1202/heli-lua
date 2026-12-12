@@ -201,11 +201,14 @@ do
   gov = 6
   laufen(w, 3)
   local z2, s2 = w.kp and w.kp.zustand, w.kp and w.kp.stufe
+  local m2, n2 = w.kp and w.kp.meldText, w.kp and w.kp.nAktiv
   gov = 4
   laufen(w, 3)
   local z3 = w.kp and w.kp.zustand
   pruef("Governor AKTIV: Statusleiste nicht ALARM (" .. tostring(z1) .. ")", z1 ~= nil and z1 ~= "alarm")
   pruef("Governor DREHZAHL VERLOREN: Statusleiste ALARM, Stufe 2 (" .. tostring(z2) .. ", " .. tostring(s2) .. ")", z2 == "alarm" and s2 == 2)
+  pruef("Governor DREHZAHL VERLOREN: Meldezeile rot mit Grund (" .. tostring(m2) .. ", " .. tostring(n2) .. ")",
+    n2 == 1 and type(m2) == "string" and m2:find("ALARM", 1, true) ~= nil and (m2:find("LOST HEADSPEED", 1, true) or m2:find("DREHZAHL VERLOREN", 1, true)) ~= nil)
   pruef("Governor wieder AKTIV: Statusleiste nicht mehr ALARM (" .. tostring(z3) .. ")", z3 ~= nil and z3 ~= "alarm")
   G.sport = nil
 end

@@ -3,8 +3,11 @@
 local K = {}
 local floor, max, min = math.floor, math.max, math.min
 
-local FORMAT = 8                 -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen; der Merker rssiAuto
-                                 -- ändert die Reihenfolge nicht, darum bleibt 8: 1.20.0 liest den Speicher weiter)
+local FORMAT = 10                -- Kennung des Speicherformats (bei geänderter Reihenfolge erhöhen). 1.21.0: Format 10 =
+                                 -- fmt + 11 Sensorfelder + ende (13 Werte) im Widget-Speicher; Zahlen, Wahl
+                                 -- «Studio-Layout», Gaskanal und Motorschalter als Zeilen in der Datei des Modells
+                                 -- (gemeinsamer Speicher-Aufbau aller Luas, 20.12.2026).
+                                 -- 9 war ein unveröffentlichter Stand (10.12.2026) und wird nur noch gelesen.
 local HELL, farben, CD, SF = false, nil, nil, {}   -- Design (1.17.0): hell an? / Farbtabelle bauen (unten definiert)
 local DT_BILD = 0.2              -- Bild höchstens alle 0,2 s neu zeichnen
 local MAX_FLUEGE = 20            -- so viele Flüge bleiben in der Liste
@@ -19,8 +22,10 @@ local QUELLEN = {
   { "qMotor", "Motorschalter", "Motor switch" },     -- ab Format 3
 }
 
--- Zahlen: Name, ab Werk, kleinster, grösster Wert (Reihenfolge = Reihenfolge im Speicher, Neues nur ans Ende)
-local OHNE_PLATZ = { mAus = true, akkutyp = true, design = true, rssiAuto = true }   -- ab Format 7/8/9 ohne eigenen Platz im storage
+-- Zahlen: Name, ab Werk, kleinster, grösster Wert. Ab Format 10 stehen sie in der Datei des Modells (Zeile «name=wert»,
+-- nach Namen, ungepackt; auch «studio»; «rssiAuto» ist die Zeile «ra=»). Die Reihenfolge und
+-- OHNE_PLATZ gelten nur noch zum Lesen der Formate 1 bis 9 (Reihenfolge im storage): nichts umsortieren.
+local OHNE_PLATZ = { mAus = true, akkutyp = true, design = true, rssiAuto = true }   -- Format 7/8/9: ohne eigenen Platz im storage
 local ZAHLEN = {
   { "zellen", 0, 0, 14 }, { "kapaz", 0, 0, 30000 },
   { "rpmMax", 2400, 500, 6000 }, { "aMax", 250, 10, 500 }, { "tMax", 100, 50, 150 },
@@ -56,6 +61,21 @@ local ZAHLEN = {
   -- ist mit 50 von 51 Werten voll, und im Platz von sprache zeigte 1.20.0 das falsche Design).
   { "rssiAuto", 0, 0, 1 },
 }
+-- Zahlen in der Datei des Modells (ab Format 10): alle ausser rssiAuto (Zeile «ra=»)
+local ZDATEI, ZLISTE = {}, {}                -- ZLISTE: dieselben als Liste (Schreiben ohne Suche, Befehlsgrenze)
+for _, z in ipairs(ZAHLEN) do
+  if z[1] ~= "rssiAuto" then ZDATEI[z[1]] = z ZLISTE[#ZLISTE + 1] = z end
+end
+-- Zahl für die Datei: ganze Zahl (Lua-Ganzzahl, ohne «.0»), Unbrauchbares = Werkswert
+local function zGanz(x, werk)
+  if type(x) ~= "number" or x ~= x or x > 1e9 or x < -1e9 then x = werk end
+  return floor(x + 0.5)
+end
+-- Kanal- und Schalterfelder (keine Telemetrie-Sensoren): ab Format 10 in der Datei des Modells als Zeile
+-- «q_<Feld>=<category>,<member>,<options>» (ein gewählter Telemetrie-Sensor als «q_<Feld>=n:<Name>», leer = nicht gewählt).
+-- Sensoren bleiben im Widget-Speicher: sie lassen sich über eine Kennung in einer Datei nicht sicher wiederfinden.
+local QDATEI = { qGas = true, qMotor = true }
+local QDATEI_FOLGE = { "qGas", "qMotor" }
 -- Ältere Speicherformate werden weiter gelesen: Zahl der Quellen und Zahlen je Format
 -- Zellen-Alarm ab Werk je Akkutyp in 1/100 V: { orange, rot }. LiPo und LiHV 3,60 / 3,50 V, Li-Ion 3,10 / 3,00 V.
 local ZELLE_WERK = { { 360, 350 }, { 360, 350 }, { 310, 300 } }
@@ -64,11 +84,13 @@ local ALT = { [1] = { 13, 15 }, [2] = { 13, 27 }, [3] = { 14, 28 }, [4] = { 14, 
 -- Ab Format 5 belegt das alte, unbenutzte Feld «Akku-Profil» keinen Speicherplatz mehr (dafür der Akkutyp): Ethos
 -- speichert nur rund 51 Werte je Widget (gemessen 26.1.2). Format 5: fmt + 13 Quellen + 35 Zahlen + ende = 50.
 -- Format 6: «mAus» teilt sich den Platz mit swAus, weiter 50 Werte (1 Reserve; für mehr Einstellungen eine eigene Datei).
+-- Format 10 (1.21.0): nur noch fmt + 11 Sensorfelder + ende = 13 Werte (ohne Gaskanal und Motorschalter, Reihenfolge
+-- sonst wie bisher); Zahlen, Studio-Wahl, Gaskanal und Motorschalter stehen in der Datei des Modells.
 local function quellenSpeicher(fmt)
   if fmt < 5 then return QUELLEN end
   local l = {}
   for _, f in ipairs(QUELLEN) do
-    if f[1] ~= "qAkkuProfil" then l[#l + 1] = f end
+    if f[1] ~= "qAkkuProfil" and not (fmt >= 10 and QDATEI[f[1]]) then l[#l + 1] = f end
   end
   return l
 end
@@ -258,6 +280,43 @@ local function istQuelle(v)
   return true
 end
 
+-- Kanal- oder Schalterfeld als Text für die Datei des Modells: «category,member,options»; ein gewählter Telemetrie-Sensor
+-- als «n:<Name>»; nicht gewählt oder nicht lesbar = "". Schalterstellungen gehen nur über member (SF oben = 15).
+local function quelleText(v)
+  if not istQuelle(v) then return "" end
+  local okK, k = pcall(v.category, v)
+  if not okK or type(k) ~= "number" then return "" end
+  if CATEGORY_TELEMETRY_SENSOR and k == CATEGORY_TELEMETRY_SENSOR then
+    local okN, n = pcall(v.name, v)
+    if okN and type(n) == "string" and n ~= "" and n ~= "---" and not n:find("[\r\n]") then return "n:" .. n end
+    return ""
+  end
+  local okM, m = pcall(v.member, v)
+  if not okM or type(m) ~= "number" then return "" end
+  local okO, o = pcall(function() return v:options() end)
+  if not okO or type(o) ~= "number" then o = 0 end
+  return ganz(k) .. "," .. ganz(m) .. "," .. ganz(o)
+end
+
+-- Text aus der Datei wieder zur Quelle. Ein Fehlgriff liefert in Ethos kein nil, sondern eine Quelle mit Name «---»
+-- (Sensoren, Schalter) oder leerem Namen (Kanäle): dann bleibt das Feld leer, ohne Fehler.
+local function quelleAus(t)
+  if type(t) ~= "string" or t == "" or not (system and system.getSource) then return nil end
+  local okG, q
+  local n = t:match("^n:(.+)$")
+  if n then
+    okG, q = pcall(system.getSource, n)
+  else
+    local k, m, o = t:match("^(%-?%d+),(%-?%d+),(%-?%d+)$")
+    if not k then return nil end
+    okG, q = pcall(system.getSource, { category = tonumber(k), member = tonumber(m), options = tonumber(o) })
+  end
+  if not okG or not istQuelle(q) then return nil end
+  local okN, nm = pcall(q.name, q)
+  if not okN or type(nm) ~= "string" or nm == "" or nm == "---" then return nil end
+  return q
+end
+
 -- Liste aller Telemetriesensoren. Am Sender (X18RS, Ethos 26.2.0, 20.11.2026) liefert getSources mit einer Tabelle
 -- { category = … } eine LEERE Liste; mit der Kategorie als Zahl geht es (wie die Sensorsuche). Tabelle nur als Rückfall.
 local function sensorListe()
@@ -320,15 +379,33 @@ local function liesDaten()
   local n, m = tonumber(text:match("fluege=(%d+)")), tonumber(text:match("mahnull=(%d+)"))
   if not (n and n >= 0 and n < 100000) then n = 0 end
   if not (m and m >= 0 and m < 1000000) then m = 0 end
+  local zd, qd = nil, nil                               -- 1.21.0: Zahlen «name=wert» und Kanal/Schalter «q_…» (Format 10)
   for zeile in text:gmatch("[^\r\n]+") do
     local d = zeile:match("^f=(.*)$")
-    if d and #liste < MAX_FLUEGE then
-      local r, i = {}, 0
-      for teil in (d .. ","):gmatch("([^,]*),") do
-        i = i + 1
-        if i <= 9 then r[i] = gut(tonumber(teil)) end
+    if d then
+      if #liste < MAX_FLUEGE then
+        local r, i = {}, 0
+        for teil in (d .. ","):gmatch("([^,]*),") do
+          i = i + 1
+          if i <= 9 then r[i] = gut(tonumber(teil)) end
+        end
+        -- r.txt: Zeile wie gelesen, beim Schreiben unverändert (1.21.0, Befehlsgrenze; wie Electric)
+        if r[1] then r.txt = d liste[#liste + 1] = r end
       end
-        if r[1] then liste[#liste + 1] = r end
+    else
+      local k, x = zeile:match("^(%a%w*)=(%-?%d+)$")
+      if k then
+        if ZDATEI[k] then
+          zd = zd or {}
+          zd[k] = tonumber(x)
+        end
+      else
+        local qk, qt = zeile:match("^q_(%a%w*)=(.*)$")  -- Kanal-/Schalterfeld (Format 10), Text erst in K.lies auflösen
+        if qk and QDATEI[qk] then
+          qd = qd or {}
+          qd[qk] = qt
+        end
+      end
     end
   end
   -- offener (pausierter) Flug vom letzten Mal
@@ -357,7 +434,7 @@ local function liesDaten()
     if i == 6 then kopf = kw end
   end
   local ra = text:match("\nra=([01])")                  -- Merker Empfang (Nachprüfung 11.12.); fehlt: nil
-  return floor(n), floor(m), liste, offen, kopf, ra and tonumber(ra) or nil   -- «symbole=» von 1.14.4 wird still überlesen
+  return floor(n), floor(m), liste, offen, kopf, ra and tonumber(ra) or nil, zd, qd   -- «symbole=» von 1.14.4 wird still überlesen
 end
 
 local FORM = { "%.0f", "%.0f", "%.0f", "%.0f", "%.0f", "%.0f", "%.2f", "%.1f", "%.0f" }
@@ -365,10 +442,17 @@ local FORM = { "%.0f", "%.0f", "%.0f", "%.0f", "%.0f", "%.0f", "%.2f", "%.1f", "
 local function schreibeDaten(w)
   if os and os.mkdir then pcall(os.mkdir, "daten") end
   local z = { "fluege=" .. ganz(w.fluege), "mahnull=" .. ganz(w.mahNull) }
+  -- Fertige Flüge ändern sich nur beim Löschen (Nummer rückt nach, flugLoeschen leert r.txt): Text einmal bauen und am
+  -- Flug merken (1.21.0, Befehlsgrenze; wie Electric)
   for _, r in ipairs(w.liste) do
-    local e = {}
-    for i = 1, 9 do e[i] = gut(r[i]) and string.format(FORM[i], r[i]) or "" end
-    z[#z + 1] = "f=" .. table.concat(e, ",")
+    local t = r.txt
+    if not t then
+      local e = {}
+      for i = 1, 9 do e[i] = gut(r[i]) and string.format(FORM[i], r[i]) or "" end
+      t = table.concat(e, ",")
+      r.txt = t
+    end
+    z[#z + 1] = "f=" .. t
   end
   local a = w.akt
   if a and a.nr then                                   -- offener Flug: geht beim Ausschalten des Senders nicht verloren
@@ -386,6 +470,48 @@ local function schreibeDaten(w)
   -- eine Vorversion überliest die Zeile
   z[#z + 1] = "ra=" .. ((w.cfg and w.cfg.rssiAuto == 1) and 1 or 0)
   w.raDatei = (w.cfg and w.cfg.rssiAuto == 1) and 1 or 0
+  -- 1.21.0: Zahlen als «name=wert» (Format 10; eine Vorversion überliest die Zeilen). Mit Studio-Datei die eigenen Zahlen
+  -- des Widgets (w.cfgWidget), nicht die der Studio-Datei. Vor dem ersten K.lies gilt in w.cfg nur der Werksstand: dann
+  -- die gelesenen Zeilen unverändert zurückschreiben, damit ein frühes Schreiben (Flugende) nichts überschreibt.
+  local zd, e = {}, nil
+  if w.zahlenGelesen or (w.zDatei == nil and w.qDatei == nil) then e = w.cfgWidget or w.cfg or {} end
+  -- Unverändert seit dem letzten Schreiben (der häufige Fall, z. B. Flugende): fertigen Block wiederverwenden
+  -- (spart Befehle, Ethos begrenzt sie je Aufruf)
+  local alt, block = w.zDatei, nil
+  if e and alt and w.zBlock then
+    block = w.zBlock
+    for i = 1, #ZLISTE do
+      local f = ZLISTE[i]
+      if alt[f[1]] ~= zGanz(e[f[1]], f[2]) then block = nil break end
+    end
+  end
+  if block then
+    zd = alt
+  else
+    local zz = {}
+    for i = 1, #ZLISTE do
+      local f = ZLISTE[i]
+      local k, x = f[1], nil
+      if e then x = zGanz(e[k], f[2]) else x = alt[k] end
+      if x then
+        zd[k] = x
+        zz[#zz + 1] = k .. "=" .. x
+      end
+    end
+    block = table.concat(zz, "\n")
+  end
+  if block ~= "" then z[#z + 1] = block end
+  -- Gaskanal und Motorschalter (Format 10): aus w.cfg (die Quellen gelten auch mit Studio-Datei aus dem Widget); vor dem
+  -- ersten K.lies die gelesenen Zeilen unverändert
+  local qd = {}
+  for _, k in ipairs(QDATEI_FOLGE) do
+    local t
+    if e then t = quelleText(w.cfg and w.cfg[k]) else t = w.qDatei and w.qDatei[k] end
+    if t then
+      qd[k] = t
+      z[#z + 1] = "q_" .. k .. "=" .. t
+    end
+  end
   -- 1.19.0 sicheres Speichern (wie Glider 0.9.2): erst <datei>.neu, dann altes Ziel löschen und umbenennen
   -- (os.rename überschreibt am X18RS nicht). Erfolg = Ziel lässt sich öffnen (Rückgabe von rename ist unsicher).
   local ziel = datei()
@@ -398,7 +524,7 @@ local function schreibeDaten(w)
   pcall(os.remove, ziel)
   pcall(os.rename, neu, ziel)
   local okz, fz2 = pcall(io.open, ziel, "r")
-  if okz and fz2 then pcall(fz2.close, fz2) w.dateiFehler = nil return true end
+  if okz and fz2 then pcall(fz2.close, fz2) w.dateiFehler, w.zDatei, w.qDatei, w.zBlock = nil, zd, qd, block return true end
   w.dateiFehler = true
   return false
 end
@@ -410,7 +536,7 @@ function K.neu()
     cfg = standard(), v = {}, tB = 0, tRpm = -1000, seite = 1, liste = {}, ziele = {}, nZiele = 0,
     tStill = nil, tTeleWeg = nil, al = {}, tAlarmFrei = -1000, nSuche = 0, tSuche = -1000, fluege = 0, mahNull = 0, version = K.VERSION, autoOffen = true,
   }
-  w.fluege, w.mahNull, w.liste, w.akt, w.kopf, w.raDatei = liesDaten()
+  w.fluege, w.mahNull, w.liste, w.akt, w.kopf, w.raDatei, w.zDatei, w.qDatei = liesDaten()
   if not w.kopf then
     w.kopf = {}
     for k, x in pairs(K.KOPF_WERK) do w.kopf[k] = x end
@@ -444,63 +570,93 @@ function K.lies(w)
   w.cfg = c
   c.rssiAuto = w.raDatei or 0                           -- Merker Empfang aus der Datei des Modells (Zeile «ra=»)
   w.raGespeichert = c.rssiAuto
+  w.zahlenGelesen = true                                -- ab jetzt schreibt schreibeDaten die Zahlen aus w.cfg
   -- Die Studio-Datei gilt über den gelesenen Einstellungen: nach jedem Lesen neu anwenden
   w.studio, w.studioFertig, w.studioJob, w.cfgWidget, w.gs, w.funkeOffen = nil, false, nil, nil, nil, false
   symFrei(w)
-  if not (storage and storage.read) then return end
-  local function hol(name)
-    local ok, v = pcall(storage.read, name)
-    if ok then return v end
-    return nil
-  end
-  local fmt = hol("fmt")
-  local nq, nz
-  if fmt == 7 or fmt == FORMAT or fmt == 9 then          -- 9: nur unveröffentlichter Entwicklungsstand (10.12.2026)
-    nq, nz = #quellenSpeicher(fmt), #ZAHLEN - 4          -- mAus, akkutyp, design und rssiAuto ohne eigenen Platz
-  elseif fmt ~= nil and ALT[fmt] then
-    nq, nz = ALT[fmt][1], ALT[fmt][2]
-  else
-    return
-  end
-  local q, z = {}, {}
-  for i = 1, nq do q[i] = hol("q" .. i) end
-  for i = 1, nz do z[i] = hol("z" .. i) end
-  if hol("ende") ~= fmt then
-    print("Heli: gespeicherte Einstellungen unlesbar, Werte ab Werk")
-    return
-  end
-  for i, f in ipairs(quellenSpeicher(fmt)) do c[f[1]] = istQuelle(q[i]) and q[i] or nil end
-  if fmt >= 7 then
-    local j = 0
-    for _, f in ipairs(ZAHLEN) do
-      if not OHNE_PLATZ[f[1]] then j = j + 1 c[f[1]] = gut(z[j]) end
+  local altZahlen = false                               -- Zahlen kamen aus einem alten Format im Widget-Speicher
+  if storage and storage.read then
+    local function hol(name)
+      local ok, v = pcall(storage.read, name)
+      if ok then return v end
+      return nil
     end
-    if c.autoSek then                                   -- autoSek + 32 × (akkutyp − 1) zerlegen
-      local roh = floor(c.autoSek + 0.5)
-      c.autoSek, c.akkutyp = roh % 32, 1 + roh // 32
-    end
-    if fmt >= 8 and c.sprache then                      -- sprache + 3 × design zerlegen (+ 9 × rssiAuto nur im
-      local roh = floor(c.sprache + 0.5)                -- unveröffentlichten Stand vom 10.12.)
-      c.sprache, c.design, c.rssiAuto = roh % 3, (roh // 3) % 3, (roh // 9 == 1) and 1 or 0
-    end
-  else
-    for i, f in ipairs(ZAHLEN) do
-      if i <= nz then c[f[1]] = gut(z[i]) end         -- neuere Zahlen bleiben auf dem Werkswert
+    local fmt = hol("fmt")
+    if fmt == FORMAT then
+      -- Format 10: nur die Sensorfelder; Zahlen, Studio-Wahl, Gaskanal und Motorschalter kommen aus der Datei (unten)
+      local Q = quellenSpeicher(fmt)
+      local q = {}
+      for i = 1, #Q do q[i] = hol("q" .. i) end
+      if hol("ende") == fmt then
+        for i, f in ipairs(Q) do c[f[1]] = istQuelle(q[i]) and q[i] or nil end
+        w.autoOffen = false
+      else
+        print("Heli: gespeicherte Sensoren unlesbar, bitte neu zuweisen")
+      end
+    elseif fmt == 7 or fmt == 8 or fmt == 9 or (fmt ~= nil and ALT[fmt]) then
+      -- Formate 1 bis 9 (bis 1.20.0): Zahlen im Widget-Speicher, teils gepackt. Sie gelten (nicht die Datei: nach einem
+      -- Rückweg auf eine Vorversion wären deren Zeilen veraltet); beim nächsten Speichern landen sie in der Datei.
+      local nq, nz
+      if fmt == 7 or fmt == 8 or fmt == 9 then           -- 9: nur unveröffentlichter Entwicklungsstand (10.12.2026)
+        nq, nz = #quellenSpeicher(fmt), #ZAHLEN - 4      -- mAus, akkutyp, design und rssiAuto ohne eigenen Platz
+      else
+        nq, nz = ALT[fmt][1], ALT[fmt][2]
+      end
+      local q, z = {}, {}
+      for i = 1, nq do q[i] = hol("q" .. i) end
+      for i = 1, nz do z[i] = hol("z" .. i) end
+      if hol("ende") ~= fmt then
+        print("Heli: gespeicherte Einstellungen unlesbar, Werte ab Werk")
+      else
+        altZahlen = true
+        for i, f in ipairs(quellenSpeicher(fmt)) do c[f[1]] = istQuelle(q[i]) and q[i] or nil end
+        if fmt >= 7 then
+          local j = 0
+          for _, f in ipairs(ZAHLEN) do
+            if not OHNE_PLATZ[f[1]] then j = j + 1 c[f[1]] = gut(z[j]) end
+          end
+          if c.autoSek then                               -- autoSek + 32 × (akkutyp − 1) zerlegen
+            local roh = floor(c.autoSek + 0.5)
+            c.autoSek, c.akkutyp = roh % 32, 1 + roh // 32
+          end
+          if fmt >= 8 and c.sprache then                  -- sprache + 3 × design zerlegen (+ 9 × rssiAuto nur im
+            local roh = floor(c.sprache + 0.5)            -- unveröffentlichten Stand vom 10.12.)
+            c.sprache, c.design, c.rssiAuto = roh % 3, (roh // 3) % 3, (roh // 9 == 1) and 1 or 0
+          end
+        else
+          for i, f in ipairs(ZAHLEN) do
+            if i <= nz then c[f[1]] = gut(z[i]) end     -- neuere Zahlen bleiben auf dem Werkswert
+          end
+        end
+        if fmt >= 6 and c.swAus then                      -- swAus + 4 × (31 − mAus) zerlegen
+          local roh = floor(c.swAus + 0.5)
+          c.swAus, c.mAus = roh % 4, 31 - roh // 4
+        end
+        if fmt < 4 then
+          -- Einstellungen von vor Version 1.4: die neue Schwelle Orange passend zur bestehenden roten setzen
+          if c.warnGrenze then c.warnOrange = c.warnGrenze - 10 end
+          if c.aProzGrenze then c.aProzOrange = c.aProzGrenze + 10 end
+          if c.aZelleGrenze then c.aZelleOrange = c.aZelleGrenze + 10 end
+          if c.aBecGrenze then c.aBecOrange = c.aBecGrenze + 2 end
+          if c.aMahGrenze then c.aMahOrange = c.aMahGrenze - 500 end
+          -- früher war «englisch» der Werkswert; jetzt gilt ab Werk die Sprache des Senders
+          if c.sprache == 1 then c.sprache = 0 end
+        end
+        w.autoOffen = false
+      end
     end
   end
-  if fmt >= 6 and c.swAus then                          -- swAus + 4 × (31 − mAus) zerlegen
-    local roh = floor(c.swAus + 0.5)
-    c.swAus, c.mAus = roh % 4, 31 - roh // 4
-  end
-  if fmt < 4 then
-    -- Einstellungen von vor Version 1.4: die neue Schwelle Orange passend zur bestehenden roten setzen
-    if c.warnGrenze then c.warnOrange = c.warnGrenze - 10 end
-    if c.aProzGrenze then c.aProzOrange = c.aProzGrenze + 10 end
-    if c.aZelleGrenze then c.aZelleOrange = c.aZelleGrenze + 10 end
-    if c.aBecGrenze then c.aBecOrange = c.aBecGrenze + 2 end
-    if c.aMahGrenze then c.aMahOrange = c.aMahGrenze - 500 end
-    -- früher war «englisch» der Werkswert; jetzt gilt ab Werk die Sprache des Senders
-    if c.sprache == 1 then c.sprache = 0 end
+  -- Format 10 (oder noch nichts im Widget-Speicher, z. B. Widget neu eingesetzt): Zahlen, Studio-Wahl, Gaskanal und
+  -- Motorschalter aus der Datei des Modells. Fehlt eine Zahl, gilt der Werkswert; ein Feld, das Ethos nicht (mehr)
+  -- kennt, bleibt leer.
+  if not altZahlen then
+    for k, x in pairs(w.zDatei or {}) do
+      if ZDATEI[k] then c[k] = x end
+    end
+    for _, k in ipairs(QDATEI_FOLGE) do
+      local t = w.qDatei and w.qDatei[k]
+      if t ~= nil then c[k] = quelleAus(t) end
+    end
   end
   -- 1.7.0 kannte noch keine Li-Ion-Werkswerte: steht ein Li-Ion-Modell noch auf den LiPo-Werkswerten, die Li-Ion-Werte
   -- nehmen (selbst eingestellte Schwellen bleiben)
@@ -510,15 +666,15 @@ function K.lies(w)
   if w.raDatei ~= nil then c.rssiAuto = w.raDatei end   -- Merker Empfang aus der Datei des Modells (Zeile «ra=»)
   w.raGespeichert = w.raDatei or 0                   -- Merker nur im alten Platz (Stand 10.12.): beim ersten Lauf in die Datei
   begrenze(c)
-  w.autoOffen = false
 end
 
-function K.schreibe(w)
-  if not (storage and storage.write) then return end
+-- Widget-Speicher im Format 8 (bis 1.20.0: Zahlen teils gepackt, 50 Werte). Nur noch Rückfall, wenn die Datei des
+-- Modells nicht geschrieben werden konnte: sonst stünde Format 10 ohne Zahlen da und die Einstellungen wären weg.
+local function schreibeFormat8(w)
   local c = w.cfg
-  local e = w.cfgWidget or c       -- mit Studio-Datei: die eigenen Zahlen des Widgets bleiben im Widget-Speicher
-  pcall(storage.write, "fmt", FORMAT)
-  for i, f in ipairs(quellenSpeicher(FORMAT)) do
+  local e = w.cfgWidget or c
+  pcall(storage.write, "fmt", 8)
+  for i, f in ipairs(quellenSpeicher(8)) do
     local v = c[f[1]]
     pcall(storage.write, "q" .. i, istQuelle(v) and v or 0)
   end
@@ -526,9 +682,44 @@ function K.schreibe(w)
     local x = e[f[1]] or f[2]
     if f[1] == "swAus" then x = x + 4 * (31 - (e.mAus or 31)) end   -- mAus im selben Platz
     if f[1] == "autoSek" then x = x + 32 * ((e.akkutyp or 1) - 1) end   -- akkutyp im selben Platz
-    if f[1] == "sprache" then x = x + 3 * (e.design or 0) end           -- design im selben Platz (ab Format 8)
-    if f[1] == "studio" then x = c.studio or 0 end      -- Wahl der Studio-Datei gilt immer aus dem Widget
+    if f[1] == "sprache" then x = x + 3 * (e.design or 0) end           -- design im selben Platz
     if not OHNE_PLATZ[f[1]] then pcall(storage.write, "z" .. i, x) end
+  end
+  pcall(storage.write, "ende", 8)
+end
+
+-- Ethos speichert das Modell (Menü zu, Modellwechsel, Ausschalten), auch nach der Wahl «Studio-Layout»: zuerst Zahlen,
+-- Studio-Wahl, Gaskanal und Motorschalter in die Datei des Modells (nur wenn etwas anders ist als dort), dann die
+-- Sensorfelder in den Widget-Speicher (Format 10, 13 Werte).
+function K.schreibe(w)
+  local c = w.cfg
+  local e = w.cfgWidget or c       -- mit Studio-Datei: die eigenen Zahlen des Widgets, nicht die der Studio-Datei
+  w.zahlenGelesen = true           -- was jetzt in w.cfg steht, hat der User gesehen und gespeichert
+  local zd, qd = w.zDatei, w.qDatei
+  local inDatei = zd ~= nil and qd ~= nil
+  if inDatei then
+    for i = 1, #ZLISTE do
+      local f = ZLISTE[i]
+      if zd[f[1]] ~= zGanz(e[f[1]], f[2]) then inDatei = false break end
+    end
+    for _, k in ipairs(QDATEI_FOLGE) do
+      if qd[k] ~= quelleText(c[k]) then inDatei = false break end
+    end
+  end
+  if not inDatei then
+    local okS, r = pcall(schreibeDaten, w)
+    inDatei = okS and r == true
+  end
+  if not (storage and storage.write) then return end
+  if not inDatei then
+    print("Heli: Datei des Modells nicht geschrieben, Einstellungen im alten Format gespeichert")
+    schreibeFormat8(w)
+    return
+  end
+  pcall(storage.write, "fmt", FORMAT)
+  for i, f in ipairs(quellenSpeicher(FORMAT)) do
+    local v = c[f[1]]
+    pcall(storage.write, "q" .. i, istQuelle(v) and v or 0)
   end
   pcall(storage.write, "ende", FORMAT)
 end
@@ -1278,7 +1469,7 @@ local function lauf()
   return LAUF
 end
 
--- Ohne (gültige) Studio-Datei: wieder die Zahlen aus dem Widget-Speicher, Sensoren wie zuletzt eingestellt
+-- Ohne (gültige) Studio-Datei: wieder die eigenen Zahlen des Widgets (Datei des Modells), Sensoren wie zuletzt eingestellt
 local function studioWeg(w)
   local e = w.cfgWidget
   if e then
@@ -1714,7 +1905,7 @@ local function flugLoeschen(w, nr)
   if not weg then return end
   w.fluege = max(0, w.fluege - 1)
   for _, r in ipairs(w.liste) do
-    if r[1] and r[1] > nr then r[1] = r[1] - 1 end
+    if r[1] and r[1] > nr then r[1], r.txt = r[1] - 1, nil end
   end
   if w.akt and w.akt.nr and w.akt.nr > nr then w.akt.nr = w.akt.nr - 1 end
   schreibeDaten(w)

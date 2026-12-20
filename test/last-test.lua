@@ -127,6 +127,16 @@ local function volleListe()
   for i = 1, MAXF do z[#z + 1] = string.format("f=%d,%d,%d,%d,%d,%d,%.2f,%.1f,%d", 99000 + i, 5999, 9999, 3999, 299, 149, 3.15, 4.9, 99) end
   z[#z + 1] = "a=99999,1234,5678,2600,180,125,3.10,4.2,8"
   z[#z + 1] = "kopf=" .. KOPF[2]                   -- 1.20.0: Kopfleiste dieses Durchgangs
+  -- 1.21.0 (Format 10): Einstellungen stehen in derselben Datei (Zahlen «name=wert», Gaskanal/Motorschalter «q_…»):
+  -- die gespeicherten Zeilen bleiben, nur Flüge und Kopfleiste werden auf den vollen Stand gesetzt
+  local f0 = io_open(DATEI, "rb")
+  if f0 then
+    local alt = f0:read("a") f0:close()
+    for zeile in alt:gmatch("[^\r\n]+") do
+      local k = zeile:match("^([%a_][%w_]*)=")
+      if k and k ~= "fluege" and k ~= "mahnull" and k ~= "f" and k ~= "a" and k ~= "kopf" then z[#z + 1] = zeile end
+    end
+  end
   schreibe(DATEI, table.concat(z, "\n") .. "\n")
   os_remove(DATEI .. ".neu")
 end

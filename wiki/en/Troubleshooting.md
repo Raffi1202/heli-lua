@@ -32,7 +32,7 @@ All Lua scripts on the radio share one Lua memory, about **2048 KB on the X18RS*
 - **«Heli» missing from the widget list:** check the Suite's Lua library, restart; by hand `main.lua` must be in `scripts/heli/` on the drive the radio loads from.
 
 ## Update
-Install the new version like [Installation](Installation.md). Settings, flight count and flight list are kept. 1.12.0 saves in a new format (Also with motor off = on after the update); an older version then uses factory settings.
+Install the new version like [Installation](Installation.md). Settings, flight count and flight list are kept. 1.12.0 saves in a new format (Also with motor off = on after the update); an older version then uses factory settings. 1.21.0 saves like the other Luas (format 10: numbers, throttle channel, motor switch and Studio choice in `daten/<model file>.txt`, widget storage only the sensors); back on 1.20.0 the factory settings apply (sensors are searched again, motor switch, throttle channel and numbers set again), flights and header bar stay.
 
 ---
 [← Home](../Home.md) | [Previous](FAQ.md) | [Next →](Changelog.md)

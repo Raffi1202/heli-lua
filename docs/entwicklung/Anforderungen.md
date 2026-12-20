@@ -51,6 +51,7 @@ Vom 17.11.2026:
 | 17.11.2026 | Tachos, Farben nach Schwellen, kein «P3» | Wunsch des Auftraggebers |
 | 17.11.2026 | Skriptordner bleibt `heli`, Widget-Schlüssel `heli` | schon abgegeben; ein neuer Schlüssel würde alle Zuweisungen löschen |
 | 17.11.2026 | Einstellungen im Widget-Speicher (50 von rund 51 Werten) | gewachsen; weitere Einstellungen müssten in die Datei unter `daten/` |
+| 20.12.2026 | Speicherformat 10: im Widget-Speicher nur die 11 Sensorfelder (13 Werte); Zahlen, Studio-Wahl, Gaskanal und Motorschalter (`q_<Feld>=category,member,options`) in `daten/<Modelldatei>.txt` | wie die anderen Luas (Vorgabe: alle gleich aufgebaut, keines an der Grenze) |
 
 ## Offen
 

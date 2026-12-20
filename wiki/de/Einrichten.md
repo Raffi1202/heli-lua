@@ -35,7 +35,7 @@ Reihenfolge im Menü (ab 1.21.0 die gemeinsame Ordnung aller Luas): oben «Senso
 - **Felder und Skalen** (bis 1.20.0 «Tachos: Endwert der Skala»): Endwerte der Ringe Drehzahl, Strom und Reglertemperatur.
 - **Anzeige und Flugzähler:** zuerst Sprache / Language (wie der Sender, Deutsch oder English), dann Design (Wie Sender, Hell, Dunkel), dann Kopfleiste Pille 1–3 und Kopfleiste Feld 1–3, dann Flugzähler.
 
-Die Einstellungen werden mit dem Modell gespeichert. Mit einer Studio-Datei gelten deren Einstellungen, siehe [Lua-Studio](Lua-Studio.md).
+Die Telemetrie-Sensoren stehen im Modell (Widget-Speicher), alle anderen Einstellungen samt Gaskanal, Motorschalter und Wahl «Studio-Layout» in der Datei `daten/<Modelldatei>.txt` im Skriptordner (benannt nach der Modelldatei, z. B. `daten/model01.txt`, nicht nach dem Modellnamen; dort stehen auch Flugzähler und Flugliste). Wird ein Modell in Ethos kopiert, kommen die Sensoren mit, Zahlen, Kanäle und Schalter nicht (die Datei gehört zum Original). Mit einer Studio-Datei gelten deren Einstellungen, siehe [Lua-Studio](Lua-Studio.md).
 
 ---
 [← Start](../Home.md) | [Zurück](Installation.md) | [Weiter →](Anzeige.md)

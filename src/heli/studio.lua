@@ -764,8 +764,8 @@ local function grenzeCfg(H, n, r)
   return r.ein and 1 or 0, O, G
 end
 
--- Ergebnis von M.schritt auf das Widget anwenden (nur bei Zustand «geladen»). Die Zahlen des Widget-Speichers bleiben
--- als Kopie in w.cfgWidget (kern.lua schreibt sie unverändert zurück); die Zahlen in w.cfg werden Werk -> Studio ->
+-- Ergebnis von M.schritt auf das Widget anwenden (nur bei Zustand «geladen»). Die eigenen Zahlen des Widgets bleiben
+-- als Kopie in w.cfgWidget (kern.lua schreibt sie unverändert in die Datei des Modells zurück); die Zahlen in w.cfg werden Werk -> Studio ->
 -- .funke.lua. Sensorzuordnungen (q…) in w.cfg bleiben, wie sie im Widget eingestellt sind.
 function M.anwenden(w, J, H)
   local c = w.cfg                                        -- dieselbe Tabelle (ein offenes Menü zeigt sie), Sensoren bleiben

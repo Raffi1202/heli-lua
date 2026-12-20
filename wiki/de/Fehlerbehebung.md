@@ -32,7 +32,7 @@ Alle Lua-Skripte auf dem Sender teilen sich einen Lua-Speicher, an der **X18RS r
 - **«Heli» fehlt in der Widget-Liste:** Lua-Bibliothek der Suite prüfen, neu starten; von Hand muss `main.lua` in `scripts/heli/` auf dem Laufwerk liegen, von dem der Sender lädt.
 
 ## Update
-Die neue Version wie unter [Installation](Installation.md) aufspielen. Einstellungen, Flugzähler und Flugliste bleiben. 1.12.0 speichert in einem neuen Format (Auch bei Motor aus = ein nach dem Update); eine ältere Version nimmt danach Werkseinstellungen.
+Die neue Version wie unter [Installation](Installation.md) aufspielen. Einstellungen, Flugzähler und Flugliste bleiben. 1.12.0 speichert in einem neuen Format (Auch bei Motor aus = ein nach dem Update); eine ältere Version nimmt danach Werkseinstellungen. 1.21.0 speichert wie die anderen Luas (Format 10: Zahlen, Gaskanal, Motorschalter und Studio-Wahl in `daten/<Modelldatei>.txt`, im Widget-Speicher nur die Sensoren); zurück auf 1.20.0 gelten dort die Werkseinstellungen (Sensoren werden neu gesucht, Motorschalter, Gaskanal und Zahlen neu einstellen), Flüge und Kopfleiste bleiben.
 
 ---
 [← Start](../Home.md) | [Zurück](FAQ.md) | [Weiter →](Versionen.md)

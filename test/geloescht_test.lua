@@ -147,35 +147,39 @@ do
   pruef("Merker Empfang: gelöscht, nach dem Schreiben auch in der Datei weg", w3.cfg.rssiAuto == 0, tostring(w3.cfg.rssiAuto))
 end
 
--- 4d. Nachprüfung 3: Merker nur im alten Platz von sprache (unveröffentlichter Stand 10.12., + 9), Datei ohne «ra=»:
---     beim ersten Lauf wandert er in die Datei und bleibt nach dem nächsten Speichern und Neustart erhalten
+-- 4d. Nachprüfung 3: Merker nur im alten Platz von sprache (unveröffentlichter Stand 10.12., Format 9: sprache + 3 × design
+--     + 9 × Merker), Datei ohne «ra=»: beim ersten Lauf wandert er in die Datei; ein danach gelöschter Merker kommt aus dem
+--     alten Platz nicht zurück. 1.21.0: Format 9 wird hier direkt nachgebildet (die neue Fassung schreibt Format 10, ohne
+--     Zahlen im Widget-Speicher); nach dem Speichern gelten Sprache und Design aus der Datei des Modells.
 do
+  local NAMEN = { "zellen", "kapaz", "rpmMax", "aMax", "tMax", "warnEin", "warnGrenze", "warnTakt", "rpmEin", "gasGrenze",
+    "rpmTakt", "rpmMin", "sprache", "flugRpm", "flugSek", "aProzEin", "aProzGrenze", "aProzTakt", "aZelleEin", "aZelleGrenze",
+    "aZelleTakt", "aBecEin", "aBecGrenze", "aBecTakt", "aMahEin", "aMahGrenze", "aMahTakt", "swAus", "warnOrange", "aProzOrange",
+    "aZelleOrange", "aBecOrange", "aMahOrange", "autoSek", "studio" }   -- Plätze z1 … z35 der Formate 7 bis 9
   local w = neu()
-  w.cfg.sprache, w.cfg.design, w.cfg.rssiAuto = 1, 1, 0
-  def.write(w)
-  local vorher = {}
-  for k, x in pairs(E.store) do vorher[k] = x end
-  w.cfg.sprache = 2
-  def.write(w)
-  local platz
-  for k, x in pairs(E.store) do if type(x) == "number" and vorher[k] == x - 1 then platz = k end end
-  pruef("alter Platz von sprache gefunden (" .. tostring(platz) .. ")", platz ~= nil)
-  if platz then
-    E.store[platz] = E.store[platz] + 9                 -- so schrieb der Stand vom 10.12. den Merker
-    os.execute("rm -f '" .. tmp .. "/heli/daten/'*")
-    local w2 = neu()
-    pruef("alter Platz: Merker gelesen", w2.cfg.rssiAuto == 1)
-    laufen(w2, 5)
-    def.write(w2)
-    local w3 = neu()
-    pruef("alter Platz: Merker nach Speichern und Neustart erhalten (über die Datei)", w3.cfg.rssiAuto == 1, tostring(w3.cfg.rssiAuto))
-    -- Merker danach gelöscht, Neustart OHNE neues Schreiben des Widget-Speichers (alter Platz hat noch + 9)
-    E.store[platz] = (E.store[platz] % 9) + 9
-    w3.cfg.rssiAuto = 0
-    laufen(w3, 5)
-    local w4 = neu()
-    pruef("alter Platz: gelöschter Merker kommt nach dem Neustart nicht zurück", w4.cfg.rssiAuto == 0, tostring(w4.cfg.rssiAuto))
-  end
+  local st = { fmt = 9, ende = 9 }
+  for i = 1, 13 do st["q" .. i] = 0 end
+  for j, nm in ipairs(NAMEN) do st["z" .. j] = w.cfg[nm] end
+  st.z13 = 1 + 3 * 1 + 9                              -- sprache 1 (englisch), design 1 (hell), Merker 1
+  E.store = st
+  os.execute("rm -f '" .. tmp .. "/heli/daten/'*")
+  local w2 = neu()
+  pruef("alter Platz: Merker, Sprache und Design gelesen", w2.cfg.rssiAuto == 1 and w2.cfg.sprache == 1 and w2.cfg.design == 1,
+    tostring(w2.cfg.rssiAuto) .. "/" .. tostring(w2.cfg.sprache) .. "/" .. tostring(w2.cfg.design))
+  laufen(w2, 5)                                         -- erster Lauf: Merker in die Datei (Widget-Speicher bleibt Format 9)
+  local w3 = neu()
+  pruef("alter Platz: Merker nach Neustart erhalten (über die Datei)", w3.cfg.rssiAuto == 1, tostring(w3.cfg.rssiAuto))
+  -- Merker danach gelöscht, Neustart OHNE neues Schreiben des Widget-Speichers (alter Platz hat noch + 9)
+  w3.cfg.rssiAuto = 0
+  laufen(w3, 5)
+  local w4 = neu()
+  pruef("alter Platz: gelöschter Merker kommt nach dem Neustart nicht zurück", w4.cfg.rssiAuto == 0, tostring(w4.cfg.rssiAuto))
+  -- jetzt speichern: Format 10, Sprache und Design in der Datei, Merker bleibt gelöscht
+  def.write(w4)
+  local w5 = neu()
+  pruef("alter Platz: nach dem Speichern Format 10, Sprache/Design aus der Datei, Merker gelöscht",
+    E.store.fmt == 10 and w5.cfg.sprache == 1 and w5.cfg.design == 1 and w5.cfg.rssiAuto == 0,
+    tostring(E.store.fmt) .. " " .. tostring(w5.cfg.sprache) .. "/" .. tostring(w5.cfg.design) .. "/" .. tostring(w5.cfg.rssiAuto))
 end
 
 -- 4e. Governor «Drehzahl verloren» (Zustand 6, AppID 0x5125): Statusleiste ALARM, solange er anhält; danach wieder OK

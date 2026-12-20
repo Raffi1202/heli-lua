@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Heli: Update-Test. Holt kern.lua aus jedem Versions-Tag ab v1.5.0, lässt die alte Version Einstellungen
-schreiben und die aktuelle (src/heli/kern.lua) sie lesen. Nichts darf verloren gehen.
+"""Heli: Update-Test. Holt kern.lua aus jedem Versions-Tag ab v1.5.0, dazu aus «main» (zuletzt veröffentlichte
+Linie) und aus dem Stand vor dem Speicherformat 10 (Commit fbb8b75 auf «linie»). Die alte Version schreibt
+Einstellungen, die aktuelle (src/heli/kern.lua) liest sie, speichert sie selbst und liest sie frisch wieder. Nichts
+darf verloren gehen. Dazu der Rückweg auf v1.20.0 und main.
 
 Aufruf:  python3 test/update_test.py
 """
@@ -26,6 +28,15 @@ with tempfile.TemporaryDirectory() as tmp:
             continue
         open(os.path.join(tmp, "kern_" + t + ".lua"), "wb").write(r0.stdout)
         gut.append(t)
+    # Feste Stände ausser den Tags: main (veröffentlichte Linie, kann nach dem Tag noch Korrekturen haben) und der
+    # Stand auf «linie» direkt vor dem Umbau auf Format 10 (fester Hash, weil HEAD weiterwandert)
+    for name, ref in (("main", "main"), ("linie-fbb8b75", "fbb8b75")):
+        r0 = subprocess.run(["git", "-C", REPO, "show", ref + ":src/heli/kern.lua"], capture_output=True)
+        if r0.returncode != 0 or not r0.stdout:
+            print("Update-Test: Stand " + ref + " fehlt (voller Git-Clone nötig)")
+            sys.exit(1)
+        open(os.path.join(tmp, "kern_" + name + ".lua"), "wb").write(r0.stdout)
+        gut.append(name)
     tags = gut
     r = subprocess.run([LUA, os.path.join(HIER, "update_test.lua"), tmp, "kern.lua", " ".join(tags)],
                        cwd=os.path.join(REPO, "src", "heli"))

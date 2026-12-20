@@ -8,11 +8,11 @@ All Lua scripts on the radio share one Lua memory, about **2048 KB on the X18RS*
 ## Sensors
 | Symptom | Help |
 |---|---|
-| `--` everywhere | Heli on, telemetry present? Assign the sensors ([Setup](Setup.md)). |
-| Field `--`, menu «---», after sensors were deleted or rediscovered in Ethos | Heli empties a field when its sensor is deleted (losing telemetry in flight never empties a field). A deleted sensor counts as «no value» at once (no alarm, no announcement). Press «Search» in the menu; the automatic search gives up after a few minutes, «Search» fills empty fields again as soon as the sensor exists. |
-| One value `--` or nonsense | Set the field under Sensors by hand. |
-| «SET CELLS» / cell voltage `--` | Set Cells under Battery. |
-| Battery % `--` or wrong | Set Cells and Capacity; clear «Battery %» if a % sensor shows wrong values. |
+| grey dash everywhere | Heli on, telemetry present? Assign the sensors ([Setup](Setup.md)). |
+| Field shows a dash, menu «---», after sensors were deleted or rediscovered in Ethos | Heli empties a field when its sensor is deleted (losing telemetry in flight never empties a field). A deleted sensor counts as «no value» at once (no alarm, no announcement). Press «Search» in the menu; the automatic search gives up after a few minutes, «Search» fills empty fields again as soon as the sensor exists. |
+| One value a dash or nonsense | Set the field under Sensors by hand. |
+| «SET CELLS» / cell voltage a dash | Set Cells under Battery. |
+| Battery % a dash or wrong | Set Cells and Capacity; clear «Battery %» if a % sensor shows wrong values. |
 | Governor «--», «--» | Enable Governor State and Arming Flags in the flybarless system. Normal if the system does not send them. |
 | ESC temperature stops at 100 °C | Increase the sensor maximum in Ethos (range −30 to 100 °C). |
 

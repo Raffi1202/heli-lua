@@ -25,14 +25,14 @@ Die Einstellungen des Widgets öffnest du über Bildschirme › Bildschirm wähl
 | PID-Profil, Raten-Profil | nicht nötig |
 
 ## Weitere Gruppen
-Reihenfolge im Menü: Sensoren › Akku › Tachos: Endwert der Skala › Alarm Reglertemperatur › Alarm Akku % › Alarm Zellenspannung › Alarm BEC-Spannung › Alarm Verbrauch › Flug und Motorschalter › Flüge ohne Berührung › Drehzahlansage › Anzeige und Flugzähler.
+Reihenfolge im Menü (ab 1.21.0 die gemeinsame Ordnung aller Luas): oben «Sensoren automatisch suchen», Name und Version, Studio-Datei, Studio-Layout; dann Sensoren › Akku › Flug und Motorschalter › Flüge ohne Berührung › Drehzahlansage › Alarm Reglertemperatur › Alarm Akku % › Alarm Zellenspannung › Alarm BEC-Spannung › Alarm Verbrauch › Felder und Skalen › Anzeige und Flugzähler.
 
 - **Akku:** Zellen, Kapazität, Akkutyp (LiPo, LiHV, Li-Ion). Nötig für die %-Anzeige ohne %-Sensor.
-- **Tachos: Endwert der Skala:** Endwerte der Tachos.
 - **Alarm …:** Schwellen, siehe [Alarme](Alarme.md).
 - **Flug und Motorschalter:** der Schalter, mit dem du den Motor ausschaltest, und seine Stellung «Motor aus». Ohne Schalter erkennt das Widget Flüge an der Drehzahl, und es gibt keine Ansage «Autorotation».
 - **Flüge ohne Berührung:** für X14, X10, X12 (Seite, Flug wählen, löschen, beenden).
 - **Drehzahlansage › Gaskanal:** ohne ihn keine Drehzahlansage.
+- **Felder und Skalen** (bis 1.20.0 «Tachos: Endwert der Skala»): Endwerte der Ringe Drehzahl, Strom und Reglertemperatur.
 - **Anzeige und Flugzähler:** zuerst Sprache / Language (wie der Sender, Deutsch oder English), dann Design (Wie Sender, Hell, Dunkel), dann Kopfleiste Pille 1–3 und Kopfleiste Feld 1–3, dann Flugzähler.
 
 Die Einstellungen werden mit dem Modell gespeichert. Mit einer Studio-Datei gelten deren Einstellungen, siehe [Lua-Studio](Lua-Studio.md).

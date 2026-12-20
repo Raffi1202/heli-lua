@@ -23,7 +23,7 @@ ORANGE = WERTE + "v.temp=74 v.proz=31 v.zelle=3.58 v.tempHoch=74"
 ROT = WERTE + "v.temp=86 v.proz=18 v.zelle=3.44 v.tempHoch=86 v.zelleTief=3.44"
 FRAGE = (WERTE + "v.temp=71 v.proz=58 v.zelle=3.82 v.rpm=1650 v.strom=4\n"
          "  if not TESTSTUB then TESTSTUB=true w.fluege=14 w.akt={ dauer=281, nr=14, mah=3120, rpm=2310, a=212, t=78, z=3.57, bec=7.6, proz=58, pause=true } w.dialog='flug' end")
-LISTE = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.seite=2 w.fluege=14 w.wahl=11\n"
+LISTE = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.seite=3 w.fluege=14 w.wahl=11\n"
          "    w.liste={ {9,312,3980,2310,205,88,3.52,7.6,18}, {10,275,3420,2280,190,81,3.61,7.7,29}, {11,341,4105,2320,212,91,3.49,7.6,15},"
          " {12,198,2260,2250,180,74,3.72,7.8,52}, {13,301,3760,2300,201,85,3.55,7.7,22} }\n"
          "    w.akt={ dauer=154, nr=14, mah=1730, rpm=2260, a=176, t=72, z=3.74, bec=7.7, proz=61 } end")
@@ -31,11 +31,14 @@ DE, EN = "  c.sprache=2\n", "  c.sprache=1 v.modus='Normal'\n"     # Englisch: F
 FLUEGE = "\n  if not TESTSTUB then TESTSTUB=true w.fluege=14 w.akt={ dauer=154, nr=15 } end"   # Flugzähler mit ein paar Flügen
 PAUSE = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.fluege=14 w.akt={ dauer=281, nr=14, mah=3120, rpm=2310, a=212, t=78, z=3.57, bec=7.6, proz=58, pause=true } end")
 NACHJA = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.fluege=14 w.akt=nil w.liste={ {14,281,3120,2310,212,78,3.57,7.6,58} } end")
-NEUSTART = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.seite=2 w.fluege=14 w.liste={ {12,198,2260,2250,180,74,3.72,7.8,52}, {13,301,3760,2300,201,85,3.55,7.7,22} }"
+NEUSTART = (GUT + "\n  if not TESTSTUB then TESTSTUB=true w.seite=3 w.fluege=14 w.liste={ {12,198,2260,2250,180,74,3.72,7.8,52}, {13,301,3760,2300,201,85,3.55,7.7,22} }"
             " w.akt={ dauer=281, nr=14, mah=3120, rpm=2310, a=212, t=78, z=3.57, bec=7.6, proz=58, pause=true } end")
 TEIL = "  v.tele=true v.volt=47.0 v.rpm=1840 v.zellen=12 v.temp=62 v.zelle=3.92 v.rpmHoch=2280 v.tempHoch=71 v.proz=nil" + VFR
 OHNEZAHL = ("  v.tele=true v.volt=22.8 v.rpm=1840 v.strom=64 v.bec=8.1 v.mah=1486 v.rssi=-52 v.zellen=nil v.pid=1 v.rate=1"
             " v.temp=62 v.proz=nil v.zelle=nil v.zelleTief=nil v.zellenFehlt=true" + VFR)
+# 1.21.0: Seite 2 Elektrik mit Zellensensor (12 Zellen, eine tiefer) und Zellen-Alarm an
+ELEKTRIK = (GUT + " c.aZelleEin=1 w.zn={3.93,3.92,3.94,3.93,3.57,3.92,3.93,3.94,3.92,3.93,3.92,3.93,n=12}\n"
+            "  if not TESTSTUB then TESTSTUB=true w.seite=2 w.fluege=14 end")
 HELLD = "\n  w.cfg.design = 1"                             # Einstellung Design = Hell
 MLISTE = "  if not TESTSTUB then TESTSTUB=true w.fluege=3 w.liste={ {1,312,3980,2310,205,88,3.52,7.6,18}, {2,275,3420,2280,190,81,3.61,7.7,29}, {3,341,4105,2320,212,91,3.49,7.6,15} } end"
 
@@ -65,13 +68,17 @@ BILDER = [
     ("35", "Kompakt Rueckfrage", DE + FRAGE, [4], "seite", []),
     ("33", "Kompakt Flugliste", DE + LISTE, [4], "seite", []),
     ("20", "Flugliste", DE + LISTE, [0, 1, 2, 3], "seite", []),
+    ("21", "Elektrik", DE + ELEKTRIK, [0, 1, 2, 3], "seite", []),
+    ("17", "Elektrik Englisch", EN + ELEKTRIK, [0], "seite", []),
+    ("18", "Flugliste Englisch", EN + LISTE, [0], "seite", []),
+    ("36", "Kompakt Elektrik", DE + ELEKTRIK, [4, 6], "seite", []),
     ("40", "Design Hell", DE + GUT + HELLD, [0], "seite", []),
     ("41", "Design Hell Englisch", EN + GUT + HELLD + FLUEGE, [0], "seite", []),
-    ("22", "Menue Alarm", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 129]}]),
-    ("23", "Menue Flug und Motorschalter", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 257]}, {"wisch": [400, 420, 400, 290]}]),
-    ("24", "Menue Fluege ohne Beruehrung", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 321]}, {"wisch": [400, 420, 400, 170]}]),
-    ("25", "Menue Rueckfrage Flug loeschen", DE + MLISTE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 321]}, {"wisch": [400, 420, 400, 170]}, {"tipp": [585, 233]}]),
-    ("26", "Menue Anzeige Kopfleiste", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 449]}, HOCH, {"wisch": [400, 420, 400, 236]}]),
+    ("22", "Menue Alarm", DE, [0], "menue", [HOCH, HOCH, {"tipp": [300, 87]}]),     # 1.21.0: Menü neu geordnet
+    ("23", "Menue Flug und Motorschalter", DE, [0], "menue", [HOCH, {"tipp": [300, 220]}, {"wisch": [400, 420, 400, 290]}]),
+    ("24", "Menue Fluege ohne Beruehrung", DE, [0], "menue", [HOCH, {"tipp": [300, 284]}, {"wisch": [400, 420, 400, 170]}]),
+    ("25", "Menue Rueckfrage Flug loeschen", DE + MLISTE, [0], "menue", [HOCH, {"tipp": [300, 284]}, {"wisch": [400, 420, 400, 170]}, {"tipp": [585, 207]}]),
+    ("26", "Menue Anzeige Kopfleiste", DE, [0], "menue", [HOCH, HOCH, HOCH, {"tipp": [300, 439]}, HOCH, {"wisch": [400, 420, 400, 236]}]),
 ]
 
 wahl = sys.argv[1:]

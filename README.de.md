@@ -12,6 +12,8 @@ Lua-Widget für FrSky-Sender mit Ethos (ab 26.1) und Farbdisplay, für **jeden H
 oder jeder Regler, der Telemetrie sendet, oder FrSky-Sensoren). Es zeigt die Telemetrie im Vollbild oder kompakt mit den Ethos-Leisten, den Governor mit SCHARF/SICHER (wenn das Flybarless-System ihn als Telemetrie sendet), überwacht fünf Werte in zwei
 Stufen, sagt Drehzahl und «Autorotation» an und führt eine Flugliste. Anzeige, Menü und Ansagen deutsch und englisch.
 
+**Neu in 1.21.0:** Einheitliche Linie aller Ethos-Luas: Seite 1 im Raster mit Ringen und Kacheln (Governor-Kachel mit SCHARF/SICHER wie im Kopf), neue Seite 2 «Elektrik» mit allen Zellen, BEC und Empfang, Seite 3 «Flüge» mit den Werten des gewählten Flugs und Knöpfen; nach dem Flug ist der beendete Flug gewählt. Seitenzähler antippen oder Drehrad wechselt die Seite. Menü in der gemeinsamen Ordnung; keine Einstellung fällt weg, Einstellungen und Studio-Dateien bleiben gültig.
+
 **Neu in 1.20.0:** Kopfleiste wählbar: Menü «Anzeige und Flugzähler» › «Kopfleiste Pille 1–3» und «Kopfleiste Feld 1–3» (ab Werk Zustand · Governor · Motor | VFR · Senderakku). Einstellungen bleiben.
 
 **Neu in 1.19.0:** Bauart 1 wie Glider: oben eine Statusleiste mit Pillen (OK/WARNUNG/ALARM, Flugmodus, SCHARF/SICHER), rechts Modellname, Empfang und Seitenzähler «Seite 1/2» (antippen = andere Seite); bei Warnung oder Alarm darunter eine eigene Meldezeile mit dem Grund (orange bzw. rot). Kompaktansicht mit der Leiste wie Glider. Rundinstrumente, Balken und Kacheln bleiben. Flugliste wird sicher gespeichert (erst in eine neue Datei, dann umbenannt), ein Abbruch beim Speichern verliert nichts mehr. Menü: «Wie Sender» statt «Wie Funke».
@@ -34,7 +36,7 @@ ab 1.15.0 entfernt, Schmuck aus Texten, Linien und Rahmen bleibt). Format-1-Date
 (bis 16 Kästchen je Ansicht mit Zahl, Ring, Balken, Verlauf oder Status), passt Werte an und setzt Einstellungen und
 Grenzwerte. Dafür liegt je Modell eine Studio-Datei auf dem Sender. **Ohne diese Datei läuft alles wie in 1.9.1.**
 
-**Version 1.20.0** · stabile Version · Lizenz GPL-3.0
+**Version 1.21.0** · stabile Version · Lizenz GPL-3.0
 
 ![Heli auf 800 × 480, Design dunkel](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2004%20Normal.png)
 
@@ -44,10 +46,10 @@ Grenzwerte. Dafür liegt je Modell eine Studio-Datei auf dem Sender. **Ohne dies
 
 ## Schnellstart in 5 Schritten
 
-1. Unter **Releases** (rechts auf der Repo-Seite) die Datei `Heli-1.20.0-share.zip` herunterladen und
-   entpacken. Das Paket `Heli-1.20.0.zip` darin **nicht** entpacken.
+1. Unter **Releases** (rechts auf der Repo-Seite) die Datei `Heli-1.21.0-share.zip` herunterladen und
+   entpacken. Das Paket `Heli-1.21.0.zip` darin **nicht** entpacken.
 2. Sender einschalten, per USB anschliessen, am Sender **Ethos Suite** wählen, die FrSky Suite öffnen.
-3. Suite › **Lua-Bibliothek** › **Von lokaler ZIP installieren** › `Heli-1.20.0.zip` › **Skripte installieren**.
+3. Suite › **Lua-Bibliothek** › **Von lokaler ZIP installieren** › `Heli-1.21.0.zip` › **Skripte installieren**.
    Danach Sender trennen und neu starten.
 4. Am Sender: Bildschirme › **+** › Layout **Vollbild** › ins Feld tippen › Widget **Heli**.
 5. Heli einschalten, im Widget-Menü in der Zeile «Sensoren automatisch suchen» auf **Suchen** tippen, die Zuordnung kontrollieren und unter
@@ -59,7 +61,7 @@ Fehler und Wünsche: **Issues › New issue** (Vorlagen «Fehler / Bug» und «W
 
 **Installation aus dem Quellcode:** Ordner `src/heli` aus diesem Repository auf die SD-Karte der Funke nach `scripts/heli` kopieren, Funke neu starten und das Widget **Heli** wählen.
 
-**Empfang:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB (das Menüfeld heisst «Empfang (VFR)»). Beim Einrichten und bei «Suchen» nimmt Heli VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie (die automatische Suche füllt nur leere Felder). Eine von Hand im Menü gewählte Quelle bleibt immer. Wird ein Sensor in Ethos gelöscht, gilt er sofort als «kein Wert» (kein Alarm, keine Ansage) und Heli leert das Feld (Anzeige `--`, Menü «---», MAX/MIN zurückgesetzt); «Suchen» oder die Suche füllt es wieder. Die automatische Suche läuft nur einige Minuten, danach hilft «Suchen». Ein Empfangssensor mit AppID 0xF010/0xF011 zeigt immer «VFR … %»; Werte ausserhalb 0 … 100 % erscheinen als Strich.
+**Empfang:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB (das Menüfeld heisst «Empfang (VFR)»). Beim Einrichten und bei «Suchen» nimmt Heli VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie (die automatische Suche füllt nur leere Felder). Eine von Hand im Menü gewählte Quelle bleibt immer. Wird ein Sensor in Ethos gelöscht, gilt er sofort als «kein Wert» (kein Alarm, keine Ansage) und Heli leert das Feld (Anzeige grauer Strich, Menü «---», MAX/MIN zurückgesetzt); «Suchen» oder die Suche füllt es wieder. Die automatische Suche läuft nur einige Minuten, danach hilft «Suchen». Ein Empfangssensor mit AppID 0xF010/0xF011 zeigt immer «VFR … %»; Werte ausserhalb 0 … 100 % erscheinen als Strich.
 
 ## Tests
 
@@ -97,7 +99,8 @@ Ein Paket für alle Sender: Das Widget misst die Fenstergrösse selbst. Ohne Ber
 - **Drehzahlansage** bei Gas auf −25 % oder tiefer, **Ansage «Autorotation»** nach Motor aus per Schalter, bis der
   Rotor steht.
 - **Akku in %:** eigener Sensor, sonst Startwert aus der Ruhespannung (Kennlinie für LiPo, LiHV oder Li-Ion) und Herunterzählen mit den mAh.
-- **Flüge (Seite 2):** Liste der letzten 20 Flüge, Werte des gewählten Flugs, einzelne Flüge oder die ganze Liste
+- **Elektrik (Seite 2):** Flugakku mit jeder Zelle (Δ und MIN), BEC mit MIN, Empfang.
+- **Flüge (Seite 3):** Liste der letzten 20 Flüge, Werte des gewählten Flugs, einzelne Flüge oder die ganze Liste
   löschen. Flug-Erkennung per Motorschalter (mit Rückfrage «Flug beendet?» und Pause) oder nach Drehzahl.
 - **Sprache:** Deutsch oder Englisch, ab Werk wie der Sender.
 - **Lua-Studio (neu in 1.10.0):** Liegt auf dem Sender die Datei `scripts/studio/<Kennung>.heli.lua` (Kennung =

@@ -18,17 +18,18 @@
     v.volt, v.rpm, v.strom, v.temp, v.bec, v.mah, v.rssi = z(), z(), z(), z(), z(), z(), z()
     v.pid, v.rate, v.gas, v.zelle, v.proz, v.zellen = z(), z(), z(), z(), z(), z()
     v.becTief, v.zelleTief = z(), z()
+    if math.random(1, 8) == 1 then local l = { n = math.random(0, 8) } for i = 1, l.n do l[i] = z() or 0 end w.zn = l end
     v.gov = ({ nil, 0, 4, 6, 9, 12, -1 })[math.random(1, 8)] v.scharf = ({ true, false })[math.random(1, 3)]
     v.mahRoh = z() w.mahNull = math.random(0, 3) * 700 if math.random(1, 40) == 1 then w.anker = { math.random(0, 100), math.random(0, 3000) } end if math.random(1, 25) == 1 then w.anker = nil end
     local namen = { nil, "", "N", "Normal", "Idle 1", "Ein sehr langer Flugphasenname mit Umlauten äöü ÄÖÜ", "°C %d %s \n x" }
     v.modus = namen[math.random(1, #namen + 1)]
-    if math.random(1, 6) == 1 then w.seite = math.random(1, 2) end
+    if math.random(1, 6) == 1 then w.seite = math.random(1, 3) end
     if math.random(1, 30) == 1 then w.dialog = ({ "flug", "mah", "liste", "unsinn" })[math.random(1, 5)] end
     if math.random(1, 10) == 1 then w.wahl = z() end
     if math.random(1, 40) == 1 then local l = {} for i = 1, math.random(0, 25) do l[i] = { z() or i, z(), z(), z(), z(), z(), z(), z(), z() } end w.liste = l end
     if math.random(1, 50) == 1 then w.akt = math.random(1, 2) == 1 and { dauer = z() or 0, nr = z(), mah = z(), pause = math.random(1, 2) == 1 } or nil end
     c.swAus = math.random(1, 3)
-    w.autoAn = math.random(1, 3) == 1 c.autoSek = math.random(0, 3) w.ab = z() c.sprache = math.random(0, 2)
+    w.autoAn = math.random(1, 3) == 1 c.autoSek = math.random(0, 3) w.oben = z() c.sprache = math.random(0, 2)
     if not FSTUB then FSTUB = true system.playFile = function() FN.play = FN.play + 1 end end
     do local ok, e = pcall(K.ereignis, w, EVT_TOUCH, ({ TOUCH_START, TOUCH_MOVE, TOUCH_END })[math.random(1, 3)], math.random(0, 800), math.random(0, 480)) if not ok then FE = (FE or 0) + 1 if FE < 4 then print("Heli FUZZ Fehler ereignis: " .. tostring(e)) end end end
     if FZ % 400 == 0 then print("Heli FUZZ Ereignis-Fehler " .. tostring(FE or 0) .. ", Liste " .. #w.liste .. ", Seite " .. w.seite) end

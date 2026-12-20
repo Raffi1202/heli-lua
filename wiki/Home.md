@@ -2,7 +2,7 @@
 
 🇬🇧 English · 🇩🇪 Deutsch
 
-Heli is an Ethos widget for helis: full-screen display, alarms in two stages, head speed and «Autorotation» callouts, flight list, Lua-Studio file. Version 1.20.0.
+Heli is an Ethos widget for helis: full-screen display, alarms in two stages, head speed and «Autorotation» callouts, flight list, Lua-Studio file. Version 1.21.0.
 
 ## English
 - [Installation](en/Installation.md)
@@ -16,7 +16,7 @@ Heli is an Ethos widget for helis: full-screen display, alarms in two stages, he
 
 ## Deutsch
 
-Heli ist ein Ethos-Widget für Helis: Vollbild-Anzeige, Alarme in zwei Stufen, Ansage von Drehzahl und «Autorotation», Flugliste, Studio-Datei aus Lua-Studio. Version 1.20.0.
+Heli ist ein Ethos-Widget für Helis: Vollbild-Anzeige, Alarme in zwei Stufen, Ansage von Drehzahl und «Autorotation», Flugliste, Studio-Datei aus Lua-Studio. Version 1.21.0.
 
 - [Installation](de/Installation.md)
 - [Einrichten](de/Einrichten.md)

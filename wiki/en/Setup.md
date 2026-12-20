@@ -25,14 +25,14 @@ Open the widget's settings via Screens › choose the screen › tap into the wi
 | PID profile, Rate profile | optional |
 
 ## Other groups
-Order in the menu: Sensors › Battery › Gauges: full scale › Alarm ESC temperature › Alarm battery % › Alarm cell voltage › Alarm BEC voltage › Alarm used capacity › Flight and motor switch › Flights without touch › RPM callout › Display and flight count.
+Order in the menu (from 1.21.0 the shared order of all Luas): at the top «Find sensors automatically», name and version, Studio file, Studio layout; then Sensors › Battery › Flight and motor switch › Flights without touch › RPM callout › Alarm ESC temperature › Alarm battery % › Alarm cell voltage › Alarm BEC voltage › Alarm used capacity › Fields and scales › Display and flight count.
 
 - **Battery:** Cells, Capacity, Battery type (LiPo, LiHV, Li-Ion). Needed for the % display without a % sensor.
-- **Gauges: full scale:** full-scale values of the gauges.
 - **Alarm …:** thresholds, see [Alarms](Alarms.md).
 - **Flight and motor switch:** the switch that turns off the motor and its «motor off» position. Without a switch, flights are detected by head speed and there is no «Autorotation» announcement.
 - **Flights without touch:** for X14, X10, X12 (page, select / delete / finish flight).
 - **RPM callout › Throttle channel:** without it there is no RPM callout.
+- **Fields and scales** (until 1.20.0 «Gauges: full scale»): full-scale values of the rings head speed, current and ESC temperature.
 - **Display and flight count:** first Sprache / Language (same as radio, Deutsch or English), then Theme (Like radio, Light, Dark), then Header pill 1–3 and Header field 1–3, then flight count.
 
 Settings are saved with the model. With a Studio file its settings apply, see [Lua-Studio](Lua-Studio.md).

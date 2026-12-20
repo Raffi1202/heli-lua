@@ -41,7 +41,7 @@
 <body>
 
 <h1>Heli</h1>
-<div class="unter">Anzeige für Helis auf FrSky-Sendern mit Ethos · Anleitung · Version 1.20.0 · Stand 05.12.2026</div>
+<div class="unter">Anzeige für Helis auf FrSky-Sendern mit Ethos · Anleitung · Version 1.21.0 · Stand 20.12.2026</div>
 
 <div class="bild" style="width:80%;margin-left:auto;margin-right:auto">
   <img src="../bilder-simulator/Heli - Sim 800x480 04 Normal.png" alt="Heli im Flug">
@@ -58,15 +58,15 @@
 </ul>
 
 <h2>2. Installieren</h2>
-<p>Du hast die Datei <code>Heli-1.20.0-share.zip</code> bekommen. Das Widget kommt mit der FrSky Suite auf den Sender; so landet jede Datei am richtigen Ort.</p>
+<p>Du hast die Datei <code>Heli-1.21.0-share.zip</code> bekommen. Das Widget kommt mit der FrSky Suite auf den Sender; so landet jede Datei am richtigen Ort.</p>
 <ol>
-  <li>Die ZIP zum Teilen entpacken. Darin liegen diese Anleitung, eine Datei <code>LIES MICH.txt</code> und das Paket <code>Heli-1.20.0.zip</code>. <b>Dieses Paket nicht entpacken.</b></li>
+  <li>Die ZIP zum Teilen entpacken. Darin liegen diese Anleitung, eine Datei <code>LIES MICH.txt</code> und das Paket <code>Heli-1.21.0.zip</code>. <b>Dieses Paket nicht entpacken.</b></li>
   <li>Sender einschalten und per USB an den Computer anschliessen. Am Sender <b>Ethos Suite</b> wählen.</li>
   <li>Auf dem Computer die FrSky Suite öffnen und warten, bis sie den Sender anzeigt.</li>
-  <li>In der Suite <b>Lua-Bibliothek</b> öffnen, <b>Von lokaler ZIP installieren</b> wählen, <code>Heli-1.20.0.zip</code> angeben und auf <b>Skripte installieren</b> klicken. Danach steht «Heli» in der Liste der installierten Skripte.</li>
+  <li>In der Suite <b>Lua-Bibliothek</b> öffnen, <b>Von lokaler ZIP installieren</b> wählen, <code>Heli-1.21.0.zip</code> angeben und auf <b>Skripte installieren</b> klicken. Danach steht «Heli» in der Liste der installierten Skripte.</li>
   <li>Sender vom Computer trennen und neu starten.</li>
 </ol>
-<div class="kasten"><b>Wichtig:</b> Der Sender muss per USB verbunden sein, bevor du «Skripte installieren» klickst; sonst bleibt die Suite bei «Beginnen Sie mit der Installation des Skripts …» stehen. Einen alten Ordner <code>heli</code> auf dem Sender nicht vorher löschen: Die Suite überschreibt ihn, und darin liegt die Flugliste. <b>Ohne Suite</b> geht es auch von Hand: <code>Heli-1.20.0.zip</code> entpacken, den Sender als USB-Laufwerk anschliessen und den Ordner <code>heli</code> samt Unterordner <code>audio</code> in den Ordner <code>scripts</code> des Senders kopieren (einen vorhandenen Ordner überschreiben, nicht löschen). Danach gibt es <code>scripts/heli/main.lua</code>. <b>Sender mit SD-Karte:</b> Ethos lädt die Skripte entweder aus dem internen Speicher oder von der SD-Karte, je nach Einstellung am Sender. Die Suite richtet sich danach. Von Hand: dorthin kopieren, wo die übrigen Lua-Skripte liegen; im Zweifel auf die SD-Karte (<code>SD:/scripts/heli</code>). Die Datei <code>ethos_lua_manifest.json</code> braucht der Sender nicht.</div>
+<div class="kasten"><b>Wichtig:</b> Der Sender muss per USB verbunden sein, bevor du «Skripte installieren» klickst; sonst bleibt die Suite bei «Beginnen Sie mit der Installation des Skripts …» stehen. Einen alten Ordner <code>heli</code> auf dem Sender nicht vorher löschen: Die Suite überschreibt ihn, und darin liegt die Flugliste. <b>Ohne Suite</b> geht es auch von Hand: <code>Heli-1.21.0.zip</code> entpacken, den Sender als USB-Laufwerk anschliessen und den Ordner <code>heli</code> samt Unterordner <code>audio</code> in den Ordner <code>scripts</code> des Senders kopieren (einen vorhandenen Ordner überschreiben, nicht löschen). Danach gibt es <code>scripts/heli/main.lua</code>. <b>Sender mit SD-Karte:</b> Ethos lädt die Skripte entweder aus dem internen Speicher oder von der SD-Karte, je nach Einstellung am Sender. Die Suite richtet sich danach. Von Hand: dorthin kopieren, wo die übrigen Lua-Skripte liegen; im Zweifel auf die SD-Karte (<code>SD:/scripts/heli</code>). Die Datei <code>ethos_lua_manifest.json</code> braucht der Sender nicht.</div>
 
 <h2>3. Bildschirm einrichten</h2>
 <ol>
@@ -91,7 +91,7 @@
   <li>Gruppen <b>Alarm …</b>: die zwei Schwellen an den Heli anpassen oder einzelne Überwachungen ausschalten (Kapitel 6).</li>
   <li>Gruppe <b>Drehzahlansage › Gaskanal</b>: den Kanal wählen, auf dem das Gas zum Heli geht. Ohne Gaskanal gibt es keine Drehzahlansage.</li>
   <li>Gruppe <b>Flug und Motorschalter</b>: den Schalter wählen, mit dem du den Motor ausschaltest, und seine Stellung «Motor aus» (Kapitel 6 und 7). Ohne Schalter erkennt das Widget die Flüge an der Drehzahl, und es gibt keine Ansage «Autorotation».</li>
-  <li>Gruppe <b>Tachos: Endwert der Skala</b>: bei welchem Wert die Tachos von Drehzahl, Strom und Reglertemperatur voll sind.</li>
+  <li>Gruppe <b>Felder und Skalen</b> (bis 1.20.0 «Tachos: Endwert der Skala»): bei welchem Wert die Ringe von Drehzahl, Strom und Reglertemperatur voll sind.</li>
 </ol>
 
 <table>
@@ -118,32 +118,37 @@
   <span class="nr" style="left:28.1%;top:17.5%">5</span>
   <span class="nr" style="left:52.6%;top:17.5%">6</span>
   <span class="nr" style="left:77.1%;top:17.5%">7</span>
-  <span class="nr" style="left:8%;top:95%">8</span>
-  <span class="nr" style="left:71.5%;top:60.5%">9</span>
-  <span class="nr" style="left:96.3%;top:60.5%">10</span>
-  <span class="nr" style="left:71.5%;top:82.5%">11</span>
-  <span class="nr" style="left:96.3%;top:82.5%">12</span>
+  <span class="nr" style="left:3.6%;top:59.5%">8</span>
+  <span class="nr" style="left:53.1%;top:59.5%">9</span>
+  <span class="nr" style="left:77.9%;top:59.5%">10</span>
+  <span class="nr" style="left:53.1%;top:79.8%">11</span>
+  <span class="nr" style="left:77.9%;top:79.8%">12</span>
 </div>
 <ul class="legende">
   <li><span class="n">1</span>Pillen der Statusleiste: Zustand (<b>OK</b>, <b>WARNUNG</b> oder <b>ALARM</b>), Governor-Zustand und Motor (<b>SCHARF</b> / <b>SICHER</b>)</li>
   <li><span class="n">2</span>Felder der Statusleiste: VFR (Anteil gültiger Datenpakete vom Empfänger in %) und Senderakku</li>
-  <li><span class="n">3</span>Seitenzähler «1/2»: antippen wechselt auf die andere Seite (Flugliste). Welche Pillen und Felder oben stehen, wählst du im Menü (Kapitel 8, Abschnitt «Kopfleiste»)</li>
+  <li><span class="n">3</span>Seitenzähler «1/3»: antippen zeigt die nächste Seite (2 Elektrik, 3 Flüge, dann wieder 1). Welche Pillen und Felder oben stehen, wählst du im Menü (Kapitel 8, Abschnitt «Kopfleiste»)</li>
   <li><span class="n">4</span>Akku in %, darunter Zellenzahl und Spannung</li>
   <li><span class="n">5</span>Rotordrehzahl, darunter MAX = höchste Drehzahl mit diesem Akku</li>
   <li><span class="n">6</span>Strom, darunter MAX = höchster Strom mit diesem Akku</li>
   <li><span class="n">7</span>Reglertemperatur, darunter MAX = höchste Temperatur mit diesem Akku</li>
-  <li><span class="n">8</span>Governor-Zustand des Flybarless-Systems, rechts oben die Pille <b>SCHARF</b> (grün) oder <b>SICHER</b> (grau), unten die Kopfdrehzahl; darunter der Flugzähler. Antippen = Flugliste</li>
+  <li><span class="n">8</span>Governor-Zustand des Flybarless-Systems, rechts oben die Pille <b>SCHARF</b> (Akzent gefüllt) oder <b>SICHER</b> (grüner Rand) wie im Kopf, unten die Kopfdrehzahl; darunter die Zählertaste «n Flüge». Antippen = Seite 3 «Flüge»</li>
   <li><span class="n">9</span>Flugmodus (aktive Flugphase aus Ethos)</li>
   <li><span class="n">10</span>BEC-Spannung, MIN = tiefster Wert mit diesem Akku</li>
   <li><span class="n">11</span>Zellenspannung, MIN = tiefster Wert mit diesem Akku</li>
   <li><span class="n">12</span>Verbrauchte mAh mit Knopf «AUF 0» zum Zurücksetzen</li>
 </ul>
-<p>Die Tachos laufen von links unten über oben nach rechts unten; unten bleibt ein Viertel offen. Ein voller Tacho heisst: Endwert der Skala erreicht (im Menü einstellbar). MAX und MIN sind gemessene Werte und beginnen mit jedem Akku neu. Fehlt ein Wert (keine Telemetrie oder kein Sensor zugewiesen), steht dort <b>--</b>.</p>
+<p>Die Ringe (Tachos) laufen von links unten über oben nach rechts unten; unten bleibt ein Viertel offen. Ein voller Ring heisst: Endwert der Skala erreicht (im Menü «Felder und Skalen» einstellbar). MAX und MIN sind gemessene Werte und beginnen mit jedem Akku neu. Jeder Ring hat oben einen Streifen, jede Kachel links einen Balken: bei überwachten Werten in der Zustandsfarbe (grün, orange, rot), sonst in der Akzentfarbe. Fehlt ein Wert (keine Telemetrie oder kein Sensor zugewiesen), steht dort ein <b>grauer Strich</b>.</p>
 <h3>Governor und SCHARF / SICHER</h3>
-<p>Das Feld <b>Governor</b> zeigt den Zustand des Governors im Flybarless-System: <b>AUS</b>, <b>LEERLAUF</b> (grau), <b>HOCHLAUF</b>, <b>WIEDERANLAUF</b>, <b>BAILOUT</b>, <b>BYPASS</b> (orange), <b>AKTIV</b> (grün), <b>HOLD</b>, <b>AUTOROTATION</b> (graue Nebenschrift) und <b>DREHZAHL VERLOREN</b> (rot mit Rahmen, dazu einmal Ton, Vibration und die Ansage «Achtung! Drehzahl verloren», höchstens alle 10 s; die Statusleiste zeigt ALARM und darunter die rote Zeile «ALARM  DREHZAHL VERLOREN», solange der Zustand anhält). «Drehzahl verloren» ist der Governor-Zustand «Fallback»: Dem Governor fehlt das Drehzahlsignal (z. B. Sensor oder Kabel), er regelt dann ohne Drehzahl mit dem Ersatz-Gas. Das heisst nicht unbedingt, dass der Rotor langsamer wird; trotzdem landen und den Drehzahlsensor prüfen. Ohne Governor-Telemetrie steht dort «--» und «--». Die Pille SCHARF / SICHER kommt aus den Arming-Flags des Flybarless-Systems; ohne sie folgt sie dem Motorschalter (Kapitel 7).</p>
+<p>Das Feld <b>Governor</b> zeigt den Zustand des Governors im Flybarless-System: <b>AUS</b>, <b>LEERLAUF</b> (grau), <b>HOCHLAUF</b>, <b>WIEDERANLAUF</b>, <b>BAILOUT</b>, <b>BYPASS</b> (orange), <b>AKTIV</b> (grün), <b>HOLD</b>, <b>AUTOROTATION</b> (graue Nebenschrift) und <b>DREHZAHL VERLOREN</b> (rot mit Rahmen, dazu einmal Ton, Vibration und die Ansage «Achtung! Drehzahl verloren», höchstens alle 10 s; die Statusleiste zeigt ALARM und darunter die rote Zeile «ALARM  DREHZAHL VERLOREN», solange der Zustand anhält). «Drehzahl verloren» ist der Governor-Zustand «Fallback»: Dem Governor fehlt das Drehzahlsignal (z. B. Sensor oder Kabel), er regelt dann ohne Drehzahl mit dem Ersatz-Gas. Das heisst nicht unbedingt, dass der Rotor langsamer wird; trotzdem landen und den Drehzahlsensor prüfen. Ohne Governor-Telemetrie steht dort ein Strich und «kein Governor». Die Pille SCHARF / SICHER kommt aus den Arming-Flags des Flybarless-Systems; ohne sie folgt sie dem Motorschalter (Kapitel 7).</p>
+<h3>Seiten wechseln</h3>
+<p>Heli hat drei Seiten: <b>1 Anzeige</b>, <b>2 Elektrik</b>, <b>3 Flüge</b>. Wechseln: nach links bzw. rechts wischen, den <b>Seitenzähler</b> oben rechts antippen (nur im Vollbild; jedes Antippen zeigt die nächste Seite, nach 3 wieder 1) oder das <b>Drehrad</b> drehen (rechts 1 → 2 → 3, links zurück; auf Seite 3 wählt es den Flug).</p>
+<h3>Seite 2: Elektrik</h3>
+<div class="bild"><img src="../bilder-simulator/Heli - Sim 800x480 21 Elektrik.png" alt="Seite Elektrik"></div>
+<p>Links der <b>Flugakku</b> mit Zellenzahl und Gesamtspannung, darunter jede Zelle einzeln, wenn der Zellensensor (z. B. FLVSS) die Zellen einzeln sendet. Eine Zelle unter der Schwelle von «Alarm Zellenspannung» ist orange bzw. rot. Unten Δ (Unterschied zwischen höchster und tiefster Zelle) und MIN (tiefste Zelle mit diesem Akku). Ohne Einzelzellen steht dort ein Balken mit Akku %. Rechts die <b>BEC-Spannung</b> mit Balken und MIN, darunter der <b>Empfang</b> (VFR in % oder RSSI in dB). Fehlt ein Sensor, entfällt seine Spalte bzw. Zeile.</p>
 <h3>Kompaktansicht (Layout mit Kopf- und Fussleiste)</h3>
 <div class="bild"><img src="../bilder-simulator/Heli - Sim 784x316 30 Kompakt.png" alt="Kompaktansicht"></div>
-<p>Im Layout mit Leisten bleibt Ethos oben (Modellname, Senderakku) und unten (Uhr, Menüknöpfe) sichtbar. Das Widget zeigt dann oben eine schmale Leiste mit der <b>Flugzeit</b> des laufenden Flugs, den Pillen Zustand und SCHARF / SICHER, dem Flugmodus und rechts dem Empfang in %, darunter die vier Tachos und acht Felder: Governor, Zelle, Verbraucht (antippen = auf 0), BEC, Flugmodus, Empfang, Leistung (Spannung × Strom) und Flüge (antippen = Flugliste). Das Widget merkt die Grösse selbst, ein Menüpunkt ist nicht nötig. Die Flugliste sieht in beiden Ansichten gleich aus.</p>
+<p>Im Layout mit Leisten bleibt Ethos oben (Modellname, Senderakku) und unten (Uhr, Menüknöpfe) sichtbar. Das Widget zeigt dann oben eine schmale Leiste mit der <b>Flugzeit</b> des laufenden Flugs, den Pillen Zustand und SCHARF / SICHER, der Flugphase und rechts dem Empfang (bei Warnung oder Alarm ersetzt eine breite Pille mit dem Grund die Pillen), darunter die vier Ringe und acht Felder: Governor, Zelle, Verbraucht (antippen = auf 0), BEC, Flugmodus, Empfang, Leistung (Spannung × Strom) und Flüge (antippen = Seite 3, Zusatz «läuft» während eines Flugs). Das Widget merkt die Grösse selbst, ein Menüpunkt ist nicht nötig. Die Seiten Elektrik und Flüge sehen in beiden Ansichten gleich aus.</p>
 <div class="kasten blau"><b>Tipp:</b> Gib den Flugphasen in Ethos kurze Namen (z. B. «Normal», «Idle 1», «Hold»). Dann steht der Flugmodus gross im Feld. Lange Namen werden automatisch kleiner geschrieben.</div>
 
 <h2 class="neu">6. Warnungen, Alarme und Ansagen</h2>
@@ -153,7 +158,7 @@
   <div><img src="../bilder-simulator/Heli - Sim 800x480 05 Warnung.png" alt="Orange"><div class="t"><b>Orange</b> (erste Schwelle): nur die Anzeige wird orange, also der Tacho oder die Zahl. Kein Ton, keine Umrandung.</div></div>
   <div><img src="../bilder-simulator/Heli - Sim 800x480 06 Alarm.png" alt="Rot"><div class="t"><b>Rot</b> (zweite Schwelle): Anzeige und Umrandung rot, die Pille ALARM in der Statusleiste blinkt, dazu Warnton, Vibration und Ansage. Unter der Statusleiste steht dann eine rote Meldezeile mit dem Grund (bei der ersten Schwelle orange, z. B. «WARNUNG  ZELLE»): «ALARM ZELLE», «ALARM REGLERTEMP.», «ALARM AKKU», «ALARM BEC-SPANNUNG» oder «ALARM VERBRAUCHT»; in der Kompaktansicht steht er in der Leiste anstelle der Pillen. Die betroffene Kachel ist rot umrandet.</div></div>
 </div>
-<p>Solange alles gut ist, sind die überwachten Anzeigen <b>grün</b>: die Tachos von Akku und Reglertemperatur und die Zahlen von Zelle, BEC und Verbrauch. Eine weisse Zahl heisst: dieser Wert wird nicht überwacht («Ein» ist aus). Die Ansage nennt zuerst, worum es geht, dann den Wert, z. B. «Reglertemperatur, 85 Grad Celsius» oder «Akku, 20 Prozent». Sie wiederholt sich im eingestellten Takt, solange der Wert im roten Bereich ist.</p>
+<p>Solange alles gut ist, sind die überwachten Anzeigen <b>grün</b>: die Ringe und Streifen von Akku und Reglertemperatur und die Balken links an den Kacheln Zelle, BEC und Verbrauch. Ein Streifen bzw. Balken in der Akzentfarbe heisst: dieser Wert wird nicht überwacht («Ein» ist aus). Die Ansage nennt zuerst, worum es geht, dann den Wert, z. B. «Reglertemperatur, 85 Grad Celsius» oder «Akku, 20 Prozent». Sie wiederholt sich im eingestellten Takt, solange der Wert im roten Bereich ist.</p>
 <table>
   <tr><th style="width:27%">Gruppe im Menü</th><th>Orange ab Werk</th><th>Rot + Ton ab Werk</th><th style="width:12%">ab Werk</th><th style="width:12%">Takt</th></tr>
   <tr><td>Alarm Reglertemperatur</td><td>ab 70 °C</td><td>ab 80 °C</td><td>ein</td><td>5 s</td></tr>
@@ -181,7 +186,7 @@
 <p><b>Sendet der Heli die Restladung schon in %</b> (z. B. «Bat%»/«Fuel», in Ethos auch «Kraftstoff», oder ein Regler), zeigt das Widget diesen Wert direkt und rechnet nicht selbst. Die automatische Suche weist ihn zu; von Hand änderbar unter Sensoren › Akku %.</p>
 <p><b>So entsteht die %-Anzeige</b>, wenn kein %-Sensor zugewiesen ist:</p>
 <ul>
-  <li>Beim Anstecken des Akkus (2 s ohne Last, solange steht «--») liest das Widget die Zellenspannung und bestimmt daraus mit der Kennlinie des <b>Akkutyps</b> den Startwert. Beispiele (Richtwerte): LiPo 4,20 V = 100 %, 3,85 V = 55 %; LiHV 4,35 V = 100 %, 3,85 V = 38 %; Li-Ion 4,20 V = 100 %, 3,70 V = 47 %.</li>
+  <li>Beim Anstecken des Akkus (2 s ohne Last, solange steht ein Strich) liest das Widget die Zellenspannung und bestimmt daraus mit der Kennlinie des <b>Akkutyps</b> den Startwert. Beispiele (Richtwerte): LiPo 4,20 V = 100 %, 3,85 V = 55 %; LiHV 4,35 V = 100 %, 3,85 V = 38 %; Li-Ion 4,20 V = 100 %, 3,70 V = 47 %.</li>
   <li>Im Flug zählt es mit den verbrauchten mAh herunter. Dafür müssen unter <b>Akku</b> die <b>Kapazität</b> und die <b>Zellen</b> stimmen.</li>
   <li>Ist keine Kapazität eingetragen, zeigt es den Wert aus der Zellenspannung in Ruhe; im Flug bleibt dieser Wert stehen.</li>
 </ul>
@@ -207,30 +212,30 @@
     <b>JA, BEENDET</b> schliesst den Flug ab, er kommt in die Liste.
     <b>NEIN, NUR PAUSE</b> lässt ihn offen; beim nächsten «Motor ein» läuft derselbe Flug weiter.</li>
   <li>Schaltest du den Motor wieder ein, ohne zu antworten (z. B. nach einer Autorotation), verschwindet die Frage von selbst und der Flug läuft weiter.</li>
-  <li>Ein pausierter Flug gilt als beendet, wenn der Akku länger als 30 s abgesteckt ist. Er geht auch nicht verloren, wenn du den Sender ausschaltest. Auf Seite 2 kannst du die Zeile «Pause» antippen, dann kommt die Frage nochmals.</li>
+  <li>Ein pausierter Flug gilt als beendet, wenn der Akku länger als 30 s abgesteckt ist. Er geht auch nicht verloren, wenn du den Sender ausschaltest. Auf Seite 3 kannst du die Zeile «Pause» antippen, dann kommt die Frage nochmals.</li>
   <li>Steht der Schalter beim Einschalten des Senders schon auf «Motor ein», beginnt der Flug, sobald der Rotor dreht.</li>
 </ul>
 <p><b>Ohne Motorschalter:</b> Der Flug beginnt, sobald die Drehzahl über 500 U/min liegt, und endet 5 s nachdem sie darunter gefallen ist. Eine Rückfrage gibt es dann nicht.</p>
 <p>In beiden Fällen <b>zählt</b> ein Flug erst, wenn er 30 s gedauert hat. Kürzere Läufe (Test am Boden) werden verworfen.</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Heli - Sim 800x480 07 Rueckfrage Flug beendet.png" alt="Rückfrage"><div class="t">Rückfrage nach «Motor aus».</div></div>
-  <div><img src="../bilder-simulator/Heli - Sim 800x480 20 Flugliste.png" alt="Flugliste"><div class="t">Seite 2 «Flüge»: Flug 11 ist angetippt, links stehen seine Werte, unten der Knopf zum Löschen dieses Flugs.</div></div>
+  <div><img src="../bilder-simulator/Heli - Sim 800x480 20 Flugliste.png" alt="Flugliste"><div class="t">Seite 3 «Flüge»: ein Flug ist gewählt, links stehen seine Werte, unten der Knopf zum Löschen dieses Flugs.</div></div>
 </div>
-<h3>Die Flugliste (Seite 2)</h3>
+<h3>Die Flugliste (Seite 3)</h3>
 <ul>
-  <li><b>Öffnen:</b> auf der Anzeige nach links wischen, auf den Flugzähler tippen oder das <b>Drehrad</b> nach rechts drehen. <b>Zurück:</b> nach rechts wischen, «ZURÜCK» oder das Drehrad nach links über den obersten Flug hinaus drehen.</li>
-  <li><b>Rechts</b> stehen die letzten 20 Flüge, der neueste oben, der laufende mit «läuft» oder «Pause». Passen nicht alle hin, in der Liste <b>auf und ab wischen</b> (rechts erscheint ein Rollbalken).</li>
-  <li><b>Flug antippen:</b> links erscheinen seine Werte: Flugdauer, Verbrauch, höchste Drehzahl, höchster Strom, höchste Reglertemperatur, tiefste Zellen- und BEC-Spannung, Akku am Ende. Auf das linke Feld tippen zeigt wieder den neuesten Flug.</li>
+  <li><b>Öffnen:</b> auf den Flugzähler tippen, wischen, den Seitenzähler antippen oder das <b>Drehrad</b> nach rechts drehen. <b>Zurück:</b> nach rechts wischen, «&lt; ZURÜCK» (Seite 1) oder das Drehrad nach links über den obersten Flug hinaus drehen (Seite 2).</li>
+  <li><b>Rechts</b> stehen die letzten 20 Flüge, der laufende zuerst (mit Akzentrand, «läuft» oder «Pause»), dann der neueste oben. Passen nicht alle hin, in der Liste <b>auf und ab wischen</b> (rechts ein Rollbalken). Darüber die Zahl aller Flüge («8 gesamt»).</li>
+  <li><b>Flug antippen:</b> links erscheinen seine Werte: Dauer, Verbrauch, Max. Drehzahl, Max. Strom, Max. Reglertemp., Min. Zelle, Min. BEC, Akku am Ende; ein Wert ohne Sensor entfällt, die anderen rücken nach. Der Titel heisst «FLUG 7», beim laufenden Flug «FLUG 8 · LÄUFT» bzw. «FLUG 8 · PAUSE». <b>Nach einem Flug</b> ist der beendete Flug von selbst gewählt. Auf das linke Feld tippen hebt die Wahl auf; dann steht dort «Flug in der Liste antippen» (ohne Flüge «Noch keine Flüge») und unten in der Mitte der Hinweis «Flug antippen = Werte, auf/ab wischen».</li>
   <li><b>Mit dem Drehrad:</b> nach rechts drehen wählt den nächsten Flug weiter unten, nach links den nächsten weiter oben; die Liste rollt mit. Gelöscht wird mit dem Knopf unten oder über das Menü (siehe «Ohne Berührung»).</li>
   <li><b>Einen einzelnen Flug löschen</b> (z. B. ein kurzes Ein und Aus, das nicht zählen soll): den Flug antippen, dann unten in der Mitte <b>FLUG … LÖSCHEN</b> und die Rückfrage bestätigen. Der Flugzähler geht um eins zurück und die späteren Flüge rücken nach, die Nummern bleiben lückenlos. Das geht auch mit dem laufenden oder pausierten Flug: Tippst du den pausierten an, kommt zuerst nochmals «Flug beendet?» (mit dem Drehrad gewählt nicht), nach «NEIN, NUR PAUSE» erscheint der Knopf. Löschst du den laufenden Flug ohne Motorschalter, beginnt erst nach dem Stillstand des Rotors wieder ein neuer.</li>
   <li><b>LISTE LÖSCHEN</b> leert die ganze Liste nach einer Rückfrage. Der Flugzähler bleibt dabei; er lässt sich im Menü unter «Anzeige und Flugzähler» von Hand setzen.</li>
 </ul>
-<p>Flugzähler und Liste werden je Modell auf dem Sender gespeichert (<code>scripts/heli/daten/</code>). Von der Anzeige aus kommst du mit zweimal Wischen nach links zum nächsten Ethos-Bildschirm. Das Drehrad gehört auf diesem Bildschirm dem Widget: Damit wechselst du nicht zu anderen Ethos-Bildschirmen. Alle anderen Tasten bleiben bei Ethos und wirken wie gewohnt; mit <b>PAGE</b> kommst du zum nächsten Bildschirm.</p>
+<p>Flugzähler und Liste werden je Modell auf dem Sender gespeichert (<code>scripts/heli/daten/</code>). Von der Anzeige aus kommst du mit dreimal Wischen nach links zum nächsten Ethos-Bildschirm. Das Drehrad gehört auf diesem Bildschirm dem Widget: Damit wechselst du nicht zu anderen Ethos-Bildschirmen. Alle anderen Tasten bleiben bei Ethos und wirken wie gewohnt; mit <b>PAGE</b> kommst du zum nächsten Bildschirm.</p>
 <h3>Ohne Berührung (z. B. X14, X10, X12)</h3>
-<p>Mit dem <b>Drehrad</b> blätterst du wie oben beschrieben zwischen Anzeige und Flugliste und wählst einen Flug. Alles Weitere geht über das Menü des Widgets, Gruppe <b>Flüge ohne Berührung</b>:</p>
+<p>Mit dem <b>Drehrad</b> blätterst du wie oben beschrieben durch die drei Seiten und wählst auf Seite 3 einen Flug. Alles Weitere geht über das Menü des Widgets, Gruppe <b>Flüge ohne Berührung</b>:</p>
 <ul>
-  <li><b>Seite:</b> «Anzeige» oder «Flüge» schaltet zwischen Seite 1 und Seite 2 um.</li>
-  <li><b>Flug wählen (0=neuester):</b> die Nummer des Flugs, dessen Werte links stehen sollen. Bei 0 gilt die oberste Zeile der Liste (laufender oder neuester Flug).</li>
+  <li><b>Seite:</b> «Anzeige», «Elektrik» oder «Flüge» schaltet auf Seite 1, 2 oder 3.</li>
+  <li><b>Flug wählen (0=neuester):</b> die Nummer des Flugs, dessen Werte links stehen sollen. Bei 0 ist kein Flug gewählt; «Gewählten Flug löschen» nimmt dann die oberste Zeile der Liste (laufender oder neuester Flug).</li>
   <li><b>Gewählten Flug löschen</b>, <b>Laufenden Flug beenden</b> (statt der Frage «Flug beendet?») und <b>Flugliste löschen</b>: je ein Knopf mit Rückfrage. In der Rückfrage ist «ABBRECHEN» vorgewählt. Gibt es den gewählten Flug nicht, kommt ein Hinweis und nichts wird gelöscht.</li>
   <li><b>Rückfrage: nur Pause</b> schliesst die Frage «Flug beendet?» auf der Seite; der Flug bleibt pausiert (wie «NEIN, NUR PAUSE»).</li>
   <li>Den Verbrauch setzt du in der Gruppe <b>Akku › Verbrauch zurücksetzen</b> zurück.</li>
@@ -244,29 +249,30 @@
   <tr><th style="width:27%">Gruppe</th><th>Einstellung</th><th style="width:25%">ab Werk</th></tr>
   <tr><td>Sensoren</td><td>elf Felder, siehe Kapitel 4</td><td>leer, per Suche</td></tr>
   <tr><td>Akku</td><td>Zellen (0 = automatisch, braucht einen Zellensensor) · Kapazität für %-Anzeige · Akkutyp (LiPo, LiHV, Li-Ion) · Akku % kommt von (Anzeige) · Verbrauch zurücksetzen (Knopf)</td><td>0 · 0 mAh · LiPo · – · –</td></tr>
-  <tr><td>Tachos: Endwert der Skala</td><td>Drehzahl · Strom · Reglertemperatur</td><td>2400 U/min · 250 A · 100 °C</td></tr>
+  <tr><td>Flug und Motorschalter</td><td>Motorschalter · Stellung Motor aus (oben, Mitte, unten) · Autorotation alle (0 = aus) · Flug zählt ab Dauer · Ohne Schalter: ab</td><td>– · oben · 3 s · 30 s · 500 U/min</td></tr>
+  <tr><td>Flüge ohne Berührung</td><td>Seite (Anzeige, Elektrik, Flüge) · Flug wählen (0=neuester) · Gewählten Flug löschen · Laufenden Flug beenden · Rückfrage: nur Pause · Flugliste löschen</td><td>Anzeige · 0 · Knöpfe</td></tr>
+  <tr><td>Drehzahlansage</td><td>Ein · Gaskanal · Ansagen bei Gas bis · Ansage alle · Nur über Drehzahl</td><td>ein · – · −25 % · 1 s · 300 U/min</td></tr>
   <tr><td>Alarm Reglertemperatur</td><td>Ein · Orange ab · Rot + Ton ab · Wiederholen alle · Auch bei Motor aus</td><td>ein · 70 °C · 80 °C · 5 s · ein</td></tr>
   <tr><td>Alarm Akku %</td><td>Ein · Orange unter · Rot + Ton unter · Wiederholen alle · Auch bei Motor aus</td><td>ein · 35 % · 25 % · 10 s · ein</td></tr>
   <tr><td>Alarm Zellenspannung</td><td>Ein · Orange unter · Rot + Ton unter · Wiederholen alle · Auch bei Motor aus</td><td>ein · 3,60 V · 3,50 V · 10 s · ein (Li-Ion: 3,10 V · 3,00 V)</td></tr>
   <tr><td>Alarm BEC-Spannung</td><td>Ein · Orange unter · Rot + Ton unter · Wiederholen alle · Auch bei Motor aus</td><td>aus · 7,2 V · 7,0 V · 10 s · ein</td></tr>
   <tr><td>Alarm Verbrauch</td><td>Ein · Orange ab · Rot + Ton ab · Wiederholen alle · Auch bei Motor aus</td><td>aus · 3500 mAh · 4000 mAh · 20 s · ein</td></tr>
-  <tr><td>Flug und Motorschalter</td><td>Motorschalter · Stellung Motor aus (oben, Mitte, unten) · Autorotation alle (0 = aus) · Flug zählt ab Dauer · Ohne Schalter: ab</td><td>– · oben · 3 s · 30 s · 500 U/min</td></tr>
-  <tr><td>Flüge ohne Berührung</td><td>Seite · Flug wählen (0=neuester) · Gewählten Flug löschen · Laufenden Flug beenden · Rückfrage: nur Pause · Flugliste löschen</td><td>Anzeige · 0 · Knöpfe</td></tr>
-  <tr><td>Drehzahlansage</td><td>Ein · Gaskanal · Ansagen bei Gas bis · Ansage alle · Nur über Drehzahl</td><td>ein · – · −25 % · 1 s · 300 U/min</td></tr>
+  <tr><td>Felder und Skalen</td><td>Drehzahl · Strom · Reglertemperatur</td><td>2400 U/min · 250 A · 100 °C</td></tr>
   <tr><td>Anzeige und Flugzähler</td><td>Sprache / Language · Design · Kopfleiste Pille 1–3 · Kopfleiste Feld 1–3 · Flugzähler</td><td>wie der Sender · Wie Sender · Zustand, Governor, Motor (SCHARF/SICHER) · VFR, Senderakku, aus · 0</td></tr>
 </table>
-<p>Die Einstellungen werden mit dem Modell gespeichert und gelten nur für dieses Modell. Ganz oben im Menü stehen zudem die Zeilen «Sensoren automatisch suchen» (Kapitel 4) und «Studio-Datei» (nächster Abschnitt). Mit Studio-Datei gelten deren Einstellungen und Grenzwerte (siehe unten).</p>
+<p>Die Einstellungen werden mit dem Modell gespeichert und gelten nur für dieses Modell. Ganz oben im Menü stehen zudem die Zeilen «Sensoren automatisch suchen» (Kapitel 4), «Heli» mit der Version, «Studio-Datei» und «Studio-Layout» (nächster Abschnitt). Ab 1.21.0 hat das Menü die gemeinsame Ordnung aller Luas; keine Einstellung ist weggefallen, die gespeicherten Werte bleiben. Mit Studio-Datei gelten deren Einstellungen und Grenzwerte (siehe unten).</p>
 
 <h3>Studio-Datei aus Lua-Studio (neu in 1.10.0, Format 2 neu in 1.11.0)</h3>
 <p>Mit dem PC-Programm <b>Lua-Studio</b> gestaltest du die Anzeige je Modell frei und legst Einstellungen und Grenzwerte fest. Lua-Studio schreibt dafür die Datei <code>scripts/studio/Kennung.heli.lua</code> auf den Sender, in denselben Speicher, aus dem der Sender die Skripte lädt (mit SD-Karte meist <code>SD:/scripts/studio/</code>). <b>Kennung</b> ist der Modellname, in dem jedes Zeichen ausser A–Z, a–z und 0–9 zu <code>_</code> wird; ein Umlaut ergibt <code>__</code> (aus «Logo 700» wird <code>Logo_700</code>). Lua-Studio rechnet das selbst. Heli liest die Datei beim Laden des Modells.</p>
 <ul>
   <li><b>Ohne diese Datei</b> arbeitet Heli genau wie in 1.9.1, ohne Hinweis. Im Menü steht «Studio-Datei: keine».</li>
-  <li><b>Eigene Ansichten:</b> Jede Ansicht gilt für genau eine Fenstergrösse (z. B. Vollbild 800 × 480 oder Kompaktansicht 784 × 316), höchstens zwei Ansichten je Datei. Eine Ansicht hat bis zu 16 Kästchen («Plätze»); für jedes legt Lua-Studio Wert, Darstellung (Zahl, Ring, Balken waagrecht oder senkrecht, Verlauf, Status wie Governor oder SCHARF/SICHER), Titel, Bereich, Farben und eine Zusatzzeile (MIN, MAX oder Ø) fest, höchstens zwei Verläufe je Ansicht. Die Kopfzeile bzw. die Leiste oben zeichnet Heli weiter selbst. Im Vollbild ersetzt die Ansicht nur Seite 1; die Flugliste öffnest du wie gewohnt. Für andere Fenstergrössen zeichnet Heli seine eingebaute Anzeige.</li>
+  <li><b>Eigene Ansichten:</b> Jede Ansicht gilt für genau eine Fenstergrösse (z. B. Vollbild 800 × 480 oder Kompaktansicht 784 × 316), höchstens zwei Ansichten je Datei. Eine Ansicht hat bis zu 16 Kästchen («Plätze»); für jedes legt Lua-Studio Wert, Darstellung (Zahl, Ring, Balken waagrecht oder senkrecht, Verlauf, Status wie Governor oder SCHARF/SICHER), Titel, Bereich, Farben und eine Zusatzzeile (MIN, MAX oder Ø) fest, höchstens zwei Verläufe je Ansicht. Die Kopfzeile bzw. die Leiste oben zeichnet Heli weiter selbst. Im Vollbild ersetzt die Ansicht nur Seite 1; die Seiten Elektrik und Flüge öffnest du wie gewohnt. Die Plätze zeichnet Heli im selben Stil wie die eingebaute Anzeige (Ecken, Streifen bzw. Balken in der Zustandsfarbe, grauer Strich ohne Wert). Für andere Fenstergrössen zeichnet Heli seine eingebaute Anzeige.</li>
   <li><b>Wert-Anpassung:</b> Je Wert kann die Datei Faktor und Versatz, Einheit, Nachkommastellen und Namen festlegen. Das gilt in allen Kästchen der Studio-Ansicht, bei den Grenzen und in der Drehzahl- und Alarm-Ansage. Die eingebaute Anzeige (Fenstergrösse ohne Studio-Ansicht, Kopfzeile, Leiste, Flugliste) zeigt weiter den Sensorwert.</li>
   <li><b>Grenzwerte</b> gelten je Wert, auch wenn er auf keinem Kästchen steht. Fehlt ein Wert in den Grenzen der Datei, gilt die Werkgrenze (Zellenspannung je nach Akkutyp). Ein Alarm geht nur aus, wenn die Datei das ausdrücklich so will. Passt bei Reglertemperatur, Akku %, Zellenspannung, BEC-Spannung oder Verbrauch die Richtung nicht zum Wert, gilt ebenfalls die Werkgrenze, mit Hinweis. Die Datei kann auch Grenzen für weitere Sensoren und Kanäle setzen: Diese melden sich mit Ton und Vibration, ohne Ansage, höchstens alle 10 s.</li>
   <li><b>Änderst du an der Funke</b> Akku, Grenzwerte oder andere Einstellungen im Menü, schreibt Heli das in eine eigene Datei <code>Kennung.heli.funke.lua</code>. Die Datei von Lua-Studio bleibt unverändert, der Widget-Speicher auch. Lua-Studio zeigt die Unterschiede und übernimmt sie auf Wunsch. Die Zuordnung der Sensoren bleibt im Widget.</li>
   <li><b>Menü › Studio-Datei › Zurück:</b> Die Zeile zeigt den Zustand (keine, geladen, geladen mit n Fehlern, kaputt, zu neu). Mit Datei fragt <b>Zurück</b> «Zurück auf Studio-Stand?» und löscht nach <b>JA, ZURÜCK</b> deine Änderungen an der Funke (die <code>.funke.lua</code>). Ohne gültige Datei fragt es «Zurück auf Standard?»: Einstellungen und Grenzwerte ab Werk, Sensoren und Flüge bleiben.</li>
   <li><b>Hinweise:</b> Ist die Datei kaputt, für eine neuere Heli-Version gemacht oder enthält sie ungültige Angaben, steht 8 Sekunden lang unten ein dunkles Band («Studio-Datei kaputt - Standard», «Studio-Datei zu neu - Lua aktualisieren» oder «Studio-Datei: n Fehler»), danach oben rechts ein oranges «!» bis zum nächsten Modellwechsel. Eine kaputte <code>.funke.lua</code> wird verworfen («Änderungen an der Funke verworfen»), die Studio-Datei gilt weiter. Heli läuft immer weiter, im Zweifel mit der eingebauten Anzeige. Was genau falsch ist, steht im Log (je Fehler eine Zeile «Heli: Studio-Datei …»).</li>
+<p class="kasten"><b>Neu in 1.21.0:</b> Einheitliche Linie aller Ethos-Luas: Seite 1 im gemeinsamen Raster (Governor-Kachel mit SCHARF Akzent gefüllt bzw. SICHER grüner Rand wie im Kopf), neue Seite 2 «Elektrik», Seite 3 «Flüge» mit Knöpfen; nach dem Flug ist der beendete Flug gewählt; Seitenzähler antippen und Drehrad wechseln die Seite; Menü in der gemeinsamen Ordnung, «Felder und Skalen» statt «Tachos: Endwert der Skala». Alle Einstellungen und Studio-Dateien bleiben gültig.</p>
 <p class="kasten"><b>Neu in 1.20.0:</b> Kopfleiste wählbar: Menü «Anzeige und Flugzähler» › «Kopfleiste Pille 1–3» und «Kopfleiste Feld 1–3» (ab Werk Zustand · Governor · Motor | VFR · Senderakku). Die bisherigen Einstellungen bleiben.</p>
 <p class="kasten"><b>Neu in 1.19.0:</b> Bauart 1 wie Glider: oben eine Statusleiste mit Pillen (OK/WARNUNG/ALARM, Flugmodus, SCHARF/SICHER), rechts Modellname, Empfang und Seitenzähler «Seite 1/2» (antippen = andere Seite); bei Warnung oder Alarm darunter eine eigene Meldezeile mit dem Grund (orange bzw. rot). Kompaktansicht mit der Leiste wie Glider. Rundinstrumente, Balken und Kacheln bleiben. Flugliste wird sicher gespeichert (erst in eine neue Datei, dann umbenannt), ein Abbruch beim Speichern verliert nichts mehr. Menü: «Wie Sender» statt «Wie Funke».</p>
 <p class="kasten"><b>Neu in 1.18.0:</b> Einheitliches Erscheinungsbild: Farben wie Ethos 26.2 in Hell und Dunkel (kein Blau und Gelb mehr, Akzentfarbe orange-gelb bzw. orange, Max/Min-Texte und Überschriften grau, Schrift auf Grün/Orange schwarz); «TIEF» heisst «MIN», «U/MIN» heisst «U/min»; Werte mit Leerzeichen vor der Einheit, Tausendertrennung mit Apostroph ab 10&#39;000; bei Alarm steht im roten Kopf der Grund (z. B. «ALARM ZELLE»), betroffene Kachel rot umrandet; Menü neu geordnet (Drehzahlansage nach «Flüge ohne Berührung», Sprache vor Design). Gespeicherte Einstellungen bleiben.</p>
@@ -291,26 +297,26 @@
 <h2>9. Wenn etwas nicht geht</h2>
 <table>
   <tr><th style="width:36%">Was du siehst oder hörst</th><th>Was hilft</th></tr>
-  <tr><td>Überall steht <b>--</b></td><td>Heli eingeschaltet und Telemetrie da? Dann Sensoren zuweisen (Kapitel 4). Die Balken oben rechts zeigen erst etwas, wenn das Feld RSSI zugewiesen ist.</td></tr>
-  <tr><td>Ein einzelner Wert zeigt <b>--</b> oder Unsinn</td><td>In «Sensoren» das Feld von Hand auf den richtigen Sensor stellen.</td></tr>
+  <tr><td>Überall steht ein grauer Strich</td><td>Heli eingeschaltet und Telemetrie da? Dann Sensoren zuweisen (Kapitel 4). Die Balken oben rechts zeigen erst etwas, wenn das Feld RSSI zugewiesen ist.</td></tr>
+  <tr><td>Ein einzelner Wert zeigt einen Strich oder Unsinn</td><td>In «Sensoren» das Feld von Hand auf den richtigen Sensor stellen.</td></tr>
   <tr><td>Ein Alarm kommt zu oft oder zu früh</td><td>In der Gruppe «Alarm …» die Schwellen anpassen, «Wiederholen alle» verlängern oder die Überwachung ausschalten.</td></tr>
   <tr><td>Alarm nur mit Ton und Zahl, ohne Wort</td><td>Der Ordner <code>scripts/heli/audio</code> fehlt oder ist unvollständig. Nochmals installieren.</td></tr>
   <tr><td>Keine Drehzahlansage</td><td>Gaskanal gewählt? «Ein» aktiv? Drehzahl über 300 U/min? Gas wirklich auf −25 % oder tiefer? Lautstärke des Senders?</td></tr>
   <tr><td>Keine Ansage «Autorotation»</td><td>Motorschalter und «Stellung Motor aus» gewählt? «Autorotation alle» nicht auf 0? Der Rotor muss beim Ausschalten drehen.</td></tr>
   <tr><td>Ansagen hinken nach</td><td>«Ansage alle» auf 2 s stellen, «Autorotation alle» verlängern.</td></tr>
-  <tr><td>«12S» fehlt, Zellenspannung zeigt -- oder «ZELLEN?»</td><td>Unter Akku die Zellenzahl einstellen.</td></tr>
-  <tr><td>Akku % zeigt --</td><td>Unter Akku die Zellenzahl einstellen (ohne %-Sensor braucht das Widget die Zellenspannung) und die Kapazität eintragen.</td></tr>
+  <tr><td>«12S» fehlt, Zellenspannung zeigt einen Strich oder «ZELLEN?»</td><td>Unter Akku die Zellenzahl einstellen.</td></tr>
+  <tr><td>Akku % zeigt einen Strich</td><td>Unter Akku die Zellenzahl einstellen (ohne %-Sensor braucht das Widget die Zellenspannung) und die Kapazität eintragen.</td></tr>
   <tr><td>Akku % stimmt nicht</td><td>Kapazität und Zellen unter Akku prüfen. Ist ein %-Sensor zugewiesen, zeigt das Widget dessen Wert; Feld «Akku %» leeren, dann rechnet es selbst (Kapitel 7).</td></tr>
   <tr><td>Verbrauch beginnt nicht bei 0</td><td>Knopf «AUF 0» antippen und bestätigen (Kapitel 7).</td></tr>
   <tr><td>«Flug beendet?» kommt gar nicht oder im falschen Moment</td><td>Unter «Flug und Motorschalter» den richtigen Schalter und die richtige «Stellung Motor aus» wählen.</td></tr>
-  <tr><td>Ein Flug steht in der Liste, der nicht zählen soll</td><td>Auf Seite 2 antippen und «FLUG … LÖSCHEN» wählen (Kapitel 7).</td></tr>
+  <tr><td>Ein Flug steht in der Liste, der nicht zählen soll</td><td>Auf Seite 3 antippen und «FLUG … LÖSCHEN» wählen (Kapitel 7).</td></tr>
   <tr><td>Ein Flug fehlt in der Liste</td><td>Er war kürzer als 30 s, oder die Frage «Flug beendet?» ist noch offen bzw. mit «Nur Pause» beantwortet.</td></tr>
-  <tr><td>Wischen nach links zeigt die Flüge statt den nächsten Bildschirm</td><td>So gewollt: nochmals nach links wischen.</td></tr>
-  <tr><td>Drehrad wechselt nicht zum nächsten Ethos-Bildschirm</td><td>So gewollt: Auf diesem Bildschirm blättert das Drehrad in der Flugliste. Zum nächsten Bildschirm wischen; oder die Taste <b>PAGE</b> drücken (auch auf Sendern ohne Berührung).</td></tr>
+  <tr><td>Wischen nach links zeigt Elektrik oder Flüge statt den nächsten Bildschirm</td><td>So gewollt: Heli hat drei Seiten; auf Seite 3 nochmals nach links wischen oder PAGE drücken.</td></tr>
+  <tr><td>Drehrad wechselt nicht zum nächsten Ethos-Bildschirm</td><td>So gewollt: Auf diesem Bildschirm blättert das Drehrad durch die drei Seiten und in der Flugliste. Zum nächsten Bildschirm wischen; oder die Taste <b>PAGE</b> drücken (auch auf Sendern ohne Berührung).</td></tr>
   <tr><td>Reglertemperatur bleibt bei 100 °C stehen</td><td>Ethos legt Temperatursensoren mit dem Bereich −30 bis 100 °C an. In Ethos unter Telemetrie den Sensor öffnen und das Maximum erhöhen. Die Alarme bis 100 °C wirken auch so.</td></tr>
   <tr><td>Flugmodus sehr klein geschrieben</td><td>Flugphase in Ethos kürzer benennen.</td></tr>
   <tr><td>Im Feld steht nur «Feld zu klein»</td><td>Das Feld ist zu klein (z. B. eine Zone im Layout 2×2). Bildschirm mit dem Layout <b>Vollbild</b> oder mit einem Feld und Leisten anlegen (Kapitel 3).</td></tr>
-  <tr><td>Governor zeigt «--» und «--»</td><td>Im Flybarless-System die Telemetrie-Werte Governor State und Arming Flags einschalten (Kapitel 4). Ohne Governor-Telemetrie bleibt das Feld leer, das ist normal.</td></tr>
+  <tr><td>Governor zeigt einen Strich und «kein Governor»</td><td>Im Flybarless-System die Telemetrie-Werte Governor State und Arming Flags einschalten (Kapitel 4). Ohne Governor-Telemetrie bleibt das Feld leer, das ist normal.</td></tr>
   <tr><td>Unten ein Band «Studio-Datei kaputt - Standard», «… zu neu - Lua aktualisieren» oder «Studio-Datei: n Fehler», danach oben rechts ein oranges «!»</td><td>Die Studio-Datei aus Lua-Studio ist kaputt, für eine neuere Heli-Version gemacht oder enthält ungültige Angaben. In Lua-Studio neu übertragen bzw. Heli aktualisieren. Was genau falsch ist, steht im Log (Kapitel 8, «Studio-Datei aus Lua-Studio»).</td></tr>
   <tr><td>«Änderungen an der Funke verworfen» oder «Änderung nicht gespeichert»</td><td>Die Datei <code>….heli.funke.lua</code> war kaputt bzw. liess sich nicht schreiben. Die Studio-Datei gilt weiter. Die Änderung im Menü nochmals machen; kommt der Hinweis wieder, bitte mit Log melden.</td></tr>
   <tr><td>Rote Zeile unten links «Heli: …»</td><td>Das Widget hat einen Fehler gemeldet. Der Sender läuft normal weiter. Bitte den Text abfotografieren und zurückmelden.</td></tr>

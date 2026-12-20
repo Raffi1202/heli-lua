@@ -14,7 +14,7 @@ telemetry, or FrSky sensors). It shows battery %, head speed, current, ESC tempe
 values with two thresholds each (orange display, red with tone, vibration and voice), announces head speed and
 «Autorotation», and keeps a flight list. Display, menu and voice alerts are in English or German.
 
-**Version 1.20.0** · stable release · License GPL-3.0. The alarms are an aid and do not replace your own checks.
+**Version 1.21.0** · stable release · License GPL-3.0. The alarms are an aid and do not replace your own checks.
 
 ![Heli on 800 × 480, dark theme](docs/bilder-simulator/Heli%20-%20Sim%20800x480%2012%20Englisch.png)
 
@@ -24,9 +24,9 @@ values with two thresholds each (orange display, red with tone, vibration and vo
 
 ## Quick start
 
-1. Download `Heli-1.20.0-share.zip` from **Releases** and unzip it (but not the inner `Heli-1.20.0.zip`).
+1. Download `Heli-1.21.0-share.zip` from **Releases** and unzip it (but not the inner `Heli-1.21.0.zip`).
 2. Connect the radio via USB (mode «Ethos Suite»), open the FrSky Suite.
-3. Suite › **Lua library** › **Install from local ZIP** › `Heli-1.20.0.zip` › **Install scripts**. Restart the radio.
+3. Suite › **Lua library** › **Install from local ZIP** › `Heli-1.21.0.zip` › **Install scripts**. Restart the radio.
 4. Add a screen with layout **Full screen** (or one field with bars for the compact view) and the widget **Heli**.
 5. In the widget menu tap **Search** («Find sensors automatically»), check the sensors, set cells, capacity and battery type.
 
@@ -34,7 +34,7 @@ Manual: `docs/Heli - Manual.pdf` (German: `docs/Heli - Anleitung.pdf`).
 
 **Installing from source:** copy the folder `src/heli` from this repository to the radio's SD card as `scripts/heli`, restart the radio and choose the widget **Heli**.
 
-**Reception:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB (the menu field is called «Signal (VFR)»). When setting up and on «Search», Heli takes VFR instead of an RSSI set by the search; during operation the source never changes (the automatic search only fills empty fields). A source chosen by hand in the menu always stays. If a sensor is deleted in Ethos, it counts as «no value» at once (no alarm, no announcement) and Heli empties the field (display `--`, menu «---», MAX/MIN reset); «Search» or the search fills it again. The automatic search runs for a few minutes only, after that press «Search». A receiver sensor with AppID 0xF010/0xF011 always shows «VFR … %»; values outside 0 … 100 % appear as a dash.
+**Reception:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB (the menu field is called «Signal (VFR)»). When setting up and on «Search», Heli takes VFR instead of an RSSI set by the search; during operation the source never changes (the automatic search only fills empty fields). A source chosen by hand in the menu always stays. If a sensor is deleted in Ethos, it counts as «no value» at once (no alarm, no announcement) and Heli empties the field (display: grey dash, menu «---», MAX/MIN reset); «Search» or the search fills it again. The automatic search runs for a few minutes only, after that press «Search». A receiver sensor with AppID 0xF010/0xF011 always shows «VFR … %»; values outside 0 … 100 % appear as a dash.
 
 ## Tests
 
@@ -43,6 +43,7 @@ Report bugs with the issue template «Fehler / Bug» (English is fine).
 
 ## What's new
 
+- **1.21.0:** One look for all Ethos Luas: page 1 in the grid with rings and tiles (governor tile with ARMED/SAFE like in the header), new page 2 «Electrics» with all cells, BEC and reception, page 3 «Flights» with the values of the chosen flight and buttons; after a flight the finished flight is chosen. Tap the page counter or turn the encoder to change pages. Menu in the shared order; no setting is dropped, settings and Studio files stay valid.
 - **1.20.0:** Selectable header bar: menu «Display and flight count» › «Header pill 1–3» and «Header field 1–3» (default State · Governor · Motor | VFR · Radio battery). Settings are kept.
 - **1.19.0:** Layout type 1 like Glider: status bar at the top with pills (OK/WARNING/ALARM, flight mode, ARMED/SAFE), on the right model name, RSSI and page counter «Page 1/2» (tap = other page); on a warning or alarm a separate message line with the reason below it (orange or red). Compact view with the bar like Glider. Round gauges, bars and tiles stay. The flight list is saved safely (first to a new file, then renamed), an interruption while saving no longer loses data.
 - **1.18.0:** Consistent look: colours as in Ethos 26.2, light and dark (no more blue and yellow; accent colour orange-yellow / orange, Max/Min texts and titles grey, black text on green/orange); «LOW» is now «MIN», unit «RPM» is now «rpm»; a space before units; on an alarm the red header shows the reason (e.g. «ALARM CELL VOLT»), the affected tile has a red frame; menu reordered (RPM callout after «Flights without touch», Language before Theme). Saved settings are kept.

@@ -18,7 +18,7 @@ TESTMODELL = os.path.join(SIMULATOR, "heli-testmodell.json")   # JSON mit Eintra
 # Name oben im Widget: in Bildern neutral statt des Modellnamens von der Funke
 NAME_ALT = "  local ok, name = pcall(model.name)\n"
 NAME_NEU = "  local ok, name = true, \"HELI DEMO\"\n"
-FENSTER = "  local W, H = lcd.getWindowSize()\n  local s = min(W / 800, H / 480)"
+FENSTER = "  local W, H = lcd.getWindowSize()\n  local L = w.L"   # 1.21.0: zeichnen() nach der Linie
 
 
 def lauf(plan):
@@ -56,7 +56,7 @@ def modell():
 
 def fenster(b, h):
     """Textersatz, der eine kleinere Fenstergrösse nachstellt (das Widget zeichnet in die linke obere Ecke)."""
-    return ["scripts/heli/kern.lua", FENSTER, "  local W, H = %d, %d\n  local s = min(W / 800, H / 480)" % (b, h)]
+    return ["scripts/heli/kern.lua", FENSTER, "  local W, H = %d, %d\n  local L = w.L" % (b, h)]
 
 
 def haken(lua):

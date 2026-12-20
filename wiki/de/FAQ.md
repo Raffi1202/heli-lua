@@ -12,7 +12,7 @@
 
 **Geht es ohne Berührung?** Ja, über die Menügruppe «Flüge ohne Berührung» und das Drehrad.
 
-**Warum zeigen Wischen und Drehrad die Flugliste?** So gewollt: Auf diesem Bildschirm blättern sie in der Flugliste. Noch einmal nach links wischen oder PAGE drücken für den nächsten Ethos-Bildschirm.
+**Warum wechseln Wischen und Drehrad die Seite?** So gewollt: Auf diesem Bildschirm blättern sie durch die drei Seiten Anzeige, Elektrik und Flüge; auf der Seite Flüge wählt das Drehrad den Flug. PAGE drücken für den nächsten Ethos-Bildschirm.
 
 **Ersetzt das Widget meine eigene Kontrolle?** Nein. Die Alarme sind eine Hilfe; Akku und Temperatur selbst prüfen.
 

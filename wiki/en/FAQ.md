@@ -12,7 +12,7 @@
 
 **Can I use it without touch?** Yes, via the menu group «Flights without touch» and the rotary encoder.
 
-**Why do swiping and the rotary encoder show the flight list?** Intended: on this screen they page through the flight list. Swipe left once more or press PAGE for the next Ethos screen.
+**Why do swiping and the rotary encoder change the page?** Intended: on this screen they page through the three pages Display, Electrics and Flights; on the Flights page the encoder chooses the flight. Press PAGE for the next Ethos screen.
 
 **Does the widget replace my own checks?** No. The alarms are an aid; check battery and temperature yourself.
 

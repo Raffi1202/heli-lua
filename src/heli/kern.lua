@@ -95,7 +95,15 @@ local TEXT = {
     sZuNeu = "too new, update the Lua", sKeine = "Studio: no matching view", sAngepasst = "Studio: view %s adapted",
     sWeg = ", %d left out", studioZuNeu = "Studio file too new - update the Lua",
     studioFehler = "Studio file: %s errors", funkeVerworfen = "Changes on the radio discarded", funkeNicht = "Change not saved",
-    leistung = "POWER", govN = { [0] = "OFF", "IDLE", "SPOOLUP", "RECOVERY", "ACTIVE", "HOLD", "LOST HEADSPEED", "AUTOROTATION", "BAILOUT", "BYPASS" } },
+    leistung = "POWER", becK = "BEC", dieserFlug = "This flight: ",
+    flugN = "FLIGHT %s", flugNL = "FLIGHT %s · RUNNING", flugNP = "FLIGHT %s · PAUSED", nr = "No", dauer = "Duration",
+    dVerbrauch = "Used", dRpm = "Max. RPM", dStrom = "Max. current", dTemp = "Max. ESC temp", dZelle = "Min. cell",
+    dBec = "Min. BEC", dAkku = "Battery at end", dKurz = "Time|Used|RPM|Amps|Temp|Cell|BEC|Batt",
+    kVerbrauch = "mAh", kTemp = "Max °C", gesamt = "%s total", antippen = "Tap a flight in the list",
+    keineFluege = "No flights yet", zurueck = "< BACK", flugLoeschen = "DELETE FLIGHT %s", listeLoeschen = "CLEAR LIST",
+    tipp = "Tap a flight for its values, swipe up/down",
+    tippK = "Tap a flight", mahK = "USED",
+    govN = { [0] = "OFF", "IDLE", "SPOOLUP", "RECOVERY", "ACTIVE", "HOLD", "LOST HEADSPEED", "AUTOROTATION", "BAILOUT", "BYPASS" } },
   { akku = "AKKU", rpm = "DREHZAHL", strom = "STROM", temp = "REGLERTEMP.", uRpm = "U/min", uA = "AMPERE",
     max = "MAX", alarm = "ALARM", modus = "FLUGMODUS", bec = "BEC-SPANNUNG", zelle = "ZELLE", mah = "VERBRAUCHT",
     tief = "MIN", nullen = "AUF 0", zEin = "ZELLEN?", zEin2 = "im Menü", fluege = "Flüge", flug = "Flug", profil = "Profil", rate = "Rate",
@@ -105,14 +113,19 @@ local TEXT = {
     sZuNeu = "zu neu, Lua aktualisieren", sKeine = "Studio: keine passende Ansicht", sAngepasst = "Studio: Ansicht %s angepasst",
     sWeg = ", %d weggelassen", studioZuNeu = "Studio-Datei zu neu - Lua aktualisieren",
     studioFehler = "Studio-Datei: %s Fehler", funkeVerworfen = "Änderungen an der Funke verworfen", funkeNicht = "Änderung nicht gespeichert",
-    leistung = "LEISTUNG", govN = { [0] = "AUS", "LEERLAUF", "HOCHLAUF", "WIEDERANLAUF", "AKTIV", "HOLD", "DREHZAHL VERLOREN", "AUTOROTATION", "BAILOUT", "BYPASS" } },
+    leistung = "LEISTUNG", becK = "BEC", dieserFlug = "Dieser Flug: ",
+    flugN = "FLUG %s", flugNL = "FLUG %s · LÄUFT", flugNP = "FLUG %s · PAUSE", nr = "Nr", dauer = "Dauer",
+    dVerbrauch = "Verbrauch", dRpm = "Max. Drehzahl", dStrom = "Max. Strom", dTemp = "Max. Reglertemp.", dZelle = "Min. Zelle",
+    dBec = "Min. BEC", dAkku = "Akku am Ende", dKurz = "Dauer|Verbr.|Drehz.|Strom|Temp.|Zelle|BEC|Akku",
+    kVerbrauch = "mAh", kTemp = "Max °C", gesamt = "%s gesamt", antippen = "Flug in der Liste antippen",
+    keineFluege = "Noch keine Flüge", zurueck = "< ZURÜCK", flugLoeschen = "FLUG %s LÖSCHEN", listeLoeschen = "LISTE LÖSCHEN",
+    tipp = "Flug antippen = Werte, auf/ab wischen",
+    tippK = "Flug antippen", mahK = "VERBR.",
+    govN = { [0] = "AUS", "LEERLAUF", "HOCHLAUF", "WIEDERANLAUF", "AKTIV", "HOLD", "DREHZAHL VERLOREN", "AUTOROTATION", "BAILOUT", "BYPASS" } },
 }
 
 local C = nil                    -- Farben, beim ersten Zeichnen angelegt
-local REF = { 15, 18, 25, 27, 33, 41, 53 }   -- Schrifthöhen auf 800 × 480, für die das Bild ausgelegt ist
-local MASS = 1                   -- Massstab des Bildes gegenüber 800 × 480, in zeichne gesetzt
-local SCHRIFT = nil              -- Schriften mit Höhe, beim ersten Zeichnen gemessen
-local STUFE, nStufe = {}, 0       -- 1.20.0: Schriftstufe je Massstab (text)
+local SCHRIFT = nil              -- Schriften mit Höhe (nur für ansicht.lua), beim ersten Zeichnen einer Studio-Ansicht gemessen
 local STUDIO = nil               -- studio.lua (Lua-Studio-Format v1): nur geladen beim Laden der Datei, für .funke.lua und Info-Datei
 local LAUF = nil                 -- studiolauf.lua: Betrieb mit Studio-Datei, nur geladen, solange eine gilt
 local ZS = nil                   -- Farben, Texte, Schriften für ansicht.lua (in paint gesetzt)
@@ -156,7 +169,8 @@ end
 -- gilt die tiefste Zelle. Echter Zellensensor = ganze Zellenzahl 1 bis 8 und jede Zelle bis 5 V (wie liesAkku in
 -- motoren-lua). Ein anderer Sensor über 5 V ist eine Gesamtspannung: geteilt durch die eingestellte Zellenzahl,
 -- ohne Zellenzahl kein Wert (nichts raten).
-local function zelleWert(q, zellen)
+local function zelleWert(q, zellen, liste)
+  if liste then liste.n = 0 end                         -- 1.21.0: einzelne Zellen für Seite 2 (nur echter Zellensensor)
   if q == nil then return nil end
   if OPTION_CELL_COUNT and OPTION_CELL_INDEX then
     local n = zahl(q, OPTION_CELL_COUNT)
@@ -170,8 +184,12 @@ local function zelleWert(q, zellen)
           break
         end
         if z and z > 0 and (tief == nil or z < tief) then tief = z end
+        if liste then liste[i] = z or 0 end
       end
-      if echt and tief then return tief end
+      if echt and tief then
+        if liste then liste.n = n end
+        return tief
+      end
     end
   end
   local roh = zahl(q)
@@ -771,7 +789,8 @@ local function lesen(w, now)
 
   -- Zellenzahl: eingestellt, sonst aus Akkuspannung und Zellensensor gerechnet. Aus der Gesamtspannung allein
   -- wird nicht geschätzt (46,4 V können 11 volle oder 12 halbleere Zellen sein).
-  v.zelle = tele and zelleWert(c.qZelle, c.zellen) or nil
+  w.zn = w.zn or { n = 0 }
+  if tele then v.zelle = zelleWert(c.qZelle, c.zellen, w.zn) else v.zelle, w.zn.n = nil, 0 end
   if c.zellen > 0 then
     v.zellen = c.zellen
   elseif v.zelle and v.zelle > 2.5 and v.volt and v.volt > 2.5 then
@@ -842,9 +861,11 @@ local function lesen(w, now)
     if (G and not G.ein) or (not G and c[a[2] .. "Ein"] ~= 1) or x == nil or (a[8] and x < a[8]) then
       z.an, z.seit, z.orange = false, nil, false
       v.st[a[1]] = nil
+      if a[1] == "zelle" then w.zO, w.zG = nil, nil end
     else
       local g, o
       if G then g, o = G.g, G.o else g, o = c[a[2] .. "Grenze"] / a[4], c[a[2] .. "Orange"] / a[4] end
+      if a[1] == "zelle" then w.zO, w.zG = o, g end     -- 1.21.0: Farbe der Zellenbalken auf Seite 2
       local drin, raus, drinO, rausO
       if G and (g == nil or o == nil) then
         drin, raus, drinO, rausO = false, true, false, true
@@ -1017,6 +1038,7 @@ local function flugEnde(w)
   local l = w.liste
   l[#l + 1] = { a.nr, a.dauer, a.mah, a.rpm, a.a, a.t, a.z, a.bec, a.proz }
   while #l > MAX_FLUEGE do table.remove(l, 1) end
+  w.wahl, w.oben = a.nr, 0                              -- 1.21.0 (Entscheid 7 A): der beendete Flug ist gewählt
   schreibeDaten(w)
 end
 
@@ -1170,7 +1192,7 @@ local DARST_MIN = { zahl = { 90, 50 }, ring = { 110, 110 }, balken_w = { 140, 40
   kurve = { 180, 90 }, status = { 120, 40 } }   -- wie studio.lua M.DARST (Bezug Breite 800)
 
 local function kopfHoehe(B, H)                  -- eigene Kopfzeile, die über den Plätzen liegt (wie in zeichnen)
-  if H < B * 0.5 then return 34 * min(B / 784, H / 316) end
+  if H < B * 0.5 then return 36 * min(B / 784, H / 316) end   -- 1.21.0: Leiste der Linie 36 hoch
   return 58 * min(B / 800, H / 480)
 end
 
@@ -1356,7 +1378,7 @@ function K.wecke(w)
   -- Gelöschter Telemetriesensor (Ethos liefert name() == «---»): Feld leeren (geloeschtPruefen).
   if not schwer then geloeschtPruefen(w, now) end
   -- Plätze der sichtbaren Studio-Ansicht vorbereiten (paint zeichnet nur), je Aufruf höchstens 4
-  if not schwer and w.studio and ANSICHT and ZS and w.seite ~= 2 then
+  if not schwer and w.studio and ANSICHT and ZS and w.seite == 1 then
     local a = ansichtFuer(w, w.fensterJetzt)
     if a then ANSICHT.vorbereiten(w, ZS, a, lauf(), 4) end
   end
@@ -1396,6 +1418,7 @@ function K.wecke(w)
   end
   -- beim ersten Mal mit Telemetrie die Sensoren selbst zuweisen; wiederholen, bis die wichtigsten da sind
   if w.lauf then
+    schwer = true                                        -- 1.21.0: Suchschritt ist schwer, Seite erst im nächsten wakeup
     local okS, nS = pcall(sucheSchritt, w)
     if not okS or nS then
       w.tSuche = now
@@ -1403,6 +1426,7 @@ function K.wecke(w)
       w.nLeer = (okS and nS == 0) and (w.nLeer or 0) + 1 or 0
     end
   elseif w.sucheKen then                                 -- zweiter Teil des Starts (sucheStart)
+    schwer = true
     if not pcall(sucheStart, w) then w.sucheKen = nil end
   elseif w.autoOffen and w.v.tele and now - w.tSuche >= ((w.nLeer or 0) < 2 and 3 or ((w.nLeer or 0) < 4 and 10 or 30)) then
     -- Je Fund 3 s, nach 2 Läufen ohne neue Zuweisung 10 s, nach 4 Läufen 30 s Pause; Ende bei 10 Läufen oder wenn alle Felder belegt sind
@@ -1411,56 +1435,50 @@ function K.wecke(w)
     if w.nSuche > 10 or (not w.nachLoeschen and w.cfg.qRpm and w.cfg.qTemp) or alleBelegt(w.cfg) then
       w.autoOffen, w.nachLoeschen = false, nil
     else
+      schwer = true
       pcall(sucheStart, w)
     end
   end
   if lcd.isVisible and not lcd.isVisible() then return end
-  if now - w.tB >= DT_BILD then
+  -- 1.21.0: Nach einem schweren Schritt (Studio, VFR-Suche, Sensorsuche) wartet die Vorbereitung der Seite auf den
+  -- nächsten wakeup, höchstens 1 s (Befehlsgrenze je Aufruf)
+  if now - w.tB >= DT_BILD and (not schwer or now - w.tB >= 1) then
     w.tB = now
     K.kopfWerte(w, now)                                  -- 1.20.0: Werte der Kopfleiste (paint rechnet nichts)
-    K.flDaten(w)
+    K.seiteVorbereiten(w)                                -- 1.21.0: Inhalt der sichtbaren Seite (paint zeichnet nur)
     lcd.invalidate()
   end
 end
 
 -- ---------------------------------------------------------------- Zeichnen
 
--- Design (1.17.0): dunkel = Tabelle wie bis 1.16.0, hell = gemeinsame helle Tabelle aller Luas (nach Rolle). Gleiche Schlüssel.
--- weiss = Haupttext/Markierung (hell: dunkel), bg als Schrift auf farbiger Fläche (Pille, Knopf, «!») bleibt in beiden lesbar.
-function farben()                                 -- local, oben vorab deklariert (wakeup ruft sie früher auf)
-  -- 1.18.0: Farben wie Ethos 26.2 (Auftrag Einheitliches Erscheinungsbild); kein Blau/Gelb mehr: blau, hblau, gelb = Akzent
-  local R = lcd.RGB
-  local gruen, orange, rot, akD, akH = R(139, 194, 24), R(238, 93, 0), R(230, 32, 24), R(255, 178, 57), R(238, 93, 0)
-  local dunkel = {                                      -- immer auch als CD (eigener dunkler Hintergrund im hellen Design)
-    bg = R(16, 16, 16), kachel = R(24, 32, 41), rand = R(65, 76, 82), linie = R(65, 76, 82),
-    weiss = R(255, 255, 255), titel = R(180, 178, 180), grau = R(148, 145, 148),
-    spur = R(41, 48, 57), gelb = akD, hblau = akD, blau = akD,
-    orange = orange, rot = rot, gruen = gruen, akzent = akD,
-    abdunkeln = R(0, 0, 0, 0.6),
-    aufHellFl = R(0, 0, 0), aufRotFl = R(0, 0, 0),         -- Schrift auf Grün/Orange/Akzent/Grau bzw. auf Rot
-    neben = R(180, 178, 180), sf = {},                    -- sf: Flächenfarbe -> Schriftfarbe (dunkel: gleich)
-  }
-  CD = dunkel
-  if HELL then
-    C = {
-      bg = R(238, 238, 246), kachel = R(213, 214, 213), rand = R(164, 161, 164), linie = R(164, 161, 164),
-      weiss = R(90, 85, 90), titel = R(115, 117, 115), grau = R(148, 145, 148),
-      spur = R(205, 202, 205), gelb = akH, hblau = akH, blau = akH,
-      orange = orange, rot = rot, gruen = gruen, akzent = akH,
-      abdunkeln = R(90, 85, 90, 0.35),
-      aufHellFl = R(0, 0, 0), aufRotFl = R(255, 255, 255),
-      neben = R(115, 117, 115),
-      sf = { [gruen] = R(22, 101, 52), [orange] = R(154, 52, 18), [rot] = R(153, 27, 27) },   -- Schrift hell ≥ 4,9:1
-    }
-    SF = C.sf
-    return
-  end
-  C = dunkel
-  SF = dunkel.sf
+-- 1.21.0 (einheitliche Linie): gezeichnet wird mit den Bausteinen aus linie.lua (über zeichnen.lua: Raster,
+-- Farbtabelle hell/dunkel nach Ethos 26.2, Schrift = Grösse × 1,25 × Faktor). Drei Seiten: 1 Anzeige, 2 Elektrik,
+-- 3 Flüge (seite1.lua … seite3.lua, nur die sichtbare ist geladen). Die Seiten bereiten ihren Inhalt im wakeup vor,
+-- paint zeichnet nur. Die Kopfleiste im Vollbild zeichnet kopf.lua, die Leiste im Kompaktfenster zeichnen.lua.
+local Z = nil                    -- zeichnen.lua (lädt linie.lua)
+local KOPF = nil                 -- kopf.lua
+local SEITEN = 3
+local SEITE = {}                 -- geladene Seite, nur die sichtbare
+
+local function lade(n)
+  local f, e = loadfile(n)
+  if not f then error(e, 0) end
+  return f()
 end
 
+-- Farben: Tabelle der Linie (Z.C, gleiche Tabelle bleibt bei jedem Wechsel). C, CD und SF für ansicht.lua
+-- (SF: Fläche -> Schriftfarbe im hellen Design).
+function farben()                                 -- local, oben vorab deklariert (wakeup ruft sie früher auf)
+  if Z == nil then Z = lade("zeichnen.lua") end
+  Z.design(HELL)
+  C, CD = Z.C, Z.CD
+  SF = HELL and { [C.gruen] = C.sGruen, [C.orange] = C.sOrange, [C.rot] = C.sRot } or {}
+end
+
+-- Schriften mit Höhe, nur für die Plätze der Studio-Datei (ansicht.lua)
 local function schriften()
-  SCHRIFT, STUFE, nStufe = {}, {}, 0
+  SCHRIFT = {}
   for i, f in ipairs({ FONT_XXS, FONT_XS, FONT_S, FONT_STD, FONT_L, FONT_XL, FONT_XXL }) do
     lcd.font(f)
     local _, h = lcd.getTextSize("0")
@@ -1468,239 +1486,23 @@ local function schriften()
   end
 end
 
--- Text; gr = Schriftstufe 1–7, ym = Mitte in der Höhe, fett = doppelt gezeichnet, breit = wird verkleinert, bis er passt
-local function text(x, ym, t, gr, farbe, ausr, fett, breit)
-  -- auf kleineren Bildschirmen (X18: 480 × 320) die Schrift nehmen, die zur verkleinerten Kachel passt.
-  -- 1.20.0: Stufe je Massstab einmal ausrechnen und merken (wenige Massstäbe je Fenster), spart die Suche je Aufruf
-  local tab = STUFE[MASS]
-  if tab == nil then
-    tab = {}
-    for g0 = 1, 7 do
-      local g, ziel = g0, REF[g0] * MASS * 1.15
-      while g > 1 and SCHRIFT[g][2] > ziel do g = g - 1 end
-      tab[g0] = g
-    end
-    if nStufe >= 8 then STUFE, nStufe = {}, 0 end
-    STUFE[MASS], nStufe = tab, nStufe + 1
-  end
-  gr = tab[gr] or tab[max(1, min(7, floor(gr)))]
-  lcd.font(SCHRIFT[gr][1])
-  if breit then
-    while gr > 1 and lcd.getTextSize(t) > breit do
-      gr = gr - 1
-      lcd.font(SCHRIFT[gr][1])
-    end
-    -- passt er auch in der kleinsten Schrift nicht: hinten kürzen (höchstens 60 Schritte, ganze Zeichen)
-    local n = 0
-    if lcd.getTextSize(t) > breit then
-      while n < 60 and #t > 1 and lcd.getTextSize(t .. ".") > breit do
-        n = n + 1
-        t = t:sub(1, #t - 1)
-        while #t > 1 and t:byte(#t) >= 128 and t:byte(#t) < 192 do t = t:sub(1, #t - 1) end
-        if #t > 0 and t:byte(#t) >= 192 then t = t:sub(1, #t - 1) end
-      end
-      t = t .. "."                                      -- gekürzt: Punkt zeigt, dass etwas fehlt
-    end
-  end
-  lcd.color(SF[farbe] or farbe)                       -- 1.18.0: Fläche -> Schriftfarbe (hell dunkler)
-  local y = floor(ym - SCHRIFT[gr][2] / 2)
-  x = floor(x)
-  lcd.drawText(x, y, t, ausr or LEFT)
-  if fett then lcd.drawText(x + 1, y, t, ausr or LEFT) end
-  return SCHRIFT[gr][2], gr, t                          -- 1.20.0: auch Schriftstufe und (gekürzter) Text
-end
-
-local function rund(x, y, b, h, r, farbe)
-  x, y, b, h, r = floor(x), floor(y), floor(b), floor(h), floor(r)
-  lcd.color(farbe)
-  if r < 1 then
-    lcd.drawFilledRectangle(x, y, b, h)
-    return
-  end
-  lcd.drawFilledRectangle(x + r, y, b - 2 * r, h)
-  lcd.drawFilledRectangle(x, y + r, b, h - 2 * r)
-  lcd.drawFilledCircle(x + r, y + r, r)
-  lcd.drawFilledCircle(x + b - r - 1, y + r, r)
-  lcd.drawFilledCircle(x + r, y + h - r - 1, r)
-  lcd.drawFilledCircle(x + b - r - 1, y + h - r - 1, r)
-end
-
-local function kachel(x, y, b, h, s, randFarbe)
-  local r = 6 * s
-  rund(x, y, b, h, r, randFarbe or C.rand)
-  local d = randFarbe and max(2, floor(3 * s)) or max(1, floor(1.5 * s))
-  rund(x + d, y + d, b - 2 * d, h - 2 * d, r - d, C.kachel)
-end
-
--- Kreisbogen; Winkel in Grad, 0 = oben, im Uhrzeigersinn
-local function bogen(cx, cy, r1, r2, a0, a1, farbe)
-  if a1 <= a0 then return end
-  lcd.color(farbe)
-  cx, cy, r1, r2 = floor(cx), floor(cy), floor(r1), floor(r2)
-  if a0 >= 360 then a0, a1 = a0 - 360, a1 - 360 end
-  if a1 > 360 then
-    lcd.drawAnnulusSector(cx, cy, r1, r2, a0, 360)
-    lcd.drawAnnulusSector(cx, cy, r1, r2, 0, a1 - 360)
-  else
-    lcd.drawAnnulusSector(cx, cy, r1, r2, a0, a1)
-  end
-end
-
-local function fz(v, dez)
-  if v == nil then return "--" end
-  return string.format("%." .. dez .. "f", v)
-end
-
--- Farbe einer überwachten Anzeige nach Stufe: gut grün, erste Schwelle orange, Alarm rot; ohne Überwachung «sonst»
-local function stufenFarbe(st, sonst)
-  if st == 2 then return C.rot end
-  if st == 1 then return C.orange end
-  if st == 0 then return C.gruen end
-  return sonst
-end
-
--- Kachel mit Tacho: Bogen über 270°, unten bleiben 90° offen (von links unten über oben nach rechts unten)
-local function ringKachel(x, y, b, h, s, titel, akzent, wert, einheit, anteil, farbe, unten, untenFarbe, alarm)
-  kachel(x, y, b, h, s, alarm and C.rot or nil)
-  lcd.color(alarm and C.rot or akzent)
-  lcd.drawFilledRectangle(floor(x + 8 * s), floor(y), floor(b - 16 * s), max(2, floor(2 * s)))
-  text(x + b / 2, y + 17 * s, titel, 2, C.titel, CENTERED, false, b - 12 * s)
-  local cx, cy, ra, ri = x + b / 2, y + 104 * s, 66 * s, 54 * s
-  bogen(cx, cy, ri, ra, 225, 495, C.spur)
-  if anteil and anteil > 0 then
-    anteil = min(1, anteil)
-    bogen(cx, cy, ri, ra, 225, 225 + anteil * 270, farbe)
-  end
-  local hw = text(cx, cy - 7 * s, wert, s < 0.5 and 5 or 6, alarm and C.rot or C.weiss, CENTERED, true, 2 * ri - 10 * s)   -- kleine Ringe: eine Stufe kleiner
-  if s >= 0.5 or #einheit <= 3 then                       -- kleine Ringe: lange Einheiten weglassen (Titel sagt es)
-    text(cx, cy - 7 * s + hw / 2 + SCHRIFT[1][2] / 2 + 2, einheit, 1, C.titel, CENTERED, true, 2 * ri - 10 * s)   -- direkt unter dem Wert
-  end
-  if unten then text(x + b / 2, y + h - 17 * s, unten, 2, untenFarbe, CENTERED, true, b - 12 * s) end
-end
-
--- Kleine Kachel: Titel oben links, Wert gross rechts, Zusatz klein rechts unten
-local function wertKachel(x, y, b, h, s, titel, wert, zusatz, farbe, akzent, alarm)
-  kachel(x, y, b, h, s, alarm and C.rot or nil)
-  if alarm then farbe, akzent = C.rot, C.rot end
-  lcd.color(akzent or C.akzent)
-  lcd.drawFilledRectangle(floor(x), floor(y + 6 * s), max(2, floor(4 * s)), floor(h - 12 * s))
-  text(x + 16 * s, y + 18 * s, titel, 2, C.titel, LEFT, false, b - 24 * s)
-  text(x + b - 12 * s, y + h * (zusatz and 0.53 or 0.59), wert, 6, farbe or C.weiss, RIGHT, true, b - 28 * s)
-  if zusatz then text(x + b - 12 * s, y + h - 16 * s, zusatz, 2, C.titel, RIGHT, false, b - 28 * s) end
-end
-
--- Pille SCHARF (grün) / SICHER (grau), rechtsbündig bis x; gibt die Breite zurück
-local function pille(x, ym, s, scharf, T)
-  if scharf == nil then return 0 end
-  local t = scharf and T.scharf or T.sicher
-  lcd.font(SCHRIFT[2][1])
-  local tb = lcd.getTextSize(t)
-  local b, h = tb + 22 * s, 24 * s
-  rund(x - b, ym - h / 2, b, h, h / 2, scharf and C.gruen or C.grau)
-  text(x - b / 2, ym, t, 2, C.aufHellFl, CENTERED, true, b - 8 * s)
-  return b
-end
-
--- Governor-Zustand als Text und Farbe: aktiv grün, Übergänge orange, «Drehzahl verloren» rot, aus/Leerlauf grau
+-- Governor-Zustand als Text und Farbe: aktiv grün, Übergänge orange, «Drehzahl verloren» rot, aus/Leerlauf grau.
+-- Ohne Governor: leerer Text (ansicht.lua zeichnet dann den Strich «kein Wert»).
 local GOV_FARBE = { [0] = "grau", "grau", "orange", "orange", "gruen", "neben", "rot", "neben", "orange", "orange" }
 local function govText(gov, T)
-  if gov == nil then return "--", C.grau end
+  if gov == nil then return "", C.grau end
   local n = T.govN[gov]
   if n == nil then return tostring(gov), C.weiss end
   return n, C[GOV_FARBE[gov]] or C.weiss
 end
 
--- Felder zum Antippen: beim Zeichnen gemerkt (Tabellen werden wiederverwendet)
-local ZW = nil
-local function ziel(x, y, b, h, id, arg)
-  local w = ZW
-  if w == nil then return end
-  local n = w.nZiele + 1
-  w.nZiele = n
-  local z = w.ziele[n]
-  if z == nil then
-    z = {}
-    w.ziele[n] = z
-  end
-  z[1], z[2], z[3], z[4], z[5], z[6] = x, y, b, h, id, arg
-end
-
--- Rückfragen: Frage deutsch/englisch, Ja deutsch/englisch, Nein deutsch/englisch
-local DIALOG = {
-  flug = { "Flug beendet?", "Flight finished?", "JA, BEENDET", "YES, FINISHED", "NEIN, NUR PAUSE", "NO, JUST PAUSE" },
-  mah = { "Verbrauch auf 0 mAh setzen?", "Reset used capacity to 0 mAh?", "JA, AUF 0", "YES, RESET", "NEIN", "NO" },
-  liste = { "Alle Flüge aus der Liste löschen?", "Clear all flights from the list?", "JA, LÖSCHEN", "YES, CLEAR", "NEIN", "NO" },
-  loeschen = { "Flug %s löschen?", "Delete flight %s?", "JA, LÖSCHEN", "YES, DELETE", "NEIN", "NO" },
-}
-
-local function dialog(w, W, H, s)
-  local d = DIALOG[w.dialog]
-  if d == nil then
-    w.dialog = nil
-    return
-  end
-  local o = sprache(w.cfg) == 2 and 0 or 1
-  lcd.color(C.abdunkeln)
-  lcd.drawFilledRectangle(0, 0, W, H)
-  -- auf kleinen Displays nicht schmaler als 400 und Knöpfe nicht niedriger als 32 Punkte (soweit Platz ist)
-  local b, h = max(min(W - 20 * s, 470 * s), min(W - 16, 400)), max(200 * s, min(H - 16, 150))
-  local x, y = (W - b) / 2, (H - h) / 2
-  rund(x, y, b, h, 12 * s, C.hblau)
-  rund(x + 2, y + 2, b - 4, h - 4, 11 * s, C.bg)
-  local frage = d[1 + o]
-  if w.dialog == "loeschen" then frage = string.format(frage, ganz(w.wahl)) end
-  text(W / 2, y + 46 * s, frage, 5, C.weiss, CENTERED, true, b - 30 * s)
-  local a = w.akt
-  if w.dialog == "flug" and a then
-    local sek = max(0, floor((a.dauer or 0) + 0.5))
-    local zeile = (o == 0 and "Dieser Flug: " or "This flight: ") .. string.format("%d:%02d", floor(sek / 60), sek % 60)
-    if a.mah then zeile = zeile .. ", " .. ganz(a.mah) .. " mAh" end
-    text(W / 2, y + 86 * s, zeile, 3, C.neben, CENTERED, false, b - 30 * s)
-  end
-  local kb, kh = (b - 66 * s) / 2, max(46 * s, 32)
-  local ky = y + h - kh - 22 * s
-  ziel(0, 0, W, H, "dlgAussen")                         -- solange die Frage offen ist, wirkt sonst nichts
-  rund(x + 22 * s, ky, kb, kh, 8 * s, C.grau)
-  rund(x + 22 * s + 2, ky + 2, kb - 4, kh - 4, 7 * s, C.kachel)
-  text(x + 22 * s + kb / 2, ky + kh / 2, d[5 + o], 3, C.titel, CENTERED, true, kb - 12 * s)
-  ziel(x + 22 * s, ky, kb, kh, "dlgNein")
-  rund(x + 44 * s + kb, ky, kb, kh, 8 * s, C.gruen)
-  text(x + 44 * s + kb + kb / 2, ky + kh / 2, d[3 + o], 3, C.aufHellFl, CENTERED, true, kb - 12 * s)
-  ziel(x + 44 * s + kb, ky, kb, kh, "dlgJa")
-end
-
--- Die vier Ringe (Akku, Drehzahl, Strom, Reglertemperatur), gleich im Vollbild und in der Kompaktansicht
-local function ringe(w, T, f, rd, lu, b4, y1, h1, s)
-  local c, v = w.cfg, w.v
-  local akku = (v.zellen and (ganz(v.zellen) .. "S ") or "") .. f(v.volt, 1, " V")
-  local fa = stufenFarbe(v.st.proz, C.gelb)
-  ringKachel(rd, y1, b4, h1, s, T.akku, fa, f(v.proz, 0), "%", v.proz and v.proz / 100,
-    fa, akku, v.al.proz and C.rot or C.weiss, v.al.proz)
-  ringKachel(rd + (b4 + lu), y1, b4, h1, s, T.rpm, C.hblau, f(v.rpm, 0), T.uRpm, v.rpm and v.rpm / c.rpmMax, C.hblau,
-    T.max .. " " .. f(v.rpmHoch, 0), C.neben)
-  ringKachel(rd + 2 * (b4 + lu), y1, b4, h1, s, T.strom, C.blau, f(v.strom, 0), T.uA, v.strom and v.strom / c.aMax, C.blau,
-    T.max .. " " .. f(v.stromHoch, 0, v.stromHoch and " A" or ""), C.neben)
-  fa = stufenFarbe(v.st.temp, C.hblau)
-  ringKachel(rd + 3 * (b4 + lu), y1, b4, h1, s, T.temp, fa, f(v.temp, 0), "°C", v.temp and v.temp / c.tMax,
-    fa, T.max .. " " .. f(v.tempHoch, 0, v.tempHoch and " °C" or ""), C.neben, v.al.temp)
-end
-
-local function flugzeit(a)
-  local sek = max(0, floor((a and a.dauer or 0) + 0.5))
-  return string.format("%d:%02d", floor(sek / 60), sek % 60)
-end
-
--- Kompaktansicht für das Layout mit Kopf- und Fussleiste (X18RS/X20: 784 × 316, X14: 630 × 258, X18: 472 × 210).
--- Modellname, Uhr und Senderakku zeigt dort Ethos. Oben eine schmale Leiste (Flugzeit, SCHARF/SICHER, Profil/Rate,
--- Empfang), darunter die vier Ringe und acht Felder.
--- 1.19.0 (Vorschau Bauart 1): Kopf, Meldezeile und Seitenzähler aus zeichnen.lua (wörtlich wie Glider)
+-- Texte der Kopfleiste (kopf.lua) und der Kompaktleiste
 local KT = {
-  { ok = "OK", warnung = "WARNING", alarm = "ALARM", empfang = "Signal", seite1 = "Page", seite2 = "Page",
+  { ok = "OK", warnung = "WARNING", alarm = "ALARM", keine = "NO DATA", empfang = "Signal", seite1 = "Page", seite2 = "Page",
     motorLaeuft = "ARMED", motorAus = "SAFE", motorEin = "ON", motorLaeuftK = "ARMED", motorAusK = "SAFE", motorEinK = "ON" },
-  { ok = "OK", warnung = "WARNUNG", alarm = "ALARM", empfang = "Empfang", seite1 = "Seite", seite2 = "Seite",
+  { ok = "OK", warnung = "WARNUNG", alarm = "ALARM", keine = "KEINE DATEN", empfang = "Empfang", seite1 = "Seite", seite2 = "Seite",
     motorLaeuft = "SCHARF", motorAus = "SICHER", motorEin = "EIN", motorLaeuftK = "SCHARF", motorAusK = "SICHER", motorEinK = "EIN" },
 }
-local ZK, ZL, KOPF = nil, nil, nil
 -- 1.20.0: Kopfleiste wählbar (kopf.lua wörtlich aus Glider). Werkseinstellung Heli: Zustand · Governor · Motor | VFR ·
 -- Senderakku. Codes wie in kopf.lua, nie umnummerieren. Gespeichert in der Datei des Modells (Zeile «kopf=»), nicht im
 -- Widget-Speicher: nichts davon steht dort, eine Vorversion überliest die Zeile.
@@ -1710,15 +1512,12 @@ local GOV_KF = { grau = "grau", orange = "orange", gruen = "gruen", rot = "rot",
 
 -- Werte der Kopfleiste im wakeup (Bild-Takt) ablegen, die Leiste rechnet nichts (Datenvertrag oben in kopf.lua)
 function K.kopfWerte(w, now)
-  if ZK == nil then
-    local f = loadfile("zeichnen.lua")
-    ZK = f and f() or false
-  end
+  if Z == nil or C == nil then farben() end
   if KOPF == nil then
     local f = loadfile("kopf.lua")
     KOPF = f and f() or false
     if KOPF then
-      -- Governor-Status (Code 4): Text und Farbe wie das Feld Governor auf Seite 1; ohne Governor keine Pille
+      -- Governor-Status (Code 4): Text und Farbe wie die Governor-Kachel auf Seite 1; ohne Governor keine Pille
       KOPF.status = function(p, T, C, L)
         if p.gov == nil then return nil end
         return p.govName, C[GOV_KF[p.govFarbe] or "grau"] or C.text, p.gov == 6
@@ -1733,10 +1532,13 @@ function K.kopfWerte(w, now)
   p.cfg = w.kopf or K.KOPF_WERK
   local sp = sprache(w.cfg) == 2 and 2 or 1
   local T = TEXT[sp]
+  w.T = T
   p.T = KT[sp]
   p.punkt = sp == 1
+  Z.punkt = sp == 1                                    -- Englisch: Dezimalpunkt
   local govAlarm = v.gov == 6                          -- Governor «Drehzahl verloren»: Statusleiste ALARM, solange er anhält
-  p.zustand = ((v.warn or govAlarm) and "alarm") or (st >= 1 and "warnung") or "ok"
+  -- 1.21.0 (Linie): ohne Telemetrie KEINE DATEN (grau); ein Alarm bleibt sichtbar
+  p.zustand = ((v.warn or govAlarm) and "alarm") or (st >= 1 and "warnung") or (v.tele and "ok") or "keine"
   p.stufe = (v.warn or govAlarm) and 2 or (st >= 1 and 1 or 0)
   p.blink = floor((now or os.clock()) * 2) % 2 == 0
   p.phaseAnz = v.modus
@@ -1752,6 +1554,11 @@ function K.kopfWerte(w, now)
     p.v.vfr = (x and x >= 0 and x <= 100) and x or nil          -- ausserhalb 0 … 100 % kein Wert (Strich)
   end
   p.v.ersatz = (not p.v.vfr and v.rssi) and string.format("%.0f %s", v.rssi, w.rssiEh or "dB") or nil
+  -- Empfang in der Form «Art Wert Einheit» (Kompaktleiste, Kachel EMPFANG): VFR vor RSSI
+  if p.v.vfr then p.empArt, p.empWert = "VFR", string.format("%.0f %%", p.v.vfr)
+  elseif v.rssi then p.empArt, p.empWert = "RSSI", string.format("%.0f %s", v.rssi, w.rssiEh or "dB")
+  else p.empArt, p.empWert = nil, nil end
+  p.empT = p.empWert and (p.empArt .. " " .. p.empWert) or nil
   p.v.rx = v.bec                                        -- Empfängerakku = BEC-Spannung
   p.v.sender = v.sender
   p.gov = v.gov
@@ -1759,10 +1566,11 @@ function K.kopfWerte(w, now)
     p.govName = T.govN[v.gov] or tostring(v.gov)
     p.govFarbe = GOV_FARBE[v.gov]
   end
+  w.govName, w.govFarbe = p.govName, p.govFarbe
   local ok, name = pcall(model.name)
   p.modell = (ok and type(name) == "string") and name or ""
-  p.seite, p.seiten = w.seite == 2 and 2 or 1, 2
-  -- Meldezeile wie Glider: Alarm rot mit Grund, sonst Warnung (erste Schwelle) orange mit Grund
+  p.seite, p.seiten = w.seite, SEITEN
+  -- Meldezeile: Alarm rot mit Grund, sonst Warnung (erste Schwelle) orange mit Grund
   local wk = nil
   if not v.warn and st >= 1 then
     for _, a in ipairs(ALARME) do if v.st[a[1]] == 1 then wk = a[1] break end end
@@ -1775,182 +1583,64 @@ function K.kopfWerte(w, now)
   p.flug.t = w.akt and w.akt.dauer or 0
   p.kopfZeit = p.flug.t
   p.kopfNr = (w.akt and w.akt.nr) or nil
-end
-
--- Layout und Farben für Kopf und Kompaktleiste (paint); nil, solange zeichnen.lua/kopf.lua noch nicht geladen sind
-local function kopfDaten(w, W, H)
-  local p = w.kp
-  if not (ZK and KOPF and p) then return nil end
-  if not ZL or ZL.W ~= W or ZL.H ~= H then ZL = ZK.layout(W, H) end
-  ZK.farben(HELL)
-  ZK.punkt = p.punkt
-  return p
-end
-
-local function kopfNeu(w, W, H, T)
-  local p = kopfDaten(w, W, H)
-  if not p then return end
-  KOPF.zeichne(p, ZL, ZK)
-  KOPF.meldung(p, ZL, ZK)
-  -- Seitenzähler rechts oben antippen = andere Seite (wie Glider)
-  ziel(W - 150 * ZL.s, 0, 150 * ZL.s, ZL.sb, w.seite == 2 and "seite1" or "seite2")
-end
-
--- Kompaktansicht: Leiste wörtlich wie Glider kompakt.lua «leiste» (Flugzeit, Meldung oder Pillen, Empfang)
-local function leisteFarbe(C, st, normal)
-  if st == 2 then return C.rot elseif st == 1 then return C.orange end
-  return normal
-end
-local function kompaktLeiste(w, W, H, T)
-  local k = min(W / 784, H / 316)
-  local rd, lu = 6 * k, 4 * k
-  local y0, hs = 0, 36 * k
-  MASS = 0.72 * k
-  local q = kopfDaten(w, W, H)
-  if not q then return k, rd, lu, hs, y0 end
-  local Z, L = ZK, ZL
-  local C, s, v, sb = Z.C, L.s, q.v, floor(36 * L.s)
-  local TT = q.T
-  Z.rechteck(0, 0, W, sb, C.panel)
-  local x = 8 * s
-  local zt = Z.zeit(q.flug.t)
-  Z.text(L, x, sb / 2, zt, 22, C.text, LEFT)
-  x = x + Z.breite(L, zt, 22) + 12 * s
-  local rt = v.rssi and string.format("%s %.0f %s", w.rssiNm or "RSSI", v.rssi, w.rssiEh or "dB") or nil
-  local rb = 0
-  if rt then
-    rb = Z.breite(L, rt, 16)
-    Z.text(L, W - 8 * s, sb / 2, rt, 16, leisteFarbe(C, nil, C.text), RIGHT)
-  end
-  local rest = W - 8 * s - rb - 12 * s
-  local ph = max(18, floor(sb - 10 * s))
-  local py = floor((sb - ph) / 2)
-  local gr = ph * 0.92 / (1.25 * s)
-  local mt, mf, tf
-  if (q.nAktiv or 0) > 0 then
-    mt, mf, tf = q.meldText, q.stufe == 2 and C.rot or C.orange, q.stufe == 2 and C.aufRot or C.dunkel
-  elseif q.hinweis then
-    mt, mf, tf = q.hinweis, C.blau, C.dunkel
-  end
-  if mt and rest - x > 40 then
-    Z.rund(x, py, rest - x, ph, ph / 2, mf)
-    Z.text(L, x + (rest - x) / 2, sb / 2, mt, 16, tf, CENTERED, rest - x - 12 * s)
-    return k, rd, lu, hs, y0
-  end
-  local ab = max(4, floor(6 * s))
-  local function pille(t, fb, voll, mind, tf2)
-    local b = max(mind or 0, Z.breite(L, t, gr) + ph * 0.8)
-    if x + b > rest then b = rest - x end
-    if b < ph * 1.5 then return end
-    Z.pille(L, x, py, b, ph, t, fb, voll, gr, tf2)
-    x = x + b + ab
-  end
-  local zf = ({ ok = C.gruen, warnung = C.orange, alarm = C.rot })[q.zustand] or C.grau
-  pille(TT[q.zustand] or "", zf, not (q.stufe == 2 and q.blink), 90 * s)
-  if v.motor then
-    local kk = L.klasse ~= "L" and "K" or ""
-    if v.motor == "laeuft" then pille(TT["motorLaeuft" .. kk], C.blau, true)
-    elseif v.motor == "aus" then pille(TT["motorAus" .. kk], C.gruen, false)
-    else pille(TT["motorEin" .. kk], C.orange, false) end
-  end
-  if q.phaseAnz then pille(Z.kurz(q.phaseAnz, L.klasse == "L" and 18 or 10), C.hblau, false, nil, C.text) end
-  return k, rd, lu, hs, y0
-end
-
-local function kompakt(w, W, H, T, f)
-  local v = w.v
-  local k, rd, lu, hs, y0 = kompaktLeiste(w, W, H, T)
-
-  local b4 = (W - 2 * rd - 3 * lu) / 4
-  local y1, h1 = y0 + hs + lu, 148 * k
-  MASS = h1 / 202
-  ringe(w, T, f, rd, lu, b4, y1, h1, h1 / 202)
-
-  local yf = y1 + h1 + lu
-  local hf = (H - yf - 2 * k - lu) / 2
-  local sf = hf / 98
-  MASS = sf
-  local function feld(sp, ze, titel, wert, zusatz, farbe, akzent, alarm)
-    local fx, fy = rd + sp * (b4 + lu), yf + ze * (hf + lu)
-    wertKachel(fx, fy, b4, hf, sf, titel, wert, zusatz, farbe, akzent, alarm)
-    return fx, fy
-  end
-  local gName, gFarbe = govText(v.gov, T)
-  feld(0, 0, T.gov, gName, v.gov and (T.kopfRpm .. " " .. f(v.rpm, 0)) or T.nurRf, gFarbe, gFarbe, v.gov == 6)
-  if v.zellenFehlt then
-    feld(1, 0, T.zelle, T.zEin, T.zEin2, C.orange, C.orange)
-  else
-    feld(1, 0, T.zelle, f(v.zelle, 2, "  V"), v.zelleTief and (T.tief .. " " .. f(v.zelleTief, 2, " V")) or nil,
-      stufenFarbe(v.st.zelle, nil), nil, v.al.zelle)
-  end
-  local mx, my = feld(2, 0, T.mah, f(v.mah, 0, "  mAh"), T.nullen, stufenFarbe(v.st.mah, nil), nil, v.al.mah)
-  ziel(mx, my, b4, hf, "mah")
-  feld(3, 0, T.bec, f(v.bec, 1, "  V"), v.becTief and (T.tief .. " " .. f(v.becTief, 1, " V")) or nil,
-    stufenFarbe(v.st.bec, nil), nil, v.al.bec)
-  feld(0, 1, T.modus, v.modus or "--", nil, C.gruen, C.gruen)
-  feld(1, 1, T.empfang, v.rssi and ((w.rssiNm or "RSSI") .. " " .. f(v.rssi, 0, "  " .. (w.rssiEh or "dB"))) or "--", nil, nil, nil)
-  feld(2, 1, T.leistung, (v.volt and v.strom) and f(v.volt * v.strom, 0, "  W") or "--", nil, nil, nil)
-  local fx, fy = feld(3, 1, T.fluegeK, ganz(w.fluege), w.akt and (w.akt.pause and T.pause or T.laeuft) or nil, nil, nil)
-  ziel(fx, fy, b4, hf, "seite2")
-  if v.ansage then
-    lcd.color(C.hblau)
-    lcd.drawFilledCircle(floor(fx + 24 * sf), floor(fy + hf - 16 * sf), floor(5 * sf))
+  -- Zeile der Rückfrage «Flug beendet?»
+  if w.dialog == "flug" and w.akt then
+    local a = w.akt
+    w.dlgZeile = T.dieserFlug .. Z.zeit(a.dauer or 0) .. (a.mah and (", " .. ganz(a.mah) .. " mAh") or "")
   end
 end
 
-local FL = nil                                          -- Seite 2 (fluege.lua), nur geladen, solange sie offen ist
--- 1.20.0: Texte der Flugliste im wakeup vorbereiten (paint zeichnet nur)
-function K.flDaten(w)
-  if FL and w.seite == 2 then FL.daten(w, sprache(w.cfg) == 2) end
-end
-local HILFEN = { text = text, kachel = kachel, rund = rund, ganz = ganz, ziel = ziel }
-
--- Text in einer gewünschten Pixelhöhe (grösste Schrift, die nicht höher ist), für die Plätze der Studio-Datei
-local function textPx(x, ym, t, px, farbe, ausr, fett, breit)
-  local gr = 1
-  for i = 7, 1, -1 do
-    if SCHRIFT[i][2] <= px then gr = i break end
+-- Inhalt der sichtbaren Seite im wakeup vorbereiten (paint zeichnet nur). Lädt die Seite beim Wechsel, die andere
+-- wird freigegeben. Seite 1 mit Studio-Ansicht: deren Plätze bereitet ANSICHT.vorbereiten vor.
+function K.seiteVorbereiten(w)
+  local L = w.L
+  if L == nil or Z == nil then return end
+  local n = w.seite
+  if SEITE[n] == nil then
+    for i = 1, SEITEN do SEITE[i] = nil end
+    w.kz, w.e2, w.e3 = nil, nil, nil
+    collectgarbage()
+    SEITE[n] = lade("seite" .. n .. ".lua")
   end
-  local m = MASS
-  MASS = 100                                            -- Schriftwahl hier nicht nach dem Massstab verkleinern
-  local h = text(x, ym, tostring(t), gr, farbe, ausr, fett, breit)
-  MASS = m
-  return h
-end
-
--- Studio-Hinweis: ein Band unten, 24 Pixel hoch, dunkel, über den Plätzen; danach «!» oben rechts
-local function studioBand(w, W, H, oben)
-  if not w.sAusruf then return end
-  if w.sHinweis or w.sFest then
-    return                                              -- Text steht in der eigenen Kopfzeile (kopf / kompaktLeiste)
-  else
-    local r = 9
-    lcd.color(C.orange)
-    lcd.drawFilledCircle(W - r - 3, floor(oben), r)
-    textPx(W - r - 3, oben, "!", 17, C.aufHellFl, CENTERED, true)
-  end
+  if n == 1 and w.studio and ansichtFuer(w, w.fensterJetzt) then return end
+  SEITE[n].vorbereiten(w, Z, L)
 end
 
 -- Plätze der Studio-Ansicht zeichnen (ansicht.lua nur laden, solange eine Ansicht passt)
-local function studioAnsicht(w, A, T, f, s)
-  if ANSICHT == nil then
-    local dat, e = loadfile("ansicht.lua")
-    if not dat then error(e, 0) end
-    ANSICHT = dat()
-  end
+local function studioAnsicht(w, A, T, L)
+  if ANSICHT == nil then ANSICHT = lade("ansicht.lua") end
+  if SCHRIFT == nil then schriften() end
   ZS = ZS or { govText = govText }
   ZS.C, ZS.T, ZS.sp, ZS.SCHRIFT, ZS.WERTE, ZS.hell, ZS.CD, ZS.SF = C, T, sprache(w.cfg), SCHRIFT, w.studio.WERTE, HELL, CD, SF
-  ANSICHT.zeichne(w, ZS, A, s, ziel)
+  if w.zielF == nil then w.zielF = function(x, y, b, h, id, arg) Z.ziel(w, id, x, y, b, h, arg) end end
+  ANSICHT.zeichne(w, ZS, A, L.s, w.zielF)
+end
+
+-- Kopfleiste (Vollbild, kopf.lua) bzw. Kompaktleiste; Seitenzähler antippbar (Entscheid 5 A, nur Vollbild,
+-- nie niedriger als 32 px, nicht bei offener Rückfrage)
+local function kopf(w, L)
+  local p = w.kp
+  if not (p and KOPF) then return end
+  if L.kompakt then Z.leiste(p, L)
+  else
+    KOPF.zeichne(p, L, Z)
+    if not w.dialog then Z.ziel(w, "weiter", L.W - 64 * L.s, 0, 64 * L.s, max(L.sb, L.tipp)) end
+    KOPF.meldung(p, L, Z)
+  end
+  Z.ausruf(w, p, L)
 end
 
 local function zeichnen(w)
-  if C == nil then farben() end
-  if SCHRIFT == nil then schriften() end
+  if Z == nil or C == nil then farben() end
   local W, H = lcd.getWindowSize()
-  local s = min(W / 800, H / 480)
-  MASS = s
-  local c, v = w.cfg, w.v
+  local L = w.L
+  if L == nil or L.W ~= W or L.H ~= H then
+    L = Z.layout(W, H)
+    w.L = L
+  end
+  local c = w.cfg
   local T = TEXT[sprache(c)]
+  w.T = w.T or T
   local fe = w.fenster or {}                            -- Fenstergrössen für die Info-Datei (Lua-Studio-Format v1)
   w.fenster = fe
   local wh = W .. "x" .. H
@@ -1960,155 +1650,44 @@ local function zeichnen(w)
     for _, x in ipairs(fe) do if x[1] == W and x[2] == H then neu = false end end
     if neu and #fe < 8 then fe[#fe + 1] = { W, H } w.infoOffen = true end
   end
+  w.nZiele = 0
+  Z.grund(L)
   -- Zu kleines Feld (z. B. Zone im Layout 2×2): nur ein Hinweis, kein abgeschnittenes Bild, keine Tippziele.
-  -- Vollbild hat Höhe/Breite ≥ 0,56, das Layout mit Leisten ≤ 0,44 (gemessen 20.11.2026): darunter die Kompaktansicht.
-  local klein = H < W * 0.5
-  if W < 440 or H < (klein and 190 or 250) then
-    ZW, w.nZiele = w, 0
-    lcd.color(C.bg)
-    lcd.drawFilledRectangle(0, 0, W, H)
-    lcd.color(C.weiss)
-    lcd.font(FONT_S or FONT_STD)
-    lcd.drawText(W / 2, H / 2 - 8, T.klein, TEXT_CENTER)
+  -- Vollbild hat Höhe/Breite ≥ 0,56, das Layout mit Leisten ≤ 0,44 (gemessen 20.11.2026): darunter das Kompaktfenster.
+  if W < 440 or H < ((H < W * 0.5) and 190 or 250) then
+    Z.text(L, W / 2, H / 2, T.klein, 16, C.weiss, CENTERED, W - 8)
     return
   end
-  local komma = sprache(c) == 2
-  local function f(x, dez, einheit)
-    if x == nil then return "--" end
-    local t = fz(x, dez)
-    if komma then
-      if x >= 10000 then t = t:gsub("^(%d+)(%d%d%d)", "%1'%2") end   -- 1.18.0: Tausender ab 10'000 (deutsch)
-      t = t:gsub("%.", ",")
-    end
-    return t .. (einheit or "")
-  end
-
-  lcd.color(C.bg)
-  lcd.drawFilledRectangle(0, 0, W, H)
-  ZW, w.nZiele = w, 0
-  -- Ansicht der Studio-Datei für genau diese Fenstergrösse (ersetzt Seite 1 bzw. die Kompaktansicht unter der Leiste)
-  local A = w.studio and w.seite ~= 2 and ansichtFuer(w, wh)
-  if klein and w.seite ~= 2 then
-    if A then
-      local k = min(W / 784, H / 316)
-      studioAnsicht(w, A, T, f, k)
-      lcd.color(C.bg)
-      lcd.drawFilledRectangle(0, 0, W, floor(34 * k))
-      kompaktLeiste(w, W, H, T)                       -- eigene Leiste liegt über den Plätzen (reserviert)
-      studioBand(w, W, H, 17 * k)
-    else
-      kompakt(w, W, H, T, f)
-      if w.sAusruf then studioBand(w, W, H, 17 * min(W / 784, H / 316)) end
-    end
-    if w.dialog then
-      MASS = s
-      dialog(w, W, H, s)
-    end
-    return
-  end
-  if not A then kopfNeu(w, W, H, T) end
+  -- Ansicht der Studio-Datei für genau diese Fenstergrösse (ersetzt Seite 1 unter der Kopfleiste)
+  local A = w.studio and w.seite == 1 and ansichtFuer(w, wh)
   if A then
-    studioAnsicht(w, A, T, f, s)
-    lcd.color(C.bg)
-    lcd.drawFilledRectangle(0, 0, W, floor(58 * s))
-    kopfNeu(w, W, H, T)                                 -- eigene Kopfzeile liegt über den Plätzen (reserviert)
-    studioBand(w, W, H, 28 * s)
-    MASS = s
-    if w.dialog then dialog(w, W, H, s) end
-    return
-  end
-
-  if w.seite == 2 then
-    if FL == nil then
-      local dat, fehler = loadfile("fluege.lua")
-      if not dat then
-        w.seite = 1                                     -- Seite 2 fehlt: bei der Anzeige bleiben und melden
-        error(fehler, 0)
-      end
-      FL = dat()
-      w.flD = nil                                       -- Texte kommen mit dem nächsten wakeup (K.flDaten)
-    end
-    HILFEN.C, HILFEN.deutsch = C, sprache(c) == 2
-    FL.zeichne(w, W, H, s, HILFEN)
-    kopfNeu(w, W, H, T)                                  -- 1.19.0: Kopf wie Glider auch auf der Flugliste
-    if w.sAusruf then studioBand(w, W, H, 28 * s) end
-    if w.dialog then dialog(w, W, H, s) end
-    return
-  end
-
-  -- oben: vier Ringe
-  local rd, lu = 10 * s, 6 * s
-  local b4 = (W - 2 * rd - 3 * lu) / 4
-  local y1, h1 = 82 * s, 183 * s                       -- 1.19.0: Platz für Statusleiste + Meldezeile (Glider)
-  ringe(w, T, f, rd, lu, b4, y1, h1, s)
-
-  -- unten links: Governor-Zustand (Flybarless-System) mit SCHARF/SICHER, darunter der Flugzähler
-  local y2 = y1 + h1 + lu
-  local h2 = H - y2 - 6 * s
-  local bl = 2 * b4 + lu
-  local hf = 40 * s
-  local gName, gFarbe = govText(v.gov, T)
-  wertKachel(rd, y2, bl, h2 - hf - lu, s, T.gov, gName, v.gov and (T.kopfRpm .. " " .. f(v.rpm, 0, " " .. T.uRpm)) or T.nurRf,
-    gFarbe, gFarbe, v.gov == 6)
-  pille(rd + bl - 12 * s, y2 + 18 * s, s, v.scharf, T)
-  kachel(rd, y2 + h2 - hf, bl, hf, s)
-  text(rd + bl / 2, y2 + h2 - hf / 2, ganz(w.fluege) .. " " .. (w.fluege == 1 and T.flug or T.fluege), 2, C.weiss, CENTERED, true, bl - 70 * s)
-  if v.ansage then
-    lcd.color(C.hblau)
-    lcd.drawFilledCircle(floor(rd + 22 * s), floor(y2 + h2 - hf / 2), floor(7 * s))
-  end
-
-  -- unten rechts: vier Werte
-  local xr = rd + 2 * (b4 + lu)
-  local hk = (h2 - lu) / 2
-  wertKachel(xr, y2, b4, hk, s, T.modus, v.modus or "--", nil, C.gruen, C.gruen)
-  wertKachel(xr + b4 + lu, y2, b4, hk, s, T.bec, f(v.bec, 1, "  V"), v.becTief and (T.tief .. " " .. f(v.becTief, 1, " V")) or nil,
-    stufenFarbe(v.st.bec, nil), nil, v.al.bec)
-  if v.zellenFehlt then                                       -- nur Gesamtspannung, Zellenzahl fehlt: gut sichtbar melden
-    wertKachel(xr, y2 + hk + lu, b4, hk, s, T.zelle, T.zEin, nil, C.orange, C.orange)
-    text(xr + b4 - 12 * s, y2 + hk + lu + hk - 16 * s, T.zEin2, 2, C.orange, RIGHT, true, b4 - 28 * s)
+    studioAnsicht(w, A, T, L)
+    Z.rechteck(0, 0, W, floor(kopfHoehe(W, H)), C.bg)  -- eigene Kopfzeile liegt über den Plätzen (reserviert)
   else
-    wertKachel(xr, y2 + hk + lu, b4, hk, s, T.zelle, f(v.zelle, 2, "  V"), v.zelleTief and (T.tief .. " " .. f(v.zelleTief, 2, " V")) or nil,
-      stufenFarbe(v.st.zelle, nil), nil, v.al.zelle)
+    local S = SEITE[w.seite]
+    if S then S.zeichne(w, L, Z) end
   end
-  wertKachel(xr + b4 + lu, y2 + hk + lu, b4, hk, s, T.mah, f(v.mah, 0), "mAh", stufenFarbe(v.st.mah, nil), nil, v.al.mah)
-  do                                                          -- Knopf «Verbrauch zurücksetzen» (das ganze Feld wirkt)
-    local kx, kb, kh = xr + b4 + lu + 12 * s, 78 * s, 24 * s
-    local ky = y2 + hk + lu + hk - kh - 7 * s
-    rund(kx, ky, kb, kh, 6 * s, C.grau)
-    rund(kx + 1, ky + 1, kb - 2, kh - 2, 5 * s, C.kachel)
-    text(kx + kb / 2, ky + kh / 2, T.nullen, 1, C.titel, CENTERED, true, kb - 6 * s)
-  end
-  ziel(xr + b4 + lu, y2 + hk + lu, b4, hk, "mah")           -- antippen: Verbrauch zurücksetzen
-  ziel(rd, y2, bl, h2, "seite2")                              -- antippen: Flugliste
-  if w.sAusruf then studioBand(w, W, H, 28 * s) end
-  if w.dialog then dialog(w, W, H, s) end
+  kopf(w, L)
+  if w.dialog then Z.dialog(w, L, sprache(c) == 2) end
 end
 
--- ZW (Tippziele) zeigt nur während des Zeichnens auf das Widget. Danach loslassen: sonst hält der Kern das zuletzt
--- gezeichnete Widget fest, Ethos kann es nach einem Modellwechsel nicht verwerfen und der Speicher bleibt belegt (21.11.2026).
+-- Tippziele gehören zum Widget (w.ziele, benannte Felder aus Z.ziel). Fehler im Zeichnen weitergeben.
 function K.zeichne(w)
-  local ok, e = pcall(zeichnen, w)
-  ZW = nil
-  if not ok then error(e, 0) end
+  zeichnen(w)
 end
 
 -- ---------------------------------------------------------------- Antippen und Wischen
 
 local function treffer(w, x, y)
-  for i = w.nZiele, 1, -1 do
+  for i = w.nZiele or 0, 1, -1 do                      -- zuletzt gezeichnet liegt oben
     local z = w.ziele[i]
-    if x >= z[1] and x <= z[1] + z[3] and y >= z[2] and y <= z[2] + z[4] then return z[5], z[6] end
+    if z and z.x and x >= z.x and x <= z.x + z.b and y >= z.y and y <= z.y + z.h then return z.id, z.arg end
   end
   return nil
 end
 
 local function seite(w, n)
-  w.seite, w.wahl, w.ab = n, nil, 0
-  if n == 1 and FL then
-    FL, w.flD = nil, nil
-    collectgarbage()
-  end
+  w.seite = max(1, min(SEITEN, n))
   w.tB = 0
   lcd.invalidate()
 end
@@ -2166,8 +1745,10 @@ local function aktion(w, id, arg)
     if w.wahl then w.dialog = "loeschen" end
   elseif id == "liste" then
     w.dialog = "liste"
-  elseif id == "seite2" then
-    seite(w, 2)
+  elseif id == "fluege" then                           -- Zählertaste bzw. Feld FLÜGE: Seite 3 Flüge
+    seite(w, 3)
+  elseif id == "weiter" then                           -- Entscheid 5 A: Seitenzähler antippen = nächste Seite
+    seite(w, w.seite % SEITEN + 1)
   elseif id == "seite1" then
     seite(w, 1)
   elseif id == "flug" then
@@ -2181,44 +1762,50 @@ local function aktion(w, id, arg)
   return true
 end
 
--- Kurzes Tippen wirkt auf das Feld darunter. Wischen zur anderen eigenen Seite (Anzeige ↔ Flüge) gehört dem Widget,
--- jedes andere Wischen und langes Drücken bleiben bei Ethos.
--- Drehrad: auf der Anzeige öffnet eine Drehung nach rechts die Flugliste; dort wählt Drehen den Flug (rechts = weiter
--- nach unten, links = nach oben), links über den obersten Flug hinaus geht es zurück zur Anzeige. Links auf der Anzeige
--- tut nichts (sonst sprang das Bild beim Linksdrehen bei jeder Raste zwischen den Seiten). Das Widget übernimmt jede
--- Drehung: Gibt es sie an Ethos weiter, kommt keine weitere Drehung mehr an (Simulator 26.1.2, 18.11.2026). Alle
--- anderen Tasten bleiben bei Ethos. Einen pausierten Flug fragt das Drehrad nicht nach (nur Antippen).
+-- Einträge der Flugliste in der Reihenfolge der Seite (laufender Flug zuerst, dann neueste oben): Nummern
+local function nummern(w)
+  local nr = {}
+  if w.akt and w.akt.nr then nr[#nr + 1] = w.akt.nr end
+  for i = #w.liste, 1, -1 do nr[#nr + 1] = w.liste[i][1] end
+  return nr
+end
+
+-- Drehrad (Linie, Entscheid 5 A): blättert 1 -> 2 -> 3; auf Seite 3 wählt es den Flug (rechts = weiter nach unten,
+-- links = nach oben), links über den obersten Flug hinaus geht es zurück zu Seite 2. Links auf Seite 1 tut nichts.
+-- Das Widget übernimmt jede Drehung: Gibt es sie an Ethos weiter, kommt keine weitere Drehung mehr an (Simulator
+-- 26.1.2, 18.11.2026). Alle anderen Tasten bleiben bei Ethos. Einen pausierten Flug fragt das Drehrad nicht nach.
 local function drehen(w, rechts)
   if w.dialog then return true end                       -- offene Rückfrage: Drehen ändert nichts
-  if w.seite ~= 2 then
-    if rechts then seite(w, 2) end
+  if w.seite < 3 then
+    if rechts then seite(w, w.seite + 1) elseif w.seite > 1 then seite(w, w.seite - 1) end
     return true
   end
-  local nr = {}
-  if w.akt and w.akt.nr then nr[#nr + 1] = w.akt.nr end  -- gleiche Reihenfolge wie die Liste in fluege.lua
-  for i = #w.liste, 1, -1 do nr[#nr + 1] = w.liste[i][1] end
-  local i = 1
+  local nr = nummern(w)
+  local i = 0
   for k = 1, #nr do
     if w.wahl and nr[k] == w.wahl then i = k end
   end
   if rechts then
     i = min(#nr, i + 1)
   elseif i <= 1 then
-    seite(w, 1)
+    w.wahl = nil
+    seite(w, 2)
     return true
   else
     i = i - 1
   end
   w.wahl = nr[i]
-  local platz = w.platz or 1                              -- gewählte Zeile sichtbar halten
-  local ab = w.ab or 0
-  if i <= ab then ab = i - 1 elseif i > ab + platz then ab = i - platz end
-  w.ab = max(0, ab)
+  local sicht = w.sicht or 1                              -- gewählte Zeile sichtbar halten
+  local ob = w.oben or 0
+  if i <= ob then ob = i - 1 elseif i > ob + sicht then ob = i - sicht end
+  w.oben = max(0, ob)
   w.tB = 0
   lcd.invalidate()
   return true
 end
 
+-- Kurzes Tippen wirkt auf das Feld darunter. Wischen nach links/rechts blättert durch die drei Seiten, auf Seite 3
+-- rollt auf/ab die Liste; jedes andere Wischen und langes Drücken bleiben bei Ethos.
 function K.ereignis(w, kat, wert, x, y)
   if EVT_KEY and kat == EVT_KEY then
     if KEY_ROTARY_RIGHT and wert == KEY_ROTARY_RIGHT then return drehen(w, true) end
@@ -2243,32 +1830,33 @@ function K.ereignis(w, kat, wert, x, y)
     local dx, dy = x - t.x, y - t.y
     if math.abs(dx) > 20 or math.abs(dy) > 20 then t.fest = false end
     if w.dialog then return true end                    -- offene Rückfrage: kein Wischen
-    if w.seite == 2 and not t.mein and not t.ethos and math.abs(dy) > 20 and math.abs(dy) > math.abs(dx) then
+    if w.seite == 3 and not t.mein and not t.ethos and math.abs(dy) > 20 and math.abs(dy) > math.abs(dx) then
       t.mein, t.rollen = true, true                     -- auf und ab in der Flugliste
     end
     t.dy = dy
     if not t.mein and not t.ethos and math.abs(dx) > 20 and math.abs(dx) > math.abs(dy) then
-      if (dx < 0 and w.seite == 1) or (dx > 0 and w.seite == 2) then t.mein = true else t.ethos = true end
+      if (dx < 0 and w.seite < SEITEN) or (dx > 0 and w.seite > 1) then t.mein = true else t.ethos = true end
     end
     t.dx = dx
     -- Seite schon während des Wischens wechseln, nicht erst beim Loslassen: wirkt auch, wenn das Loslassen
     -- am Sender nicht ankommt, und man sieht sofort, dass der Wisch erkannt ist.
     if t.mein and not t.rollen and not t.gewechselt and math.abs(dx) >= 50 then
       t.gewechselt = true
-      seite(w, w.seite == 1 and 2 or 1)
+      seite(w, w.seite + (dx < 0 and 1 or -1))
     end
     return t.mein == true
   elseif wert == TOUCH_END and t then
     w.tipp = nil
     if t.rollen then
-      local zh = w.zeilenH or 30
-      w.ab = max(0, (w.ab or 0) + floor(-(t.dy or 0) / zh + 0.5))      -- fluege.lua begrenzt nach oben
+      local zh = w.zeilenH or 32
+      local n = #w.liste + ((w.akt and w.akt.nr) and 1 or 0)
+      w.oben = max(0, min(max(0, n - (w.sicht or 1)), (w.oben or 0) + floor(-(t.dy or 0) / zh + 0.5)))
       w.tB = 0
       lcd.invalidate()
       return true
     end
     if t.mein then
-      if not t.gewechselt and math.abs(t.dx or 0) >= 50 then seite(w, w.seite == 1 and 2 or 1) end
+      if not t.gewechselt and math.abs(t.dx or 0) >= 50 then seite(w, w.seite + ((t.dx or 0) < 0 and 1 or -1)) end
       return true
     end
     if t.fest and os.clock() - t.t0 < 0.7 then
@@ -2392,6 +1980,9 @@ function K.menue(w)
     end
   end })
 
+  -- 1.21.0 (Linie): Name und Version oben (bisher am Ende von «Anzeige und Flugzähler»)
+  form.addStaticText(form.addLine("Heli"), nil, "Version " .. tostring(w.version or ""))
+
   -- Studio-Datei (Lua-Studio-Format v1): Zustand und «Zurück auf Studio-Stand» (mit Datei) bzw. «Zurück auf Standard»
   local zs = w.studioZustand
   local zt = (zs == "geladen" and tr("geladen", "loaded")) or (zs == "kaputt" and tr("kaputt", "broken"))
@@ -2467,33 +2058,7 @@ function K.menue(w)
         tr("JA, AUF 0", "YES, RESET"), function() nullen(w) end)
     end })
 
-  p = gruppe(tr("Tachos: Endwert der Skala", "Gauges: full scale"))
-  nummer(p, "rpmMax", tr("Drehzahl", "Head speed"), UMIN, 50)
-  nummer(p, "aMax", tr("Strom", "Current"), " A", 5)
-  nummer(p, "tMax", tr("Reglertemperatur", "ESC temperature"), " °C", 5)
-
-  -- Alarme: je Gruppe Ein, erste Schwelle (orange), zweite Schwelle (rot mit Ton) und Wiederholzeit
-  local function alarm(n, titel, vor, hoch, einheit, schritt, dez)
-    local g = gruppe(titel)
-    local richtung = hoch and tr("ab", "from") or tr("unter", "below")
-    schalter(g, vor .. "Ein", tr("Ein", "On"))
-    nummer(g, vor .. "Orange", "Orange " .. richtung, einheit, schritt, dez)
-    nummer(g, vor .. "Grenze", tr("Rot + Ton ", "Red + sound ") .. richtung, einheit, schritt, dez)
-    nummer(g, vor .. "Takt", tr("Wiederholen alle", "Repeat every"), " s")
-    local bit = MAUS_BIT[n]
-    form.addBooleanField(form.addLine(tr("Auch bei Motor aus", "Also with motor off"), g), nil,
-      function() return (c.mAus // bit) % 2 == 1 end, function(x)
-        local an = (c.mAus // bit) % 2 == 1
-        if x and not an then c.mAus = c.mAus + bit elseif an and not x then c.mAus = c.mAus - bit end
-        fertig()
-      end)
-  end
-  alarm("temp", tr("Alarm Reglertemperatur", "Alarm ESC temperature"), "warn", true, " °C")
-  alarm("proz", tr("Alarm Akku %", "Alarm battery %"), "aProz", false, " %")
-  alarm("zelle", tr("Alarm Zellenspannung", "Alarm cell voltage"), "aZelle", false, " V", nil, 2)
-  alarm("bec", tr("Alarm BEC-Spannung", "Alarm BEC voltage"), "aBec", false, " V", nil, 1)
-  alarm("mah", tr("Alarm Verbrauch", "Alarm used capacity"), "aMah", true, " mAh", 50)
-
+  -- 1.21.0 (Linie): die eigenen Gruppen stehen nach Akku, danach die fünf Alarm-Gruppen (Entscheid 6 A)
   p = gruppe(tr("Flug und Motorschalter", "Flight and motor switch"))
   quelle(p, "qMotor", quellenName("qMotor"))
   form.addChoiceField(form.addLine(tr("Stellung Motor aus", "Motor off position"), p), nil,
@@ -2508,8 +2073,9 @@ function K.menue(w)
 
   -- Alles, was auf den Seiten nur per Berührung geht, gibt es hier als Knopf (X14, X10, X12 haben keine Berührung)
   p = gruppe(tr("Flüge ohne Berührung", "Flights without touch"))
-  form.addChoiceField(form.addLine(tr("Seite", "Page"), p), nil, { { tr("Anzeige", "Display"), 1 }, { tr("Flüge", "Flights"), 2 } },
-    function() return w.seite end, function(x) seite(w, x == 2 and 2 or 1) end)
+  form.addChoiceField(form.addLine(tr("Seite", "Page"), p), nil,
+    { { tr("Anzeige", "Display"), 1 }, { tr("Elektrik", "Electrics"), 2 }, { tr("Flüge", "Flights"), 3 } },
+    function() return w.seite end, function(x) seite(w, gut(x) or 1) end)
   form.addNumberField(form.addLine(tr("Flug wählen (0=neuester)", "Select flight (0=latest)"), p), nil, 0, 99999,
     function() return gut(w.wahl) or 0 end, function(x)
       x = gut(x) or 0
@@ -2565,6 +2131,34 @@ function K.menue(w)
   nummer(p, "rpmTakt", tr("Ansage alle", "Call out every"), " s")
   nummer(p, "rpmMin", tr("Nur über Drehzahl", "Only above"), UMIN, 50)
 
+  -- Alarme: je Gruppe Ein, erste Schwelle (orange), zweite Schwelle (rot mit Ton) und Wiederholzeit
+  local function alarm(n, titel, vor, hoch, einheit, schritt, dez)
+    local g = gruppe(titel)
+    local richtung = hoch and tr("ab", "from") or tr("unter", "below")
+    schalter(g, vor .. "Ein", tr("Ein", "On"))
+    nummer(g, vor .. "Orange", "Orange " .. richtung, einheit, schritt, dez)
+    nummer(g, vor .. "Grenze", tr("Rot + Ton ", "Red + sound ") .. richtung, einheit, schritt, dez)
+    nummer(g, vor .. "Takt", tr("Wiederholen alle", "Repeat every"), " s")
+    local bit = MAUS_BIT[n]
+    form.addBooleanField(form.addLine(tr("Auch bei Motor aus", "Also with motor off"), g), nil,
+      function() return (c.mAus // bit) % 2 == 1 end, function(x)
+        local an = (c.mAus // bit) % 2 == 1
+        if x and not an then c.mAus = c.mAus + bit elseif an and not x then c.mAus = c.mAus - bit end
+        fertig()
+      end)
+  end
+  alarm("temp", tr("Alarm Reglertemperatur", "Alarm ESC temperature"), "warn", true, " °C")
+  alarm("proz", tr("Alarm Akku %", "Alarm battery %"), "aProz", false, " %")
+  alarm("zelle", tr("Alarm Zellenspannung", "Alarm cell voltage"), "aZelle", false, " V", nil, 2)
+  alarm("bec", tr("Alarm BEC-Spannung", "Alarm BEC voltage"), "aBec", false, " V", nil, 1)
+  alarm("mah", tr("Alarm Verbrauch", "Alarm used capacity"), "aMah", true, " mAh", 50)
+
+  -- 1.21.0 (Linie): heisst «Felder und Skalen» (bisher «Tachos: Endwert der Skala») und steht vor der Anzeige
+  p = gruppe(tr("Felder und Skalen", "Fields and scales"))
+  nummer(p, "rpmMax", tr("Drehzahl", "Head speed"), UMIN, 50)
+  nummer(p, "aMax", tr("Strom", "Current"), " A", 5)
+  nummer(p, "tMax", tr("Reglertemperatur", "ESC temperature"), " °C", 5)
+
   p = gruppe(tr("Anzeige und Flugzähler", "Display and flight count"))
   form.addChoiceField(form.addLine("Sprache / Language", p), nil,
     { { tr("wie der Sender", "same as radio"), 0 }, { "Deutsch", 2 }, { "English", 1 } },
@@ -2600,7 +2194,6 @@ function K.menue(w)
     w.fluege = max(0, floor((gut(x) or 0) + 0.5))
     w.tSchreib = os.clock() + 2                -- erst 2 s nach der letzten Änderung einmal schreiben
   end)
-  form.addStaticText(form.addLine("Heli", p), nil, "Version " .. tostring(w.version or ""))
 end
 
 return K

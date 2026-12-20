@@ -61,7 +61,8 @@ local function messe(f, ...)
 end
 
 -- Höchstwerte je Aufruf
-local AUFRUFE = { "create", "read", "wakeup", "paint Seite 1", "paint Flugliste", "paint kompakt", "event", "write", "configure" }
+local AUFRUFE = { "create", "read", "wakeup", "paint Seite 1", "paint Elektrik", "paint Flugliste", "paint kompakt", "event", "write",
+  "configure" }
 local hoch = {}
 for _, a in ipairs(AUFRUFE) do hoch[a] = { n = 0, fall = "-" } end
 local fehler, meldungen = 0, {}
@@ -135,7 +136,9 @@ local function bild(w)                 -- ein Bild: wakeup und paint, beide geme
   E.T = E.T + 0.1
   zaehle("wakeup", def.wakeup, w)
   E.inPaint = true
-  zaehle(w.seite == 2 and "paint Flugliste" or (E.H < E.W * 0.5 and "paint kompakt" or "paint Seite 1"), def.paint, w)
+  -- 1.21.0: drei Seiten (2 Elektrik, 3 Flüge)
+  zaehle(w.seite == 3 and "paint Flugliste" or (w.seite == 2 and "paint Elektrik")
+    or (E.H < E.W * 0.5 and "paint kompakt" or "paint Seite 1"), def.paint, w)
   E.inPaint = false
 end
 local function warm(w, n)              -- ungemessen weiterlaufen (Studio laden, Sensorsuche)
@@ -150,8 +153,8 @@ local function ziele(w)                -- Touch-Ziele des Widgets, sonst Raster 
   local l = {}
   if type(w.ziele) == "table" and (w.nZiele or 0) > 0 then
     for i = 1, w.nZiele do
-      local z = w.ziele[i]
-      if z and z[1] then l[#l + 1] = { math.floor(z[1] + z[3] / 2), math.floor(z[2] + z[4] / 2) } end
+      local z = w.ziele[i]                     -- 1.21.0: benannte Felder (Z.ziel aus linie.lua)
+      if z and z.x then l[#l + 1] = { math.floor(z.x + z.b / 2), math.floor(z.y + z.h / 2) } end
     end
   end
   if #l == 0 then
@@ -230,14 +233,14 @@ local function fall(W, H, design, studio)
   for _ = 1, 5 do bild(w) end
   wische(w, math.floor(E.W * 0.2), math.floor(E.W * 0.8))
   -- Tippen: jedes Ziel der Anzeige und der zweiten Seite mit frischem Widget, danach alle Ziele der neuen Ansicht
-  for seite = 1, 2 do
+  for seite = 1, 3 do
     w = neu(design, studio, false) E.sensoren, E.tele = sensoren(true), true
     warm(w, 400)
-    if seite == 2 then wische(w, math.floor(E.W * 0.8), math.floor(E.W * 0.2)) warm(w, 5) end
+    for _ = 2, seite do wische(w, math.floor(E.W * 0.8), math.floor(E.W * 0.2)) warm(w, 5) end
     local l1 = ziele(w)
     for _, p in ipairs(l1) do
       w = neu(design, studio, false) warm(w, 400)
-      if seite == 2 then wische(w, math.floor(E.W * 0.8), math.floor(E.W * 0.2)) warm(w, 5) end
+      for _ = 2, seite do wische(w, math.floor(E.W * 0.8), math.floor(E.W * 0.2)) warm(w, 5) end
       tippe(w, p[1], p[2])
       for _, q in ipairs(ziele(w)) do tippe(w, q[1], q[2]) end
       for _ = 1, 3 do bild(w) end

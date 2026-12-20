@@ -106,33 +106,57 @@ local function geometrie(Z, q, s)
   local pad = max(4, floor(6 * s))
   local th = min(18, max(10, h * 0.2))
   local zh = q.zusatz ~= "keine" and th or 0
-  local rad = floor(6 * s)
+  -- 1.21.0 (Linie): Kachel Radius 8, Rand 1 px, bei Alarm 3 px
+  local rad = floor(8 * s)
   r.aussen = rundGeo(x0, y0, b, h, rad)
-  local d = max(1, floor(1.5 * s))
+  local d = 1
   r.innen = rundGeo(x0 + d, y0 + d, b - 2 * d, h - 2 * d, rad - d)
-  local da = max(2, floor(3 * s))
+  local da = max(2, floor(3 * s + 0.5))
   r.innenA = rundGeo(x0 + da, y0 + da, b - 2 * da, h - 2 * da, rad - da)
   local art = q.darst
+  -- 1.21.0 (Linie): Ring nur in den zwei Grössen der eingebauten Seiten (Aussenradius 66 / Strich 12 oder 48 / 9);
+  -- passt keine, zeigt der Platz den Wert als Zahl
+  local ringR, ringS, ringO, ringU
+  if art == "ring" then
+    for _, g in ipairs({ { 66, 12, 32, 28 }, { 48, 9, 24, 22 } }) do
+      local ra = g[1] * s
+      if not ringR and h - (g[3] + g[4]) * s >= ra * 1.71 and b >= 2 * ra + 12 * s then
+        ringR, ringS, ringO, ringU = ra, g[2] * s, g[3] * s, g[4] * s
+      end
+    end
+    if not ringR then art = "zahl" end
+  end
+  r.art = art
   r.pad, r.halb = pad, art == "balken_w" or art == "kurve"   -- für die Einrückung des Titels (Format 2)
+  -- 1.21.0 (Linie, Entscheid 2 A): Balken links an der Kachel bzw. Streifen oben am Ring, Farbe in vorbereitePlatz
+  if art == "ring" then
+    r.streifen = { floor(x0 + 10 * s), floor(y0 + 3 * s), floor(b - 20 * s), max(2, floor((ringR > 60 * s and 4 or 3) * s + 0.5)) }
+  elseif art ~= "balken_s" then
+    r.streifen = { floor(x0 + 4 * s), floor(y0 + 10 * s), max(2, floor(4 * s + 0.5)), floor(h - 20 * s) }
+    r.tl = max(pad, floor(16 * s))                      -- Titel links: rechts vom Balken
+  end
+  local tl = r.tl or pad
   if art == "status" then
-    r.titel = eintrag(r, x0 + pad, y0 + pad + th / 2, th, LEFT, b - 2 * pad)
+    r.titel = eintrag(r, x0 + tl, y0 + pad + th / 2, th, LEFT, b - pad - tl)
     r.wertT = eintrag(r, x0 + b / 2, y0 + (h + th) / 2 + pad / 2, min(h * 0.45, 40), CENTERED, b - 2 * pad, true)
   elseif art == "ring" then
-    r.titel = eintrag(r, x0 + b / 2, y0 + pad + th / 2, th, CENTERED, b - 2 * pad)
-    local ra = min(b * 0.42, (h - th - zh - 3 * pad) * 0.5)
-    local cx, cy = x0 + b / 2, y0 + pad + th + pad + ra
-    local ri = max(2, ra - max(4, ra * 0.22))
+    -- Linie: Titel mittig oben, Zahl 42 (kleiner Ring 24), Einheit klein darunter, Zusatz mittig unten
+    local gross = ringR > 60 * s
+    r.titel = eintrag(r, x0 + b / 2, y0 + (gross and 19 or 14) * s, (gross and 14 or 12) * 1.25 * s, CENTERED, b - 16 * s)
+    local ra = ringR
+    local cx, cy = x0 + b / 2, y0 + ringO + ra + (h - ringO - ringU - ra * 1.71) / 2
+    local ri = ra - ringS
     r.ring = { floor(cx), floor(cy), floor(ri), floor(ra) }
-    r.wertT = eintrag(r, cx, cy - ra * 0.08, ra * 0.62, CENTERED, 2 * ri - 4, true)
-    r.einheit = eintrag(r, cx, cy + ra * 0.42, max(10, ra * 0.22), CENTERED, 2 * ri - 4)
-    if zh > 0 then r.zusatz = eintrag(r, cx, y0 + h - pad - th / 2, th, CENTERED, b - 2 * pad, true) end
+    r.wertT = eintrag(r, cx, cy - 4 * s, (gross and 42 or 24) * 1.25 * s, CENTERED, 2 * ri - 6 * s, true)
+    r.einheit = eintrag(r, cx, cy + ra * 0.42, max(10, 9 * 1.25 * s), CENTERED, 2 * ri - 10 * s)
+    if zh > 0 then r.zusatz = eintrag(r, cx, y0 + h - (gross and 16 or 12) * s, (gross and 12 or 10) * 1.25 * s, CENTERED, b - 16 * s) end
   elseif art == "balken_w" then
-    r.titel = eintrag(r, x0 + pad, y0 + pad + th / 2, th, LEFT, b * 0.5)
+    r.titel = eintrag(r, x0 + tl, y0 + pad + th / 2, th, LEFT, b * 0.5 - (tl - pad))
     local bh = max(6, floor(h * 0.22))
     local by = y0 + h - pad - bh - zh
     local vh = by - (y0 + pad + th) - pad
     r.wertT = eintrag(r, x0 + b - pad, y0 + pad + th / 2 + max(0, vh - th) / 2, max(th, min(vh + th, 44)), RIGHT, b * 0.55, true)
-    r.balken = { floor(x0 + pad), floor(by), floor(b - 2 * pad), bh, true }
+    r.balken = { floor(x0 + tl), floor(by), floor(b - pad - tl), bh, true }
     if zh > 0 then r.zusatz = eintrag(r, x0 + b - pad, y0 + h - pad - th / 2, th, RIGHT, b - 2 * pad) end
   elseif art == "balken_s" then
     r.titel = eintrag(r, x0 + b / 2, y0 + pad + th / 2, th, CENTERED, b - 2 * pad)
@@ -144,9 +168,9 @@ local function geometrie(Z, q, s)
     r.wertT = eintrag(r, x0 + b / 2, y0 + h - pad - zh - vh / 2, vh, CENTERED, b - 2 * pad, true)
     if zh > 0 then r.zusatz = eintrag(r, x0 + b / 2, y0 + h - pad - th / 2, th, CENTERED, b - 2 * pad) end
   elseif art == "kurve" then
-    r.titel = eintrag(r, x0 + pad, y0 + pad + th / 2, th, LEFT, b * 0.5)
+    r.titel = eintrag(r, x0 + tl, y0 + pad + th / 2, th, LEFT, b * 0.5 - (tl - pad))
     r.wertT = eintrag(r, x0 + b - pad, y0 + pad + th / 2, th * 1.3, RIGHT, b * 0.48, true)
-    local px, py, pb, ph = x0 + pad, y0 + 2 * pad + th, b - 2 * pad, h - 3 * pad - th - zh
+    local px, py, pb, ph = x0 + tl, y0 + 2 * pad + th, b - pad - tl, h - 3 * pad - th - zh
     if ph > 4 then
       r.linie = { floor(px), floor(py + ph), floor(pb), 1 }
       -- Punkte: höchstens 60 und höchstens 1 je 3 Pixel Breite (Befehlsgrenze beim Zeichnen)
@@ -156,7 +180,7 @@ local function geometrie(Z, q, s)
     end
     if zh > 0 then r.zusatz = eintrag(r, x0 + b - pad, y0 + h - pad - th / 2, th, RIGHT, b - 2 * pad) end
   else                                                   -- "zahl"
-    r.titel = eintrag(r, x0 + pad, y0 + pad + th / 2, th, LEFT, b - 2 * pad)
+    r.titel = eintrag(r, x0 + tl, y0 + pad + th / 2, th, LEFT, b - pad - tl)
     r.wertT = eintrag(r, x0 + b - pad, y0 + pad + th + (h - 2 * pad - th - zh) / 2, min(h * 0.42, 52), RIGHT, b - 2 * pad, true)
     if zh > 0 then r.zusatz = eintrag(r, x0 + b - pad, y0 + h - pad - th / 2, th, RIGHT, b - 2 * pad) end
   end
@@ -198,7 +222,7 @@ end
 -- x + max(pad, ein), mittig in der freien Breite; Breite nie unter 8 px. Der Text wird danach neu gemessen.
 local function titelEinruecken(q, r, ein)
   local e, pad, b = r.titel, r.pad, q.b
-  local tx = max(pad, ein)
+  local tx = max(r.tl or pad, ein)                      -- 1.21.0: rechts vom Balken links (Linie)
   if e.ausr == LEFT then
     e.x = floor(q.x + tx)
     e.breit = floor(r.halb and max(8, b * 0.5 - (tx - pad)) or max(8, b - tx - pad))
@@ -243,6 +267,8 @@ local function vorbereitePlatz(w, Z, q, ST, s)
   local st = (d and d.u and w.v.st[d.u]) or w.studio.st[q.w]
   if q.s == "governor" and x == 6 and q.art == "lua" then st = 2 end   -- «Drehzahl verloren» wie im eingebauten Bild rot
   r.alarm = st == 2
+  -- 1.21.0 (Entscheid 2 A): Balken/Streifen in der Zustandsfarbe, wenn überwacht, sonst in Akzent
+  r.sF = (st == 2 and C.rot) or (st == 1 and C.orange) or (st == 0 and C.gruen) or C.akzent
   local fg = r.cF
   if st == 2 then fg = r.cA
   elseif st == 1 then fg = r.cW
@@ -269,13 +295,16 @@ local function vorbereitePlatz(w, Z, q, ST, s)
     if einheitImTitel(eh, tt) then amWert = false end
   end
   local fehlt = (q.art == "sensor" or q.art == "kanal") and w.studio.quellen[q.w] == false
-  local wz = fehlt and "---" or (x == nil and "--") or (zt and zeit(x)) or zahl(Z, x, dez)
+  -- 1.21.0 (Linie): kein Wert = grauer Strich (r.strich), nie «--»; fehlender Sensor bleibt «---»
+  local wz = fehlt and "---" or (x == nil and "") or (zt and zeit(x)) or zahl(Z, x, dez)
+  r.strich = (x == nil and not fehlt) and r.wertT or nil
   setze(Z, r.titel, q.titel or name, (st == 2 and q.darst ~= "balken_w" and q.darst ~= "balken_s" and q.darst ~= "kurve") and fg or C.titel)
-  local art = q.darst
+  local art = r.art or q.darst
   if art == "status" then
-    local t, f = "--", C.grau
+    local t, f = "", C.grau
     if q.s == "governor" then t, f = Z.govText(x and floor(x + 0.5) or nil, T)
-    elseif q.s == "scharf" and x ~= nil then t, f = (x == 1) and T.scharf or T.sicher, (x == 1) and C.gruen or C.grau end
+    elseif q.s == "scharf" and x ~= nil then t, f = (x == 1) and T.scharf or T.sicher, (x == 1) and C.akzent or C.gruen end
+    r.strich = t == "" and r.wertT or nil
     setze(Z, r.wertT, t, f)
     r.symF = f                                          -- Status: Symbol in der Farbe des Zustands
   elseif art == "ring" then
@@ -348,6 +377,11 @@ local function zeichnePlatz(w, q, C, i)
     if ein ~= (r.ein or 0) then r.ein = ein end
   end
   if r.leer then return end
+  local sr = r.streifen
+  if sr then
+    lcd.color(r.alarm and r.cA or (r.sF or C.akzent))
+    dfr(sr[1], sr[2], sr[3], sr[4])
+  end
   local ohneTitel = (r.ein or 0) ~= (r.einT or 0)       -- Einrückung neu: Titel erst nach dem Neumessen (wakeup)
   local t = r.t
   for k = 1, #t do
@@ -358,6 +392,14 @@ local function zeichnePlatz(w, q, C, i)
       lcd.drawText(e.x, e.y, e.text, e.ausr)
       if e.fett then lcd.drawText(e.x + 1, e.y, e.text, e.ausr) end
     end
+  end
+  local e = r.strich                                     -- kein Wert: grauer Strich, Breite 56 % der Schrifthöhe
+  if e then
+    local sb, sd = max(4, floor(e.px * 0.56)), max(2, floor(e.px * 0.072 + 0.5))
+    local sx = e.x
+    if e.ausr == CENTERED then sx = sx - sb // 2 elseif e.ausr == RIGHT then sx = sx - sb end
+    lcd.color(C.grau)
+    dfr(floor(sx), floor(e.ym - sd / 2), sb, sd)
   end
   local g = r.ring
   if g then
@@ -426,7 +468,7 @@ function A.zeichne(w, Z, ans, s, ziel)
         print("Heli: Fehler beim Zeichnen von " .. tostring(q.w) .. ": " .. tostring(e))
       end
       -- antippbar wie im eingebauten Bild: Flüge öffnet die Flugliste, Verbraucht fragt «auf 0 setzen?»
-      if q.w == "lua:fluege" then ziel(q.x, q.y, q.b, q.h, "seite2")
+      if q.w == "lua:fluege" then ziel(q.x, q.y, q.b, q.h, "fluege")
       elseif q.w == "lua:verbraucht" then ziel(q.x, q.y, q.b, q.h, "mah") end
     end
   end

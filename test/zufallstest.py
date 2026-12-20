@@ -21,7 +21,7 @@ if "klein" in sys.argv:
     ersetze.insert(0, ["scripts/heli/kern.lua", FENSTER,
                        "  local W, H = 480, 320\n"
                        "  if FZ then local g = { { 640, 360 }, { 480, 320 }, { 480, 272 }, { 120, 40 }, { 784, 316 }, { 630, 258 }, { 472, 210 } } W, H = g[FZ % 7 + 1][1], g[FZ % 7 + 1][2] end\n"
-                       "  local s = min(W / 800, H / 480)"])
+                       "  local L = w.L"])
 aus = lauf(plan(ersetze, [{"t": 5800, "wisch": [700, 250, 100, 250]}, {"t": 40000, "ende": True}], os.environ["ETHOS_SIM_ABBILD"] if "abbild" in sys.argv else None))
 zeilen = [z for z in aus.splitlines() if "Heli" in z or "FEHLER" in z or "ERSETZE" in z]
 print("\n".join(z[:200] for z in zeilen[-6:]))

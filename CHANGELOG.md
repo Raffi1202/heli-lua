@@ -33,6 +33,10 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 - Settings are stored like in all other Luas: the widget storage keeps only the telemetry sensor fields (storage format 10, 13 of about 51 values instead of 50). All numbers and choices, the «Studio layout» choice, the throttle channel and the motor switch (as `q_<field>=<category>,<member>,<options>`) are lines in the model's data file `daten/<model file>.txt`. Updating keeps all settings (formats 1 to 9 are still read; the next save moves them into the file). If a model is copied in Ethos, the sensors come along, numbers, channels and switches do not (the model file belongs to the original).
 - With this, a «Studio layout» chosen in the menu is kept when the model is saved while that Studio file is in use (until now it was saved as «automatic»).
 - Going back to 1.20.0: it does not know format 10 and starts with factory settings and empty sensor fields. Telemetry sensors are searched again; motor switch, throttle channel, Studio layout choice and all numbers must be set again. Flights, header bar and the reception marker stay.
+- Free Studio places with a bar view (bar wide / bar small) now have the frame like the preset bars: the grey track is the frame, the fill sits 2 px inside (before, the fill was as big as the track, so there was no frame).
+- Deutsch: Frei gesetzte Studio-Felder mit Balken (Balken breit / klein) haben jetzt den Rahmen wie die Preset-Balken: die graue Spur ist der Rahmen, die Füllung sitzt 2 px innen (vorher war die Füllung so gross wie die Spur, also ohne Rahmen).
+- Saving: a pending write (flight counter, header bar, reception from the menu) is done at once when Ethos saves.
+- Deutsch: Speichern: eine ausstehende Schreibung (Flugzähler, Kopfleiste, Empfang aus dem Menü) wird sofort erledigt, wenn Ethos speichert.
 
 ## 1.20.0 (30.11.2026)
 

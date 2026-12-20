@@ -697,6 +697,10 @@ function K.schreibe(w)
   w.zahlenGelesen = true           -- was jetzt in w.cfg steht, hat der User gesehen und gespeichert
   local zd, qd = w.zDatei, w.qDatei
   local inDatei = zd ~= nil and qd ~= nil
+  if w.tSchreib then                -- ausstehende Schreibung (Flugzähler, Kopfleiste, Empfang aus dem Menü) jetzt erledigen
+    w.tSchreib = nil
+    inDatei = false
+  end
   if inDatei then
     for i = 1, #ZLISTE do
       local f = ZLISTE[i]

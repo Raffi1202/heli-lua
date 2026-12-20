@@ -319,8 +319,8 @@ local function vorbereitePlatz(w, Z, q, ST, s)
     if r.balken then
       local anteil = x and max(0, min(1, (x - r.lo) / (r.hi - r.lo))) or 0
       local B = r.balken
-      if B[5] then r.fuell = anteil > 0 and max(2, floor(B[3] * anteil)) or 0
-      else r.fuell = anteil > 0 and max(2, floor(B[4] * anteil)) or 0 end
+      if B[5] then r.fuell = anteil > 0 and max(2, floor((B[3] - 4) * anteil)) or 0     -- Füllung 2 px innen
+      else r.fuell = anteil > 0 and max(2, floor((B[4] - 4) * anteil)) or 0 end
     end
   end
   if r.zusatz then setze(Z, r.zusatz, zusatzText(w, q, Z, dez, amWert and eh or "", zt) or "", C.neben) end
@@ -422,7 +422,7 @@ local function zeichnePlatz(w, q, C, i)
     local f = r.fuell
     if f > 0 then
       lcd.color(r.fg)
-      if B[5] then dfr(B[1], B[2], f, B[4]) else dfr(B[1], B[2] + B[4] - f, B[3], f) end
+      if B[5] then dfr(B[1] + 2, B[2] + 2, f, B[4] - 4) else dfr(B[1] + 2, B[2] + B[4] - 2 - f, B[3] - 4, f) end
     end
     return
   end

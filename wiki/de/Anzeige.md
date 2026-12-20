@@ -18,7 +18,7 @@ Im Layout mit Leisten zeichnet das Widget oben eine schmale Leiste (Flugzeit, Zu
 ![Kompaktansicht](../../docs/bilder-simulator/Heli%20-%20Sim%20784x316%2030%20Kompakt.png)
 
 ## Elektrik (Seite 2)
-Links der Flugakku mit Gesamtspannung und jeder Zelle (wenn der Zellensensor die Zellen einzeln sendet; die Zelle unter der Grenze orange bzw. rot wie beim Alarm), darunter Δ (Unterschied der Zellen) und MIN; ohne Einzelzellen ein Balken mit Akku %. Rechts BEC mit Balken und MIN. Darunter der Empfang (VFR oder RSSI).
+Links der Flugakku mit Gesamtspannung und jeder Zelle (wenn der Zellensensor die Zellen einzeln sendet; die Zelle unter der Grenze orange bzw. rot wie beim Alarm), darunter Δ (Unterschied der Zellen) und MIN; ohne Einzelzellen ein Balken mit Akku %. Rechts BEC mit Balken und MIN. Darunter, über die ganze Breite unter beiden Spalten, der Empfang (VFR oder RSSI).
 
 ![Elektrik](../../docs/bilder-simulator/Heli%20-%20Sim%20800x480%2021%20Elektrik.png)
 

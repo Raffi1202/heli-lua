@@ -46,7 +46,7 @@ function S.vorbereiten(w, Z, L)
     elseif v.rpm then gov.zusatz = T.kopfRpm .. " " .. Z.tsd(Z.zahl(v.rpm, 0)) .. " " .. T.uRpm end
   end
   kz.gov = gov
-  kz.modus = { titel = T.modus, wert = v.modus, farbe = C.sGruen, akzent = C.akzent, gr = (not komp) and 28 or nil }
+  kz.modus = { titel = T.modus, wert = v.modus, name = v.modus, farbe = C.sGruen, akzent = C.akzent, gr = (not komp) and 28 or nil }
   kz.bec = { titel = komp and T.becK or T.bec, wert = v.bec and (Z.zahl(v.bec, 1) .. " V"),
     zusatz = v.becTief and (T.tief .. " " .. Z.zahl(v.becTief, 1) .. " V"), st = st.bec, akzent = ak(Z, st.bec) }
   if v.zellenFehlt then                                  -- nur Gesamtspannung, Zellenzahl fehlt: gut sichtbar melden
@@ -86,6 +86,19 @@ local function feld(w, L, Z, x, y, b, h, k)
     if Z.breite(L, k.titel or "", 12) + bz + 30 * s > b and Z.breite(L, k.wert, 12) > b - 30 * s - min(bz, b * 0.5) then
       k.zusatz = nil
     end
+  end
+  -- Frei wählbarer Name (Flugphase, z. B. «Standard-Flugphase»): passt er auch in der kleinsten Schrift nicht in
+  -- die Kachel, wird er hinten gekürzt, mit Punkt am Ende (wie main). Einmal je Name und Breite, danach aus w.kName.
+  if k.name then
+    local m = b - (L.kompakt and 22 or 28) * L.s
+    local c = w.kName
+    if not c or c.t ~= k.name or c.m ~= m then
+      local t = k.name
+      while #t > 2 and Z.breite(L, t, 1) > m do t = Z.kurz((t:gsub("%.$", "")), #t - 2) end
+      c = { t = k.name, m = m, r = t }
+      w.kName = c
+    end
+    k.wert = c.r
   end
   Z.feld(L, x, y, b, h, k)
 end

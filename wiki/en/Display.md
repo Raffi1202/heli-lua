@@ -18,7 +18,7 @@ In the layout with bars the widget draws a narrow top bar (flight time, state, A
 ![Compact view, English](../../docs/bilder-simulator/Heli%20-%20Sim%20784x316%2034%20Kompakt%20Englisch.png)
 
 ## Electrics (page 2)
-On the left the flight battery with total voltage and every cell (when the cell sensor sends single cells; a cell below the limit in orange or red as for the alarm), below Δ (cell difference) and MIN; without single cells a bar with battery %. On the right BEC with bar and MIN. Below the reception (VFR or RSSI).
+On the left the flight battery with total voltage and every cell (when the cell sensor sends single cells; a cell below the limit in orange or red as for the alarm), below Δ (cell difference) and MIN; without single cells a bar with battery %. On the right BEC with bar and MIN. Below both columns, across the full width, the reception (VFR or RSSI).
 
 ![Electrics, English](../../docs/bilder-simulator/Heli%20-%20Sim%20800x480%2017%20Elektrik%20Englisch.png)
 

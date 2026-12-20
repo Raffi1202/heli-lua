@@ -348,6 +348,60 @@ do
   print(string.format("grösste Datei: %d Byte (Vorversion und neue Fassung lesen 4096): %s", n, urteil(n > 0 and n < 4096)))
 end
 
+-- ---------------------------------------------------------------- 10. Update-Absicherung und Vorrang (gemeinsame Vorgabe
+-- für alle Luas, Nachtrag 1): main schreibt Format 8 mit Schalter SG↓ (member 20), Studio-Wahl und Zahlen.
+-- A1: write direkt nach read (ohne wakeup) schreibt zuerst die Datei, erst dann Format 10.
+-- A2: Datei nicht schreibbar: der Widget-Speicher bleibt genau wie von main geschrieben (Format 8, alles wie vorher).
+-- B:  Die Datei hat andere Zeilen (Schalter SF↑, Kanal 5, Studio-Wahl, Zahlen): solange Format 8 im Speicher steht, gilt er.
+local A8
+for _, alt in ipairs(REFS) do if alt == "main" then A8 = dofile(arg[1] .. "/kern_main.lua") end end
+if A8 then
+  local function SG() return src("SG↓", CATEGORY_SWITCH_POSITION, 20, 0) end
+  local function CH5() return src("CH5", CATEGORY_CHANNEL, 4, 0) end
+  SF() CH5()                                   -- die Quellen der Datei kennt «Ethos» auch (sonst zählte «---» als Treffer)
+  local function mainSchreibt(datei)
+    FS = { [DATEI] = datei }
+    werte, pos = {}, 0
+    local w = { cfg = {} }
+    A8.lies(w)
+    local c = w.cfg
+    c.zellen, c.kapaz, c.studio, c.qMotor, c.qGas, c.qProz = 12, 5000, 123, SG(), CH3(), q("Bat%")
+    werte, pos = {}, 0
+    A8.schreibe(w)
+    local kopie = {}
+    for i, v in ipairs(werte) do kopie[i] = v end
+    return kopie
+  end
+  local function istMain(d)
+    return d.zellen == 12 and d.kapaz == 5000 and d.studio == 123 and d.qMotor ~= nil and d.qMotor:member() == 20
+      and d.qGas ~= nil and d.qGas:name() == "CH3" and d.qProz ~= nil and d.qProz:name() == "Bat%"
+  end
+  -- A1
+  mainSchreibt(GRUND)
+  local w = neuLesen()
+  local n = neuSchreiben(w)
+  local t = FS[DATEI] or ""
+  print("Absicherung A1: write ohne wakeup, Datei zuerst, dann Format 10: " .. urteil(n == 13 and werte[1] == 10
+    and t:find("\nzellen=12\n", 1, true) ~= nil and t:find("\nstudio=123\n", 1, true) ~= nil
+    and t:find("\nq_qMotor=5,20,0\n", 1, true) ~= nil and t:find("\nq_qGas=3,2,0\n", 1, true) ~= nil and istMain(neuLesen().cfg)))
+  -- A2
+  local alt = mainSchreibt(GRUND)
+  w = neuLesen()
+  schreibenAus = true
+  neuSchreiben(w)
+  schreibenAus = false
+  local gleichAlt = #werte == #alt
+  for i = 1, #alt do if werte[i] ~= alt[i] then gleichAlt = false end end
+  print(string.format("Absicherung A2: Datei nicht schreibbar, Widget-Speicher wie von main (%d Werte, Format %s): %s",
+    #werte, tostring(werte[1]), urteil(gleichAlt and werte[1] == 8 and istMain(neuLesen().cfg))))
+  -- B
+  mainSchreibt(GRUND .. "zellen=9\nkapaz=1000\nstudio=5\nq_qMotor=5,15,0\nq_qGas=3,4,0\n")
+  local d = neuLesen().cfg
+  print("Vorrang B: Format 8 im Speicher gilt vor den Zeilen der Datei (Schalter, Kanal, Studio-Wahl, Zahlen): " .. urteil(istMain(d)))
+else
+  print("Absicherung/Vorrang: Stand main fehlt " .. urteil(false))
+end
+
 fsAus()
 print(fehler == 0 and "UPDATE-TEST BESTANDEN" or ("UPDATE-TEST FEHLER: " .. fehler))
 os.exit(fehler == 0 and 0 or 1)

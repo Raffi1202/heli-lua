@@ -35,7 +35,7 @@ Order in the menu (from 1.21.0 the shared order of all Luas): at the top «Find 
 - **Fields and scales** (until 1.20.0 «Gauges: full scale»): full-scale values of the rings head speed, current and ESC temperature.
 - **Display and flight count:** first Sprache / Language (same as radio, Deutsch or English), then Theme (Like radio, Light, Dark), then Header pill 1–3 and Header field 1–3, then flight count.
 
-The telemetry sensors are stored in the model (widget storage), all other settings including throttle channel, motor switch and «Studio layout» choice in the file `daten/<model file>.txt` in the script folder (named after the model file, e.g. `daten/model01.txt`, not after the model name; flight count and flight list are there too). When a model is copied in Ethos, the sensors come along; numbers, channels and switches do not (the model's data file belongs to the original). With a Studio file its settings apply, see [Lua-Studio](Lua-Studio.md).
+The telemetry sensors are stored in the model (widget storage), all other settings including throttle channel, motor switch and «Studio layout» choice in the file `daten/<model file>.txt` in the script folder (named after the model file, e.g. `daten/model01.txt`, not after the model name; flight count and flight list are there too). If a model is copied in Ethos, the sensors come along, numbers, channels and switches do not (the model file belongs to the original). With a Studio file its settings apply, see [Lua-Studio](Lua-Studio.md).
 
 ---
 [← Home](../Home.md) | [Previous](Installation.md) | [Next →](Display.md)

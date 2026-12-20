@@ -2,7 +2,8 @@
 """Heli: Update-Test. Holt kern.lua aus jedem Versions-Tag ab v1.5.0, dazu aus «main» (zuletzt veröffentlichte
 Linie) und aus dem Stand vor dem Speicherformat 10 (Commit fbb8b75 auf «linie»). Die alte Version schreibt
 Einstellungen, die aktuelle (src/heli/kern.lua) liest sie, speichert sie selbst und liest sie frisch wieder. Nichts
-darf verloren gehen. Dazu der Rückweg auf v1.20.0 und main.
+darf verloren gehen. Dazu der Rückweg auf v1.20.0 und main und eine Gegenprobe (Absicherungen in einer Kopie
+abgeschaltet: der Test muss anschlagen).
 
 Aufruf:  python3 test/update_test.py
 """
@@ -40,4 +41,29 @@ with tempfile.TemporaryDirectory() as tmp:
     tags = gut
     r = subprocess.run([LUA, os.path.join(HIER, "update_test.lua"), tmp, "kern.lua", " ".join(tags)],
                        cwd=os.path.join(REPO, "src", "heli"))
-sys.exit(r.returncode)
+    # Gegenprobe: in einer Kopie von kern.lua je eine Absicherung per Textersatz abschalten. Der Test muss dann genau an
+    # der zugehörigen Stelle anschlagen, sonst prüft er nichts.
+    quelle = open(os.path.join(REPO, "src", "heli", "kern.lua"), encoding="utf-8").read()
+    proben = (
+        ("Vorrang (alter Widget-Speicher gilt vor der Datei)", "  if not altZahlen then\n", "  if true then\n",
+         "Vorrang B: Format 8 im Speicher gilt vor den Zeilen der Datei"),
+        ("Rückfall Format 8 (Datei nicht schreibbar)", "    schreibeFormat8(w)\n    return\n", "    return\n",
+         "Absicherung A2: Datei nicht schreibbar"),
+        ("Menü «Studio-Layout» schreibt nur die Datei", "      pcall(schreibeDaten, w)\n", "      K.schreibe(w)\n",
+         "Menü Studio-Layout: nur Datei"),
+    )
+    gegen_ok = True
+    for i, (name, alt, neu, zeile) in enumerate(proben):
+        if quelle.count(alt) != 1:
+            print("FEHLER Gegenprobe " + name + ": Stelle in kern.lua nicht gefunden")
+            gegen_ok = False
+            continue
+        p = os.path.join(tmp, "kern_gegenprobe%d.lua" % i)
+        open(p, "w", encoding="utf-8").write(quelle.replace(alt, neu))
+        g = subprocess.run([LUA, os.path.join(HIER, "update_test.lua"), tmp, p, "main"],
+                           cwd=os.path.join(REPO, "src", "heli"), capture_output=True, text=True)
+        schlaegt_an = any(l.startswith(zeile) and "FEHLER" in l for l in g.stdout.splitlines())
+        print(("ok    " if schlaegt_an else "FEHLER ") + "Gegenprobe ohne " + name + ": Test schlägt an")
+        gegen_ok = gegen_ok and schlaegt_an
+    print("GEGENPROBE BESTANDEN" if gegen_ok else "GEGENPROBE FEHLER")
+sys.exit(r.returncode if r.returncode != 0 else (0 if gegen_ok else 1))

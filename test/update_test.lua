@@ -402,6 +402,58 @@ else
   print("Absicherung/Vorrang: Stand main fehlt " .. urteil(false))
 end
 
+-- ---------------------------------------------------------------- 11. Menü «Studio-Layout»: Wahl schreibt nur die Datei
+-- (seit Format 10 steht die Studio-Wahl dort); den Widget-Speicher schreibt Ethos danach selbst über write. Schlägt die
+-- Datei im Menü fehl, geht nichts verloren (write schreibt sie nach, sonst Rückfall Format 8).
+if A8 then
+  local rest = form
+  local function stub()
+    return setmetatable({}, { __index = function() return function() return stub() end end })
+  end
+  local wahlSetzen
+  form = setmetatable({
+    addLine = function(t) local l = stub() rawset(l, "titel", t) return l end,
+    addChoiceField = function(l, _, _, _, set) if rawget(l, "titel") == "Studio-Layout" or rawget(l, "titel") == "Studio layout" then wahlSetzen = set end return stub() end,
+  }, { __index = function() return function() return stub() end end })
+  local function fall(dateiAus)
+    FS = { [DATEI] = GRUND }
+    werte, pos = {}, 0
+    local wa = { cfg = {} }
+    A8.lies(wa)
+    wa.cfg.zellen, wa.cfg.studio, wa.cfg.qMotor = 12, 123, SF()
+    werte, pos = {}, 0
+    A8.schreibe(wa)
+    local w = neuLesen()
+    wahlSetzen = nil
+    local okM = pcall(neuK.menue, w)
+    if not (okM and wahlSetzen) then return false, "Menü/Feld nicht gefunden" end
+    local nVor = #werte
+    local schreibAlt = storage.write
+    local imMenue = 0
+    storage.write = function(...) imMenue = imMenue + 1 return schreibAlt(...) end
+    schreibenAus = dateiAus
+    local okS = pcall(wahlSetzen, 77)
+    schreibenAus = false
+    storage.write = schreibAlt
+    local dateiNeu = (FS[DATEI] or ""):find("\nstudio=77\n", 1, true) ~= nil
+    -- Ethos ruft danach write; bei «dateiAus» bleibt die SD auch dann aus (schlimmster Fall)
+    schreibenAus = dateiAus
+    local n = neuSchreiben(w)
+    schreibenAus = false
+    local d = neuLesen().cfg
+    local ok = okS and imMenue == 0 and #werte == n and (dateiAus or (dateiNeu and n == 13))
+      and (not dateiAus or (werte[1] == 8 and not dateiNeu)) and d.studio == 77 and d.zellen == 12
+      and d.qMotor ~= nil and d.qMotor:member() == 15
+    return ok, string.format("im Menü %d Werte in den Widget-Speicher (vorher %d), Datei %s, danach write %d Werte, studio %s",
+      imMenue, nVor, dateiNeu and "neu" or "unverändert", n, tostring(d.studio))
+  end
+  local ok1, t1 = fall(false)
+  print("Menü Studio-Layout: nur Datei, Widget-Speicher erst über write: " .. urteil(ok1) .. " (" .. t1 .. ")")
+  local ok2, t2 = fall(true)
+  print("Menü Studio-Layout, Datei nicht schreibbar: nichts verloren (Format 8): " .. urteil(ok2) .. " (" .. t2 .. ")")
+  form = rest
+end
+
 fsAus()
 print(fehler == 0 and "UPDATE-TEST BESTANDEN" or ("UPDATE-TEST FEHLER: " .. fehler))
 os.exit(fehler == 0 and 0 or 1)

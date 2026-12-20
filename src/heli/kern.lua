@@ -2219,7 +2219,10 @@ function K.menue(w)
     function() return c.studio or 0 end, function(x)
       c.studio = x
       if w.cfgWidget then w.cfgWidget.studio = x end
-      K.schreibe(w)
+      -- 1.21.0: nur die Datei des Modells (Studio-Wahl steht seit Format 10 dort), nicht den Widget-Speicher: den schreibt
+      -- Ethos danach selbst über write. Schlägt die Datei hier fehl, holt write das nach (sonst Rückfall Format 8).
+      w.zahlenGelesen = true
+      pcall(schreibeDaten, w)
       if w.studio then studioWeg(w) end                 -- eigene Werte zurück, dann neu laden
       w.studioFertig, w.studioJob, w.funkeOffen, w.sFest, w.sAusruf = false, nil, false, nil, nil
     end)

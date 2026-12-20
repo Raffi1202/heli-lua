@@ -29,6 +29,7 @@ sind nicht einzeln im Repo, nur hier beschrieben. Alle Versionen bis 1.6.0 stamm
 - Tests: simulator driver, base state and test model are now in `test/simulator/`, the format 2 test files in `test/format2-testdateien/`; new `test/empfang_sim.py`, `test/loeschen_sim.py`, `test/geloescht_test.lua`, `test/LIESMICH.md`.
 - Docs: installation from source and reception rule in README and wiki.
 - Governor «LOST HEADSPEED»: the status bar shows ALARM (red, blinking) and the red message line «ALARM  LOST HEADSPEED» as long as the state lasts; before it stayed «OK».
+- Widget menu «Studio layout»: the first entry is now just «automatic» (or «automatic (default)» when `Standard.<lua>.lua` applies), without «(model name)». In Lua-Studio a layout gets any name and is chosen here once per model.
 
 ## 1.20.0 (30.11.2026)
 

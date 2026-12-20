@@ -2012,7 +2012,7 @@ function K.menue(w)
   -- Studio-Layout: Liste nur hier beim Öffnen des Menüs bauen (alle *.heli.lua der Suchorte), 0 = automatisch
   local okM, MS = pcall(studioLaden)
   local std = w.studioWahl == "standard"                -- 1.16.0: «automatisch» zeigt, was gerade gilt
-  local wahl = { { std and tr("automatisch (Standard)", "automatic (default)") or tr("automatisch (Modellname)", "automatic (model name)"), 0 } }
+  local wahl = { { std and tr("automatisch (Standard)", "automatic (default)") or tr("automatisch", "automatic"), 0 } }
   local da = (c.studio or 0) == 0
   if okM then
     local okD, l = pcall(MS.dateien)

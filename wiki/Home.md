@@ -37,4 +37,4 @@ Full manual / ganze Anleitung: [Manual (PDF)](../docs/Heli%20-%20Manual.pdf) · 
 | [Jet](https://github.com/Raffi1202/jet-lua) | Ethos widget for turbines (several ECU brands) |
 | [Segler](https://github.com/Raffi1202/segler-lua) | Ethos widget for gliders (vario, thermals) |
 | [Motoren ECU / Vergaser](https://github.com/Raffi1202/motoren-lua) | Ethos widgets for gas engines |
-| [Lua-Studio](https://github.com/Raffi1202/lua-studio) | PC app to set up the widgets (Mac/Windows) |
+| [Lua Studio](https://github.com/Raffi1202/lua-studio) | successor of this widget (Windows/Mac) |
